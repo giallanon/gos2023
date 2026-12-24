@@ -7,6 +7,7 @@
 #include "gosHashMap.h"
 #include "gosUniqueSortedList.h"
 #include "gosObjectPool.h"
+#include "gosBitfield.h"
 
 namespace test_gos
 {

@@ -62,6 +62,7 @@ namespace gos
 
 		bool				setFrom4Byte (u8 a, u8 b=0, u8 c=0, u8 d=0);
 								//true se la sequenza a b c d è valida
+		bool 				setFromUnicode(u32 unicode);
 		bool				setFromConstChar (const char* utf8CharSequence, u8 *out_numByteConsumed = NULL);
 								/*	true se è riuscito ad estrarre un valido utf8 char.
 									Se ritorna true, mette in [out_numByteConsumed] il num di byte di [utf8CharSequence] utilizzati
@@ -75,7 +76,9 @@ namespace gos
 									utf8char1 = u8"ュmiao夜";
 									prende solo "ュ", scarta il resto
 								*/
-		
+
+		bool 				to_unicode(u32 *out) const;
+
 	public:
 		u8					data[4];
 	};

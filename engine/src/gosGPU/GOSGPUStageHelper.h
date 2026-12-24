@@ -33,6 +33,7 @@ namespace gos
             StageHelper& 	copyImageToImage (const GPURenderTargetHandle &rtHandle, const VkImage &destination, const VkExtent2D &srcSize, const VkExtent2D &dstSize);
             StageHelper& 	copyImageToImage (const GPURenderTargetHandle &rtSRC, const GPURenderTargetHandle &rtDST, const VkExtent2D &srcSize, const VkExtent2D &dstSize);
 
+			StageHelper& 	rawDataToTexture (const void *srcDATA, GPUTextureHandle handle_dst, u8 mip_map=0);
 			
 			StageHelper&	mem_to_buffer (const void *src, u32 sizeof_src, GPUVtxBufferHandle dstBufferHandle, u32 offsetDST);
 			StageHelper&	mem_to_buffer (const void *src, u32 sizeof_src, GPUIdxBufferHandle dstBufferHandle, u32 offsetDST);

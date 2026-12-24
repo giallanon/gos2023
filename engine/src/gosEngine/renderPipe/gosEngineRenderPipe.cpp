@@ -18,6 +18,8 @@ RenderPipe::RenderPipe()
 	ctx.handle_descrSet0.setInvalid();
 	ctx.handle_descrPool.setInvalid();
 	ctx.handle_ubo_scene.setInvalid();
+
+	renderer_gui = NULL;
 }
 
 //*******************************************
@@ -34,6 +36,12 @@ void RenderPipe::priv_unsetup()
 		GOSDELETE(ctx.allocator, renderer_list[i]);
 	}
 	renderer_list.unsetup();
+
+	if (NULL != renderer_gui)
+	{
+		renderer_gui->on__detach(ctx);
+		renderer_gui = NULL;
+	}
 
 	texture_array.unsetup();
 
@@ -213,9 +221,13 @@ void RenderPipe::priv_add_renderer (Renderer *r)
 	r->on__attach(ctx, renderer_UID); 
 }
 
+
 //*******************************************
 void RenderPipe::remove_renderer (Renderer *r)
 { 
+	if (NULL == r)
+		return;
+
 	const u32 n = renderer_list.getNElem();
 	for (u32 i=0; i<n; i++)
 	{
@@ -223,9 +235,16 @@ void RenderPipe::remove_renderer (Renderer *r)
 		{
 			r->on__detach(ctx); 
 			GOSDELETE(ctx.allocator, renderer_list[i]);
-			renderer_list.removeAndSwapWithLast(i);
+			renderer_list.remove(i);
 			return;
 		}
+	}
+
+	if (renderer_gui == r)
+	{
+		r->on__detach(ctx); 
+		GOSDELETE(ctx.allocator, r);
+		renderer_gui = NULL;
 	}
 }
 
@@ -276,6 +295,10 @@ void RenderPipe::render (gos::gpu::SwapchainImg swapchainImg, GPUCmdBufferHandle
 		renderer_list[i]->on__render (ctx, rctx);
 	}
 	
+	//gui
+	if (NULL != renderer_gui)
+		renderer_gui->on__render (ctx, rctx);
+
 	rctx.end_render_ctx();
 
 

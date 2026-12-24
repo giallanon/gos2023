@@ -14,57 +14,7 @@ using namespace gos;
 //***************************************************************
 bool string::utf32::toUTF8(const UTF32Char &in, UTF8Char *out)
 {
-	if (in.data < 0x00000080)
-	{
-		out->data[0] = (u8)in.data;
-		out->data[1] = out->data[2] = out->data[3] = 0;
-		return true;
-	}
-
-	// Upper bounds checking.
-	if (in.data > 0x0010FFFF)
-	{
-		// Invalid character.  What should we do?
-		// Return a default character.
-		DBGBREAK;
-		out->data[0] = out->data[1] = out->data[2] = out->data[3] = 0;
-		return false;
-	}
-
-	u8 c[4] = { 0,0,0,0 };
-
-	// Every other case uses bit markers.
-	// Start from the lowest encoding and check upwards.
-	u32 ui32High = 0x00000800;
-	u32 ui32Mask = 0xC0;
-	u8 nU8Needed = 2;
-	while (in.data >= ui32High)
-	{
-		ui32High <<= 5;
-		ui32Mask = (ui32Mask >> 1) | 0x80UL;
-		++nU8Needed;
-	}
-
-	// Encode the first byte.
-	u32 ui32BottomMask = ~((ui32Mask >> 1) | 0xFFFFFF80);
-	c[0] = (u8)(ui32Mask | ((in.data >> ((nU8Needed - 1) * 6)) & ui32BottomMask));
-
-	// Now fill in the rest of the bits.
-	u8 iNext = 1;
-	for (u32 I = nU8Needed - 1; I--;)
-	{
-		// Shift down, mask off 6 bits, and add the 10xxxxxx flag.
-		c[iNext++] = (u8)(((in.data >> (I * 6)) & 0x3F) | 0x80);
-	}
-
-	if (iNext <= 4)
-	{
-		memcpy(out->data, c, 4);
-		return true;
-	}
-
-	DBGBREAK;
-	return false;
+	return out->setFromUnicode(in.data);
 }
 
 

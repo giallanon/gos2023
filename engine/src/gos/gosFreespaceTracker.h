@@ -27,11 +27,17 @@ namespace gos
         void    setup (u32 totalSizeToHandle, u32 sizeof_block, gos::Allocator *allocator = NULL);
 		void	unsetup();
         
-        bool    alloc (u32 sizeInByte, AllocInfo *out);
+        bool    alloc (u32 sizeInByte, bool bFindBest, AllocInfo *out);
         void    free (AllocInfo &info);
 
 		u32		get_num_free_bytes() const 								{ return (num_max_blocks - num_allocated_block) * sizeof_block; }
 		u32		get_num_allocated_bytes() const 						{ return num_allocated_block * sizeof_block; }
+
+#ifdef _DEBUG
+        void    DEBUG_sanityCheck() const;
+#else
+        void    DEBUG_sanityCheck() const                   { }
+#endif
 
     private:
         struct sRange

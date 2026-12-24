@@ -61,7 +61,7 @@ ResDescr* MemManager::priv__reserve (eResType res_type, u32 size_to_alloc, ResHa
 		if (NULL == pages[page].blob)
 			priv_alloc_page(page);
 
-		if (pages[page].tracker.alloc (size_to_alloc, &alloc_info))
+		if (pages[page].tracker.alloc (size_to_alloc, true, &alloc_info))
 		{
 			//creo l'handle
 			u32 start_slot = alloc_info.offset / SLOT_SIZE;

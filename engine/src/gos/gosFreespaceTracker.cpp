@@ -82,7 +82,7 @@ void FreespaceTracker::priv_tryMerge (u32 iEntry)
 }
 
 //**************************************
-bool FreespaceTracker::alloc (u32 sizeInByte, AllocInfo *out)
+bool FreespaceTracker::alloc (u32 sizeInByte, bool bFindBest, AllocInfo *out)
 {
     assert (NULL != out);
     u32 nSlotToAlloc = sizeInByte / sizeof_block;
@@ -90,22 +90,55 @@ bool FreespaceTracker::alloc (u32 sizeInByte, AllocInfo *out)
         nSlotToAlloc++;
 
     const u32 n = freerangeList.getNElem();
-    for (u32 i=0; i<n; i++)
-    {
-        if (freerangeList(i).numBlock >= nSlotToAlloc)
-        {
-            out->offset = freerangeList(i).startingBlock * sizeof_block;
-            out->size = nSlotToAlloc * sizeof_block;
+    u32 iBest = u32MAX;
+    if (bFindBest)
+	{
+		//alloca spazio dall'entry piu' piccolo che trova
+		u32 iBestSize = u32MAX;
+		for (u32 i=0; i<n; i++)
+		{
+			if (freerangeList(i).numBlock >= nSlotToAlloc)
+			{
+				if (freerangeList(i).numBlock == nSlotToAlloc)
+				{
+					iBest = i;
+					break;
+				}
+				if (freerangeList(i).numBlock < iBestSize)
+				{
+					iBestSize = freerangeList(i).numBlock;
+					iBest = i;
+				}
+			}
+		}
+	}
+	else
+	{
+		//alloca spazio dal primo entry buono che incontra
+		for (u32 i=0; i<n; i++)
+		{
+			if (freerangeList(i).numBlock >= nSlotToAlloc)
+			{
+				iBest = i;
+                break;
+			}
+		}
+	}	
 
-            freerangeList[i].startingBlock += nSlotToAlloc;
-            freerangeList[i].numBlock -= nSlotToAlloc;
-            if (0 == freerangeList(i).numBlock)
-                priv_removeEntry (i);
 
-			num_allocated_block += nSlotToAlloc;
-			assert (num_allocated_block <= num_max_blocks);
-            return true;
-        }
+    if (u32MAX != iBest)
+	{
+		out->offset = freerangeList(iBest).startingBlock * sizeof_block;
+		out->size = nSlotToAlloc * sizeof_block;
+
+		freerangeList[iBest].startingBlock += nSlotToAlloc;
+		freerangeList[iBest].numBlock -= nSlotToAlloc;
+		if (0 == freerangeList(iBest).numBlock)
+			priv_removeEntry (iBest);
+
+		num_allocated_block += nSlotToAlloc;
+		assert (num_allocated_block <= num_max_blocks);
+		return true;
     }    
 
     out->offset = u32MAX;
@@ -185,3 +218,30 @@ u32 FreespaceTracker::priv__free (AllocInfo &info)
 	return numBlockToFree;
 }
 
+#ifdef _DEBUG
+
+//**********************************************************
+void FreespaceTracker::DEBUG_sanityCheck() const
+{
+	//coerenza delle entry
+	u32 totFree = 0;
+	u32 prevEnd = 0;
+	for (u32 i=0; i<freerangeList.getNElem(); i++)
+	{
+		assert (freerangeList(i).startingBlock >= prevEnd);
+		assert (freerangeList(i).numBlock > 0);
+        assert (freerangeList(i).startingBlock + freerangeList(i).numBlock <= num_max_blocks);
+		
+        prevEnd = freerangeList(i).startingBlock + freerangeList(i).numBlock;
+		totFree += freerangeList(i).numBlock;
+	}
+	assert (totFree <= num_max_blocks);
+
+	//compattezza delle entry
+	for (u32 i=1; i<freerangeList.getNElem(); i++)
+	{
+		const u32 end = freerangeList(i-1).startingBlock + freerangeList(i-1).numBlock;
+		assert ( freerangeList(i).startingBlock >= end );
+	}
+}
+#endif

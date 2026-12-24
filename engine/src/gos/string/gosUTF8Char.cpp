@@ -131,7 +131,7 @@ bool UTF8Char::setFromConstChar (const char* utf8Char, u8 *out_numByteConsumed)
 	data[1] = (u8)utf8Char[1];
 	if (0x00 == data[1])
 	{
-		//ok, quindi abbiamo un solo byte che per� � maggior di 128.
+		//ok, quindi abbiamo un solo byte che pero' e' maggior di 128.
 		//Assumo che sia un Latin1 e provo la conversione
 		UTF8Char_Latin1ToUTF8 (data[0], &data[0], &data[1]);
 		data[2] = data[3] = 0;
@@ -150,7 +150,7 @@ bool UTF8Char::setFromConstChar (const char* utf8Char, u8 *out_numByteConsumed)
 	//c1 deve essere di tipo 0x10xxxxxx
 	if ((data[1] & 0xC0) != 0x80)
 	{
-		//in teoria questo � un errore per�, se data[0] era > 128, assumo che data[0] sia di per se un Latin1 e converto solo lui
+		//in teoria questo e' un errore pero', se data[0] era > 128, assumo che data[0] sia di per se un Latin1 e converto solo lui
 		if ((data[0] & 0x80) != 0)
 		{
 			UTF8Char_Latin1ToUTF8 (data[0], &data[0], &data[1]);
@@ -163,7 +163,7 @@ bool UTF8Char::setFromConstChar (const char* utf8Char, u8 *out_numByteConsumed)
 			}
 		}
 
-		//se invece data[0] era un valido carattere iniziale, � sicuramente un errore
+		//se invece data[0] era un valido carattere iniziale, e' sicuramente un errore
 		DBGBREAK;
 		setEOF();
 		return false;
@@ -247,6 +247,122 @@ bool UTF8Char::setFromConstChar (const char* utf8Char, u8 *out_numByteConsumed)
 
 	DBGBREAK;
 	setEOF();
+	return false;
+}
+
+
+//*************************************************
+bool UTF8Char::to_unicode(u32 *out) const
+{
+	assert (NULL != out);
+
+	if (data[0] == 0)
+	{
+		*out = 0;
+		return true;
+	}
+
+	// The first byte is a special case.
+	if ((data[0] & 0x80) == 0)
+	{
+		*out = data[0];
+		return true;
+	}
+
+	// We are in a multi-byte sequence.  get bits from the top, starting from the second bit.
+	u32 ret = data[0];
+	u32 I = 0x20;
+	u32 ui32Len = 2;
+	u32 ui32Mask = 0xC0;
+	while (ret & I)
+	{
+		// Add this bit to the mask to be removed later.
+		ui32Mask |= I;
+		I >>= 1;
+		++ui32Len;
+
+		if (I == 0)
+		{
+			// Invalid sequence.
+			DBGBREAK;
+			return false;
+		}
+	}
+
+	// Mask out the leading bits.
+	ret &= ~ui32Mask;
+
+	// For every trailing bit, add it to the final value.
+	u8 iNext = 1;
+	for (I = ui32Len - 1UL; I--; )
+	{
+		if (data[iNext] == 0x00)
+		{
+			//apparentemente mi aspettavo che la codifica utf8 necessitasse di piu' byte di quanti ne ho ricevuti in input
+			DBGBREAK;
+			return false;
+		}
+		ret <<= 6UL;
+		ret |= (data[iNext++] & 0x3F);
+	}
+
+	*out = ret;
+	return true;
+}
+
+//*************************************************
+bool UTF8Char::setFromUnicode(u32 unicode)
+{
+	if (unicode < 0x00000080)
+	{
+		data[0] = (u8)unicode;
+		data[1] = data[2] = data[3] = 0;
+		return true;
+	}
+
+	// Upper bounds checking.
+	if (unicode > 0x0010FFFF)
+	{
+		// Invalid character.  What should we do?
+		// Return a default character.
+		DBGBREAK;
+		data[0] = data[1] = data[2] = data[3] = 0;
+		return false;
+	}
+
+	u8 c[4] = { 0,0,0,0 };
+
+	// Every other case uses bit markers.
+	// Start from the lowest encoding and check upwards.
+	u32 ui32High = 0x00000800;
+	u32 ui32Mask = 0xC0;
+	u8 nU8Needed = 2;
+	while (unicode >= ui32High)
+	{
+		ui32High <<= 5;
+		ui32Mask = (ui32Mask >> 1) | 0x80UL;
+		++nU8Needed;
+	}
+
+	// Encode the first byte.
+	u32 ui32BottomMask = ~((ui32Mask >> 1) | 0xFFFFFF80);
+	c[0] = (u8)(ui32Mask | ((unicode >> ((nU8Needed - 1) * 6)) & ui32BottomMask));
+
+	// Now fill in the rest of the bits.
+	u8 iNext = 1;
+	for (u32 I = nU8Needed - 1; I--;)
+	{
+		// Shift down, mask off 6 bits, and add the 10xxxxxx flag.
+		c[iNext++] = (u8)(((unicode >> (I * 6)) & 0x3F) | 0x80);
+	}
+
+	if (iNext <= 4)
+	{
+		memcpy(data, c, 4);
+		return true;
+	}
+
+	DBGBREAK;
 	return false;
 }
 

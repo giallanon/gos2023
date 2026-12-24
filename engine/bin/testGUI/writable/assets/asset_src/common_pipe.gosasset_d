@@ -1,0 +1,4 @@
+@include: common.gosasset_d
+
+//renderer per gos-engine
+@include: <common_assets>/gosengine/pipe3/gui/main.gosasset_d

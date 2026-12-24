@@ -198,6 +198,8 @@ int main (int argc, char *argv[])
         return -1;
 	}
 
+
+
 	gos::GPU gpu;
 	if (!gpu.init (GOSWinHandle::INVALID(), false))
 	{

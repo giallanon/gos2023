@@ -4,10 +4,11 @@
 
 
 void testGos (Tester &tester);
+void testBit  (Tester &tester);
 void testMath(Tester &tester);
 void testThread (Tester &tester);
 void testIniFile (Tester &tester);
-void testAllocTracker (Tester &tester);
+void testFreespaceTracker (Tester &tester);
 void testDataBlob (Tester &tester);
 void testSparseSet (Tester &tester);
 void testImages (Tester &tester);
@@ -54,10 +55,11 @@ void runAllTest()
     Tester tester;
     {
         testGos (tester);
+		testBit (tester);
         testMath(tester);
         testThread (tester);
         testIniFile (tester);
-        testAllocTracker (tester);
+        testFreespaceTracker (tester);
         testDataBlob (tester);
         testSparseSet (tester);
         testImages (tester);

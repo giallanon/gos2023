@@ -44,12 +44,6 @@ namespace gos
 				u32							frame_number;
 			};
 
-	        struct Material
-	        {
-		        vec3f	diffuse_col;
-		        u32		texture_index;
-	        };	
-
 			/******************************
 			 * @brief	Renderer
 			 * 
@@ -77,6 +71,15 @@ namespace gos
 			void 	remove_renderer (Renderer *r);
 			void	render (gos::gpu::SwapchainImg swapchainImg, GPUCmdBufferHandle cmdBufferHandl, gos::geom::Camera3 *cam);
 
+						template<class RENDERER>
+			RENDERER* 	add_gui_renderer ()
+						{
+							assert (NULL == renderer_gui);
+							RENDERER *r = GOSNEW(ctx.allocator, RENDERER)();
+							r->on__attach(ctx, 0xFF); 
+							renderer_gui = r;
+							return r;
+						}
 
 			//==================== gestione texture
 			bool	internal__texture_add_reserved (GPUTextureHandle texHandle, u32 texture_index);
@@ -103,6 +106,7 @@ namespace gos
 			DynamicTextureArray         texture_array;			
 			GPUSamplerHandle            handle_samplers[2];
 			gos::FastArray<Renderer*>	renderer_list;
+			Renderer					*renderer_gui;
 			GPUDescrSetLayoutHandle		handle_descr_set_0;
 			GPUDescrSetLayoutHandle		handle_descr_set_1;
 			u8							next_renderer_UID;

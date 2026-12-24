@@ -163,6 +163,7 @@ add_subdirectory(${PROJECT_SOURCE_DIR}/src/gosAsset2)
 add_subdirectory(${PROJECT_SOURCE_DIR}/src/gosGPU)
 add_subdirectory(${PROJECT_SOURCE_DIR}/src/gosGameUtils)
 add_subdirectory(${PROJECT_SOURCE_DIR}/src/gosEngine)
+add_subdirectory(${PROJECT_SOURCE_DIR}/src/gosGUI)
 
 
 
@@ -172,5 +173,6 @@ add_subdirectory(${PROJECT_SOURCE_DIR}/src/tools/assetMonitor)
 add_subdirectory(${PROJECT_SOURCE_DIR}/src/test/land20260814)
 add_subdirectory(${PROJECT_SOURCE_DIR}/src/test/testRes2)
 add_subdirectory(${PROJECT_SOURCE_DIR}/src/test/testComputeShader)
+add_subdirectory(${PROJECT_SOURCE_DIR}/src/test/testGUI)
 
 

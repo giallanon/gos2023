@@ -1,7 +1,7 @@
 #ifndef _gosEngine_dynTextureArray_h_
 #define _gosEngine_dynTextureArray_h_
 #include "gosEngineEnumAndDefine.h"
-#include "../gos/gosBit.h"
+#include "../gos/gosBitfield.h"
 
 namespace gos
 {

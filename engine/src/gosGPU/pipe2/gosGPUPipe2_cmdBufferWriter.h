@@ -207,6 +207,7 @@ namespace gos
             CmdBufferWriter2&   copyBuffer (const VkBuffer srcBuffer, const VkBuffer dstBuffer, u32 offsetSRC, u32 offsetDST, u32 howManyByteToCopy);
             CmdBufferWriter2&   copyBuffer (GPUStgBufferHandle srcStageBufferHandle, GPUVtxBufferHandle dstVtxBufferHandle, u32 offsetSRC, u32 offsetDST, u32 howManyByteToCopy);
             CmdBufferWriter2&   copyBuffer (GPUStgBufferHandle srcStageBufferHandle, GPUIdxBufferHandle dstIdxBufferHandle, u32 offsetSRC, u32 offsetDST, u32 howManyByteToCopy);
+			CmdBufferWriter2&   copyBufferToImage(GPUStgBufferHandle srcStageBufferHandle, VkImage dstImage, u32 num_region, const VkBufferImageCopy *region_list);
 
 			CmdBufferWriter2&   pipelineBarrier();
 

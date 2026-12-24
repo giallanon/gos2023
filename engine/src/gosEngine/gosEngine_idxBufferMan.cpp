@@ -42,7 +42,7 @@ bool IdxBufferMan::reserve (u32 sizeInByte, u32 *out_offset, u32 *out_size, GPUI
 	const u32 n = list.getNElem();
 	for (u32 i = 0; i < n; i++)
 	{
-		if (list[i].tracker->alloc (sizeInByte, &info))
+		if (list[i].tracker->alloc (sizeInByte, false, &info))
 		{
 			choosenIndex = i;
 			break;
@@ -53,7 +53,7 @@ bool IdxBufferMan::reserve (u32 sizeInByte, u32 *out_offset, u32 *out_size, GPUI
 	if (u32MAX == choosenIndex)
 	{
 		priv_allocNewBuffer();
-		if (list[n].tracker->alloc (sizeInByte, &info))
+		if (list[n].tracker->alloc (sizeInByte, false, &info))
 			choosenIndex = n;
 	}
 

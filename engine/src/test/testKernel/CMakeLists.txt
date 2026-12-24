@@ -22,7 +22,8 @@ set(BINARY_OUTPUT_FILENAME ${composedBinaryOutputFilename})
 #nome del file generato, elenco dei src
 add_executable(${BINARY_OUTPUT_FILENAME}
 main.cpp
-testAllocTracker.cpp
+testBit.cpp
+testFreespaceTracker.cpp
 testDataBlob.cpp
 testGos.cpp
 testImages.cpp
@@ -31,7 +32,7 @@ testMath.cpp
 testThread.cpp
 testSparseSet.cpp
 TTest.h
- "testImages.cpp")
+)
 
 #====================================================
 # info a video

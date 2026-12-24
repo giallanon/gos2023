@@ -130,11 +130,13 @@ string/gosUTF32.cpp
 
 gos.cpp
 gos.h
-gosAllocTracker.cpp
-gosAllocTracker.h
 gosArray.h
 gosBit.cpp
 gosBit.h
+gosBitfield.cpp
+gosBitfield.h
+gosBitmatrix.cpp
+gosBitmatrix.h
 gosBufferLinear.cpp 
 gosBufferLinear.h
 gosBufferReader.cpp
@@ -158,6 +160,8 @@ gosFIFO.h
 gosFIFOFixedSize.h
 gosFreespaceTracker.cpp
 gosFreespaceTracker.h
+gosFreespaceTracker2D.cpp
+gosFreespaceTracker2D.h
 gosFS_FSSpecialPathResolver.cpp
 gosFS_FSSpecialPathResolver.h
 gosFS.cpp

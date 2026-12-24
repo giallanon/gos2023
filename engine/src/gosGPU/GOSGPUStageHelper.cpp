@@ -122,4 +122,41 @@ void StageHelper::submit()
     }	
 }
 
+//**********************************
+StageHelper& StageHelper::rawDataToTexture (const void *srcDATA, GPUTextureHandle tex_handle, u8 mip_map)
+{
+	//Per poter copiare srcDATA dentro la texture devo trasformarla in VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL
+    const gpu::Texture *tex_info = gpu->get_info (tex_handle);
+    assert (NULL != tex_info);
+	imageTransition (tex_info->vkHandle, eImageLayout::undefined, eImageLayout::transfer_dst);
 
+	//copio srcData nello stage buffer
+	u32 w = tex_info->dimx;
+	u32 h = tex_info->dimy;
+	for (u8 i=0; i<mip_map; i++)
+	{
+		w >>= 1;
+		h >>= 1;
+	}
+	const u32 srcDataSize = w* h * 4;
+	u32 offset_in_stage_buffer;
+	mem_to_stgBuffer (srcDATA, srcDataSize, &offset_in_stage_buffer);
+
+
+	VkBufferImageCopy regionList = {0};
+	regionList.bufferOffset = offset_in_stage_buffer;
+	regionList.bufferRowLength = 0;
+	regionList.bufferImageHeight = 0;
+
+	regionList.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+	regionList.imageSubresource.mipLevel = mip_map;
+	regionList.imageSubresource.baseArrayLayer = 0;
+	regionList.imageSubresource.layerCount = 1;
+
+	regionList.imageOffset = { 0, 0, 0};
+	regionList.imageExtent = { w, h, 1};
+
+
+	cw.copyBufferToImage (handle_stgBuffer, tex_info->vkHandle, 1, &regionList);
+	return *this;
+}

@@ -221,6 +221,14 @@ CmdBufferWriter2& CmdBufferWriter2::copyImageToImage (const GPURenderTargetHandl
 }
 
 //***********************************************
+CmdBufferWriter2& CmdBufferWriter2::copyBufferToImage(GPUStgBufferHandle srcStageBufferHandle, VkImage dstImage, u32 num_region, const VkBufferImageCopy *region_list)
+{
+	const gpu::Buffer *src = gpu->get_info (srcStageBufferHandle);
+	vkCmdCopyBufferToImage(vkCommandBuffer, src->vkHandle, dstImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, num_region, region_list);
+	return *this;
+}
+
+//***********************************************
 CmdBufferWriter2& CmdBufferWriter2::pipelineBarrier()
 {
     VkPipelineStageFlags	srcStageMask; //blocca fino a quando questa stage non e' terminata

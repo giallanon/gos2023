@@ -37,59 +37,7 @@ bool string::utf8::toUTF16  (const UTF8Char &in, UTF16Char *out)
 //***************************************************************
 bool string::utf8::toUTF32 (const UTF8Char &in, UTF32Char *out)
 {
-	if (in.data[0] == 0)
-	{
-		out->data = 0;
-		return true;
-	}
-
-	// The first byte is a special case.
-	if ((in.data[0] & 0x80) == 0)
-	{
-		out->data = in.data[0];
-		return true;
-	}
-
-	// We are in a multi-byte sequence.  get bits from the top, starting from the second bit.
-	u32 ret = in.data[0];
-	u32 I = 0x20;
-	u32 ui32Len = 2;
-	u32 ui32Mask = 0xC0;
-	while (ret & I)
-	{
-		// Add this bit to the mask to be removed later.
-		ui32Mask |= I;
-		I >>= 1;
-		++ui32Len;
-
-		if (I == 0)
-		{
-			// Invalid sequence.
-			DBGBREAK;
-			return false;
-		}
-	}
-
-	// Mask out the leading bits.
-	ret &= ~ui32Mask;
-
-	// For every trailing bit, add it to the final value.
-	u8 iNext = 1;
-	for (I = ui32Len - 1UL; I--; )
-	{
-		if (in.data[iNext] == 0x00)
-		{
-			//apparentemente mi aspettavo che la codifica utf8 necessitasse di pi� byte di quanti ne ho ricevuti in input
-			DBGBREAK;
-			return false;
-		}
-		ret <<= 6UL;
-		ret |= (in.data[iNext++] & 0x3F);
-	}
-
-
-	out->data = ret;
-	return true;
+	return in.to_unicode(&out->data);
 }
 
 //**************************************************

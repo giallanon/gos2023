@@ -1,0 +1,21 @@
+
+@pipe : gui_pipe
+{
+    rt0: U8_RGBA
+    //zb: none
+    zb: _DEPTH_BEST, 0, ALWAYS
+
+	cullMode: none
+	drawPrimitive: trisList
+    wireframe: 0
+
+    @vtx_shader
+    {
+      src: vs_gui.shader
+    }
+
+    @pxl_shader
+    {
+      src: ps_gui.shader
+    }
+}

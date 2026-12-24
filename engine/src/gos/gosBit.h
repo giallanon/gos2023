@@ -14,12 +14,60 @@ namespace gos
 	void    bitZERO  (void *dst, u32 sizeof_dst);
 	void    bitSET (void *dst, u32 sizeof_dst, u32 pos);
 	void    bitCLEAR (void *dst, u32 sizeof_dst, u32 pos);
-	bool    isBitSET (const void *src, u32 sizeof_dst, u32 pos);
+	bool    isBitSET (const void *src, u32 sizeof_src, u32 pos);
 
 	//spèecializzazione per un singolo u32
 	void    bit32SET (u32 *dst, u32 pos);
 	void    bit32CLEAR (u32 *dst, u32 pos);
 	bool    isBit32SET (u32 src, u32 pos);
+
+
+	namespace bit
+	{
+		/*
+		 * 	Il bit 0 e' il primo bit a sinistra (MSB)
+		*/        
+		void 	set_MSB_LSB (void *dst, u32 sizeof_dst, u32 pos);
+		void 	clear_MSB_LSB (void *dst, u32 sizeof_dst, u32 pos);
+		bool    is_set_MSB_LSB (const void *src, u32 sizeof_src, u32 pos);
+		
+		void	setMany_MSB_LSB	 (void *dst, u32 sizeof_dst, u32 pos, u32 nBitToSet);
+		void	clearMany_MSB_LSB (void *dst, u32 sizeof_dst, u32 pos, u32 nBitToClear);	
+
+		/**
+		 * @brief 	findFirst..
+		 * 			ritorna il primo bit a zero/uno. La ricerca parte dal bit <pos>
+		 * 			ritorna u32MAX se non trova nessun bit a zero/uno
+		 * 
+		 * 			Il bit 0 e' il primo bit a sinistra (MSB)
+		*/        
+		u32		findFirstZERO_MSB_LSB (const void *src, u32 sizeof_src, u32 pos);
+		u32		findFirstONE_MSB_LSB (const void *src, u32 sizeof_src, u32 pos);
+
+
+		/**
+		 * @brief 	isSequenceOf..
+		 * 			ritorna true se i primi <nBitToCheck> a partire dal bit <pos> (compreso) sono tutti ZERO/ONE
+		 * 
+		 * 			Il bit 0 e' il primo bit a sinistra (MSB)
+		*/        
+		bool	isSequenceOfZERO_MSB_LSB (const void *src, u32 sizeof_src, u32 pos, u32 nBitToCheck);
+		bool	isSequenceOfONE_MSB_LSB (const void *src, u32 sizeof_src, u32 pos, u32 nBitToCheck);
+
+		/**
+		 * @brief 	findFirstSequenceOf..
+		 * 			cerca una sequenza di <nBitToFind> tutti a zero/uno e, se la trova, ritorna il bit di partenza della sequenza.
+		 * 			La ricerca parte dal bit <pos>.
+		 * 			Ritorna u32MAX se non trova la sequenza
+		 * 
+		 * 			Il bit 0 e' il primo bit a sinistra (MSB)
+		*/        
+		u32		findFirstSequenceOfZERO_MSB_LSB (const void *src, u32 sizeof_src, u32 pos, u32 nBitToFind);
+		u32		findFirstSequenceOfONE_MSB_LSB (const void *src, u32 sizeof_src, u32 pos, u32 nBitToFind);
+
+	} //namespace bit
+
+
 
 	/**
 	 * @brief Manipolazione di BYTE 
@@ -29,51 +77,6 @@ namespace gos
 	void    byte32SET (u32 *dst, u8 value, u32 pos);
 	u8      byte32GET (u32 src, u32 pos);    
 
-	/**
-	 * @brief alloca un buffer di almeno [numBit*8] byte e lo tratta
-	 * come un bitfield
-	 */
-	class Bitfield
-	{
-	public:
-				Bitfield()								{ p = NULL; numU64Allocati = 0; }
-
-		void 	setup (gos::Allocator *allocator, u32 numBit);
-		void 	unsetup (gos::Allocator *allocator);
-
-		void 	zero();
-		void 	set (u32 pos);
-		void 	clear (u32 pos);
-		bool 	isBitSet (u32 pos) const;
-
-				/**
-				 * @brief ritorna true se trova 1 bit libero, nel qual caso lo setta a 1 e mette in [out_pos] la posizione
-				 * utilizzata
-				 * Ritorna false se il bitfield e' pieno
-				 */
-		bool 	findAndSetFirstFreeBit (u32 *out_pos) const;
-
-				/**
-				 * @brief scanna il bitfield a partire da [startBit] incluso e ritorna true se trova
-				 * un bit libero (nel qual caso mette in [out_pos] l'indice del bit libero.
-				 * Ritorna false altrimenti
-				 */
-		bool 	findFirstFreeBit (u32 startBit, u32 *out_pos) const;
-
-				/**
-				 * @brief scanna il bitfield a partire da [startBit] incluso e ritorna true se trova
-				 * un bit "set" (nel qual caso mette in [out_pos] l'indice del bit.
-				 * Ritorna false altrimenti
-				 */
-		bool 	findFirstSetBit (u32 startBit, u32 *out_pos) const;
-
-		u32 	getNumMaxBit() const					{ return numBit; }
-		const u64*	getBuffer() const 					{ return p; }
-	private:
-		u64 	*p;
-		u32		numBit;
-		u32 	numU64Allocati;
-	};
 
 
 	/**
