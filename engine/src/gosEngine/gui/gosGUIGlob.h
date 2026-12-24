@@ -27,7 +27,7 @@ namespace gos
 			FontFamily*		font_family_get_by_name (const char *family_name);
 			void 			character_get (UTF8Char c, Font *font, u32 font_size, CharInfo *out);
 
-			void 			on__render();
+			void 			on__render(gui::Renderer *renderer);
 			void 			debug__save_atlas_to_TGA(const char *filename);
 			void			debug_render (Font *font, u32 font_size, image::BufferRGBA &dst, const char *str);
 			
@@ -37,7 +37,6 @@ namespace gos
 			Atlas					atlas;
 			u32						atlas_last_time_updated;
 			FastArray<FontFamily*>	font_family;
-			Renderer				*renderer;
 			TextureH				handle_texture_atlas;
 			gpu::StageHelper		stageHelper;
 		};

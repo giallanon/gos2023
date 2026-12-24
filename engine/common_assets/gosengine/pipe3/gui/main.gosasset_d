@@ -2,8 +2,8 @@
 @pipe : gui_pipe
 {
     rt0: U8_RGBA
-    //zb: none
-    zb: _DEPTH_BEST, 0, ALWAYS
+    zb: none
+    //zb: _DEPTH_BEST, 0, ALWAYS
 
 	cullMode: none
 	drawPrimitive: trisList

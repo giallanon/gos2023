@@ -1,4 +1,4 @@
-@include: common.gosasset_d
+@include: alias.gosasset_d
 
 @model3d: model_sponza
 {

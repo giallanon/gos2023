@@ -293,7 +293,7 @@ void DefaultApp::priv_loop ()
 			mainLoop.stat_onCommandBufferBegin();
 			{
 				on__render();
-				engine->renderPipe.render (swapchainImg, cmdBufferHandle, render_cam);
+				engine->render (swapchainImg, cmdBufferHandle, render_cam);
 			}
 			mainLoop.stat_onCommandBufferEnd();
 			mainLoop.gfxJob_submitAndPresent (cmdBufferHandle, swapchainImg);

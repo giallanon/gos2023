@@ -39,7 +39,7 @@ namespace gos
 				GPUDescrSetInstanceHandle   handle_descrSet1;
 				GPUUniformBufferHandle		handle_ubo_scene;
 				GPUDescrPoolHandle          handle_descrPool;
-				SceneData					scene;;
+				SceneData					scene;
 				gos::geom::Camera3 			*cam;
 				u32							frame_number;
 			};
@@ -68,8 +68,8 @@ namespace gos
 							priv_add_renderer(r);
 							return r;
 						}
-			void 	remove_renderer (Renderer *r);
-			void	render (gos::gpu::SwapchainImg swapchainImg, GPUCmdBufferHandle cmdBufferHandl, gos::geom::Camera3 *cam);
+
+			void 		remove_renderer (Renderer *r);
 
 						template<class RENDERER>
 			RENDERER* 	add_gui_renderer ()
@@ -80,6 +80,8 @@ namespace gos
 							renderer_gui = r;
 							return r;
 						}
+
+			void		render (gos::gpu::SwapchainImg swapchainImg, GPUCmdBufferHandle cmdBufferHandl, gos::geom::Camera3 *cam);
 
 			//==================== gestione texture
 			bool	internal__texture_add_reserved (GPUTextureHandle texHandle, u32 texture_index);

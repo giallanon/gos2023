@@ -458,7 +458,7 @@ bool Builder_model3d::Syntax1::priv_build_texture (DBContext &ctx, bool doCreate
 	{
 		//e' una normal map
 		def << "srcColorSpace: RGB\n"		//non converto da sRGB a RGB
-			<< "dstFmt: U8_RGB\n";			
+			<< "dstFmt: U8_RGBA\n";			
 	}
 	else
 	{

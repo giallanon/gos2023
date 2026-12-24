@@ -1,0 +1,10 @@
+@include: alias.gosasset_d
+
+//pipe specifiche di default di gos::engine
+@include: <common_assets>/gosengine/pipe3/gui/main.gosasset_d
+@include: <common_assets>/gosengine/pipe3/PIPE3.gosasset_d
+@include: <common_assets>/gosengine/line3d/main.gosasset_d
+
+
+//pipe specifiche di progetto
+

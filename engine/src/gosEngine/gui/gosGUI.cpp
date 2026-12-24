@@ -11,7 +11,7 @@ static GOSGUIAllocatorTS	*guiAllocator = NULL;
 static gos::gui::Glob		theGUI;
 
 //***********************************************************
-void gui::deinit()
+void gui::internal_deinit()
 {
 	if (NULL == guiAllocator)
 		return;
@@ -23,15 +23,12 @@ void gui::deinit()
 }
 
 //***********************************************************
-bool gui::init(gos::Engine *engine)
+bool gui::internal_init(gos::Engine *engine)
 {
 	guiAllocator = new GOSGUIAllocatorTS("GUI");
 	guiAllocator->setup (128 * 1024 * 1024);
 
-
-	theGUI.setup (guiAllocator, 1024, engine);
-	
-	return true;
+	return theGUI.setup (guiAllocator, 1024, engine);
 }
 
 //***********************************************************
@@ -40,4 +37,4 @@ gui::FontFamily* gui::font_family_get_by_name (const char *family_name)									
 void gui::character_get (UTF8Char c, Font *font, u32 font_size, gui::CharInfo *out)							{ return theGUI.character_get(c, font, font_size, out); }
 void gui::debug__save_atlas_to_TGA(const char *filename)													{ theGUI.debug__save_atlas_to_TGA(filename); }
 void gui::debug_render (Font *font, u32 font_size, image::BufferRGBA &dst, const char *str)					{ theGUI.debug_render (font, font_size, dst, str); }
-void gui::on__render()																						{ theGUI.on__render(); }
+void gui::internal_on__render(gui::Renderer *renderer)														{ theGUI.on__render(renderer); }

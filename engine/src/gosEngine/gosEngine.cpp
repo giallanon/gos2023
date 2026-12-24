@@ -1,6 +1,8 @@
 #include "gosEngine.h"
 #include "../gosAsset2/gosAsset2Builder.h"
 #include "../gosAsset2/assetFile/gosAssetFile_materialPBR.h"
+#include "gui/gosGUI.h"
+#include "gui/gosGUIRenderer.h"
 
 using namespace gos;
 
@@ -44,6 +46,7 @@ void Engine::unsetup()
 
 
 	//renderPipe
+	gui::internal_deinit();
 	release(handle_texture_bianca);
 	renderPipe.priv_unsetup();
 
@@ -261,14 +264,13 @@ bool Engine::setup (u32 mainWin_w, u32 mainWin_h, const char *mainWin_title)
 	}
 	thread::signal_destroy (res2__thread_params.hEvent_started);
 
-
-
 	handle_texture_bianca.set_invalid();
-	return true;
+
+	return priv_setup_renderPipe();
 }
 
 //******************************** 
-bool Engine::setup_renderPipe()
+bool Engine::priv_setup_renderPipe()
 {
 	if (!renderPipe.priv_setup (allocator, this))
 	{
@@ -287,7 +289,17 @@ bool Engine::setup_renderPipe()
 	priv_texture2D_create_ex (dimx, dimy, 1, eImageFormat::U8_RGBA, eMemAccessMode::onGPU, srcDATA, &handle_texture_bianca, stageHelper, engine::RenderPipe::SPECIAL_TEXTURE__BIANCA);
 	GOSFREE(gos::getScrapAllocator(), srcDATA);
 
+	//init gui	
+	gui_renderer = renderPipe.add_gui_renderer<gui::Renderer>();
+	gui::internal_init(this);
 	return true;
+}
+
+//************************************
+void Engine::render (gos::gpu::SwapchainImg swapchainImg, GPUCmdBufferHandle cmdBufferHandl, gos::geom::Camera3 *cam)
+{
+	gui::internal_on__render(gui_renderer);
+	renderPipe.render (swapchainImg, cmdBufferHandl, cam);
 }
 
 //************************************

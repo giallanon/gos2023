@@ -1,6 +1,7 @@
 #ifndef _gosDefaultApp_h_
 #define _gosDefaultApp_h_
 #include "../gosEngine.h"
+#include "../gui/gosGUI.h"
 #include "../../gosAsset2/gosAsset2MonitorClient.h"
 #include "../renderPipe/gosEngineRenderPipe_PIPE3.h"
 #include "../renderPipe/gosEngineRenderPipe_line3d.h"
