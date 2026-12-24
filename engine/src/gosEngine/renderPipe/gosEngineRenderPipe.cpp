@@ -40,6 +40,7 @@ void RenderPipe::priv_unsetup()
 	if (NULL != renderer_gui)
 	{
 		renderer_gui->on__detach(ctx);
+		GOSDELETE(ctx.allocator, renderer_gui);
 		renderer_gui = NULL;
 	}
 
@@ -295,11 +296,20 @@ void RenderPipe::render (gos::gpu::SwapchainImg swapchainImg, GPUCmdBufferHandle
 		renderer_list[i]->on__render (ctx, rctx);
 	}
 	
+	rctx.end_render_ctx();
+
+
 	//gui
 	if (NULL != renderer_gui)
+	{
+		gpu::RenderCtx rctx;
+		cw  .renderCtx_define_begin(&rctx)
+				.withRenderArea (ctx.handle_rt0)
+				.withRT (ctx.handle_rt0, eAttachmentLoadOp::load, eAttachmentStoreOp::store)
+			.define_end();		
 		renderer_gui->on__render (ctx, rctx);
-
-	rctx.end_render_ctx();
+		rctx.end_render_ctx();
+	}
 
 
 	cw	.imageTransition (ctx.handle_rt0, eImageLayout::color_attachment_optimal, eImageLayout::transfer_src)

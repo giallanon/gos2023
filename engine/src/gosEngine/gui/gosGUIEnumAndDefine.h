@@ -3,16 +3,18 @@
 #include "../gos/gos.h"
 #include "../gos/dataTypes/gosPoint2.h"
 #include "../gosImage/gosImageBufferRGBA.h"
-#include "../gosEngine/gosEngine.h"
+#include "../gosEngine.h"
 
 #define STB_TRUETYPE_IMPLEMENTATION
-#include "../gosGUI/stb_truetype.h"
+#include "stb_truetype.h"
 
 
 namespace gos
 {
 	namespace gui
 	{
+		class Renderer;	//fwd
+		
 		struct CharInfo
 		{
 			u32	glyph_index;

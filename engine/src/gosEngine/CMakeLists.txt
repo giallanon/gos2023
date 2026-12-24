@@ -33,6 +33,20 @@ entity/gosEntityRegistry.cpp
 entity/gosEntityRegistry.h
 entity/gosEntityUniqueList.h
 
+gui/gosGUI.cpp
+gui/gosGUI.h
+gui/gosGUIAtlas.cpp
+gui/gosGUIAtlas.h
+gui/gosGUIEnumAndDefine.h
+gui/gosGUIFont.cpp
+gui/gosGUIFont.h
+gui/gosGUIGlob.cpp
+gui/gosGUIGlob.h
+gui/gosGUIRenderer.cpp
+gui/gosGUIRenderer.h
+gui/stb_truetype.cpp
+gui/stb_truetype.h
+
 model/gosModel.cpp
 model/gosModel.h
 model/gosModelEnumAndDefine.h

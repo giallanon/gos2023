@@ -1,4 +1,5 @@
 #include "gosGUIGlob.h"
+#include "gosGUIRenderer.h"
 
 using namespace gos;
 using namespace gos::gui;
@@ -8,9 +9,6 @@ void Glob::unsetup()
 {
 	if (NULL == allocator)
 		return;
-
-	eng->renderPipe.remove_renderer(renderer);
-	renderer = NULL;
 
 	stageHelper.unsetup();
 	eng->release(handle_texture_atlas);
@@ -39,7 +37,6 @@ bool Glob::setup (Allocator *allocatorIN, u16 atlas_dim, gos::Engine *engine)
 	font_family.setup (allocator, 8);
 	
 	stageHelper.setup(engine->gpu, atlas_dim * atlas_dim * 4);
-	renderer = eng->renderPipe.add_gui_renderer<gui::Renderer>();
 	eng->texture2D_create (atlas_dim, atlas_dim, 1, eImageFormat::U8_RGBA, eMemAccessMode::shared_cpuW, atlas.getRGBA()->_bufferRGBA, &handle_texture_atlas, stageHelper);
 	return true;
 }
@@ -140,8 +137,9 @@ void Glob::debug_render (Font *font, u32 font_size, image::BufferRGBA &dst, cons
 /***********************************************************
  * chiamata da DefaulApp
  */
-void Glob::on__render()
+void Glob::on__render(gui::Renderer *renderer)
 {
+	return;
 	if (atlas_last_time_updated != atlas.get_last_time_updated())
 	{
 		atlas_last_time_updated = atlas.get_last_time_updated();

@@ -55,9 +55,9 @@ void App::on__setup ()
 	//map.apply_heightmap ("@w/assets/asset_src/heightmap/anorway_30m.png", land::Resol::_8m, 0.5f);
 
 	
-	renderer_PIPE3 = engine->renderPipe.add_renderer<engine::Renderer_PIPE3>();
-	renderer_land = engine->renderPipe.add_renderer<land::Renderer>();
-	renderer_line3d = engine->renderPipe.add_renderer<engine::Renderer_line3d>();
+	renderer_PIPE3 = engine->add_renderer<engine::Renderer_PIPE3>();
+	renderer_land = engine->add_renderer<land::Renderer>();
+	renderer_line3d = engine->add_renderer<engine::Renderer_line3d>();
 		line_ctx1 = renderer_line3d->ctx__create_new("ctx1", 1024);
 		line_ctx2 = renderer_line3d->ctx__create_new("ctx2", 32);
 

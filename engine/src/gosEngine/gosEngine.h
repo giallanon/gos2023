@@ -11,8 +11,16 @@
 #include "../gos/memory/gosAllocatorHeap.h"
 #include "res2/loaders/Loader.h"
 
+
+typedef gos::engine::RenderPipe::Renderer	ERenderer;
+
 namespace gos
 {
+	namespace gui
+	{
+		class Renderer;	//fwd
+	};
+
 	/****************
 	 * @brief   Engine
 	 * 
@@ -30,7 +38,6 @@ namespace gos
 	public:
 		gos::GPU                *gpu;
 		gos::input::Context     *inputCtx;
-		engine::RenderPipe		renderPipe;
 
 	public:
 							Engine();
@@ -43,8 +50,6 @@ namespace gos
 		bool                asset_build();
 		void 				asset_hotreload (asset2::UID assetUID);
 
-		bool                setup_renderPipe();
-
 			/* update:  ritorna false se la mainwin e' stata chiusa */
 		bool                            update();
 		u64 							get_frame_num() const 						{ return frame_num; }
@@ -56,6 +61,16 @@ namespace gos
 		input::eMouseMode   getMouseMode() const;
 		void			    setMouseMode (input::eMouseMode mode);
 		
+
+		//============================= rendering
+					template<class ERENDERER>
+		ERENDERER* 	add_renderer ()													{ return renderPipe.add_renderer<ERENDERER>(); }
+
+		void 		remove_renderer (ERenderer *r)									{ renderPipe.remove_renderer(r); }
+		void		render (gos::gpu::SwapchainImg swapchainImg, GPUCmdBufferHandle cmdBufferHandl, gos::geom::Camera3 *cam);
+
+
+
 		//=============================
 		void            toggleFullscreen()                              			{ gpu->toggleFullscreen(); }
 		void            toggleVSync();
@@ -148,6 +163,8 @@ namespace gos
 
 
 	private:
+		bool			priv_setup_renderPipe();
+
 		void			priv_modelinst_applyTransform_ric (const gos::Bone *model_listof_bones, gos::Bone *listof_bones, u32 boneIndex, const mat4x4f &parent_matW) const;
 		bool 			priv_materialPBR_bind_texture (res2::ResDescr *res_materialPRB, asset2::UID texture_uid, TextureData **out_data);
 		void 			priv__materialPBR_update_texture (MaterialPBRDataUpd *dataIN, TextureH tex_handle, res2::Texture2d::Data **target);
@@ -171,7 +188,8 @@ namespace gos
 		asset2::DBContext			asset_ctx;
 
 		TextureH					handle_texture_bianca;
-		
+		engine::RenderPipe			renderPipe;
+		gui::Renderer				*gui_renderer;
 
 	//============= res 2 =============
 	private:

@@ -1,7 +1,7 @@
 #ifndef _App_h_
 #define _App_h_
 #include "defaultApp/gosDefaultApp.h"
-#include "../gosGUI/gosGUI.h"
+
 
 
 /******************************************

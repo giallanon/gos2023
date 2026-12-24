@@ -21,8 +21,6 @@ int main()
         //if (!engine.asset_build())  return -3;
         //if (!engine.asset_rebuildAll())  return -3;
 
-
-        if (engine.setup_renderPipe())
         {
 			App app;
 			app.enable_asset_monitor();

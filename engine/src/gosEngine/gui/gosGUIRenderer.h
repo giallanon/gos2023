@@ -1,7 +1,7 @@
 #ifndef _gosGUIRenderer_h_
 #define _gosGUIRenderer_h_
-#include "../gosEngine/renderPipe/gosEngineRenderPipe.h"
-#include "../gos/dataTypes/gosColorU32.h"
+#include "../renderPipe/gosEngineRenderPipe.h"
+#include "../../gos/dataTypes/gosColorU32.h"
 
 namespace gos
 {
@@ -11,7 +11,7 @@ namespace gos
 		 * @brief	gui::Renderer
 		 * 
 		 */
-		class Renderer : public gos::engine::RenderPipe::Renderer
+		class Renderer : public engine::RenderPipe::Renderer
 		{
 		public:
 					Renderer();
@@ -77,9 +77,8 @@ namespace gos
 			};
 
 		private:
-			gos::Allocator			*localAllocator;
-			gos::Engine				*eng;
-			gos::GPU				*gpu;
+			gos::Engine					*eng;
+			gos::GPU					*gpu;
 			gos::PipelineH 				handle_pipeline;
 			GPUDescrPoolHandle    		handle_descrPool;
 			GPUDescrSetInstanceHandle   handle_descrSet1;

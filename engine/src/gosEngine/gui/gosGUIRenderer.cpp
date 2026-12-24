@@ -9,7 +9,6 @@ using namespace gos::gui;
 //********************************
 Renderer::Renderer()
 {
-	localAllocator = gos::getSysHeapAllocator();
 	eng = NULL;
 	gpu = NULL;
 	num_instance_to_render = 0;
