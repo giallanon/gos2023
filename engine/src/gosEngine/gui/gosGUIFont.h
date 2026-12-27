@@ -2,6 +2,9 @@
 #define _gosGUIFont_h_
 #include "gosGUIEnumAndDefine.h"
 
+#define STB_TRUETYPE_IMPLEMENTATION
+#include "stb_truetype.h"
+
 namespace gos
 { 
 	namespace gui
@@ -11,24 +14,24 @@ namespace gos
 
 
 		/**********************************
-		 * @brief	gui::Font
+		 * @brief	gui::FontData
 		 * 			
 		 */
-		class Font
+		class FontData
 		{
 		public:
-					~Font()					{ unsetup(); }
+					~FontData()					{ unsetup(); }
 
 			bool 	get_char_bitmap (UTF8Char c, u8 font_size, u8 *out_buffer, u32 out_buffer_dimx, u32 out_buffer_dimy, CharInfo *out);
-
-			bool 	is_loaded() const		{ return allocator != NULL; }
-			bool 	is_bold() const			{ return flag.isBitSet(FLAG__IS_BOLD); }
-			bool 	is_italic() const		{ return flag.isBitSet(FLAG__IS_ITALIC); }
-			
 			i16 	get_kern_advance(u8 font_size, u32 glyph_index1, u32 glyph_index2);
 
+			bool 	is_loaded() const			{ return allocator != NULL; }
+			bool 	is_bold() const				{ return flag.isBitSet(FLAG__IS_BOLD); }
+			bool 	is_italic() const			{ return flag.isBitSet(FLAG__IS_ITALIC); }
+			
+
 		protected:
-					Font()					{ allocator = NULL; current_font_size=0; }
+					FontData()					{ allocator = NULL; current_font_size=0; }
 			bool 	setup (Allocator *allocator, const char *filename, bool is_bold, bool is_italic);
 			void 	unsetup();
 
@@ -65,7 +68,7 @@ namespace gos
 			bool 		add_font_italic (const char *filename)				{ return priv_add_font(filename, false, true); }
 			bool 		add_font_bold_italic (const char *filename)			{ return priv_add_font(filename, true, true); }
 
-			Font*		get_font(bool is_bold, bool is_italic);
+			FontData*	get_font(bool is_bold, bool is_italic);
 			const char*	get_name() const									{ return name; }
 
 
@@ -88,7 +91,7 @@ namespace gos
 
 		private:
 			Allocator 	*allocator;
-			Font		font_list[4];
+			FontData		font_list[4];
 			char		name[64];
 
 		friend gos::gui::Glob;

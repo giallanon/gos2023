@@ -224,7 +224,7 @@ void RenderPipe::priv_add_renderer (Renderer *r)
 
 
 //*******************************************
-void RenderPipe::remove_renderer (Renderer *r)
+void RenderPipe::renderer_remove (Renderer *r)
 { 
 	if (NULL == r)
 		return;

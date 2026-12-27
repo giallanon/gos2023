@@ -32,9 +32,30 @@ bool gui::internal_init(gos::Engine *engine)
 }
 
 //***********************************************************
+Allocator*	gui::get_allocator()	{ return guiAllocator; }
+
+//***********************************************************
 gui::FontFamily* gui::font_family_create (const char *family_name, const char *filename_regular_font)		{ return theGUI.font_family_create (family_name, filename_regular_font); }
 gui::FontFamily* gui::font_family_get_by_name (const char *family_name)										{ return theGUI.font_family_get_by_name (family_name); }
-void gui::character_get (UTF8Char c, Font *font, u32 font_size, gui::CharInfo *out)							{ return theGUI.character_get(c, font, font_size, out); }
 void gui::debug__save_atlas_to_TGA(const char *filename)													{ theGUI.debug__save_atlas_to_TGA(filename); }
-void gui::debug_render (Font *font, u32 font_size, image::BufferRGBA &dst, const char *str)					{ theGUI.debug_render (font, font_size, dst, str); }
 void gui::internal_on__render(gui::Renderer *renderer)														{ theGUI.on__render(renderer); }
+gui::Font* gui::font_create (const char *font_name, const char *family_name, u8 font_size, bool bAdd_default_ASCII)		{ return theGUI.font_create (font_name, family_name, font_size, bAdd_default_ASCII); }
+gui::Font* gui::font_get_by_name (const char *font_name)													{ return theGUI.font_get_by_name(font_name); }
+gui::Font* gui::font_get_default()																			{ return theGUI.font_get_by_name("default"); }
+gui::Object* gui::object_get_from_handle(const GUIHandle h)													{ return theGUI.object_get_from_handle(h); }
+void gui::object_delete (const GUIHandle h)																	{ theGUI.object_delete(h); }
+bool gui::object_bind (gui::Object *o)																		{ return theGUI.object_bind(o); }
+gui::Object* gui::object_unbind (const GUIHandle h)															{ return theGUI.object_unbind(h); }
+
+gui::Desktop* gui::get_desktop()																				{ return theGUI.get_desktop(); }
+
+GUIHandle gui::mouse_get_object_that_owns_me()																{ return theGUI.mouse_get_object_that_owns_me(); }
+bool gui::mouse_is_captured()																					{ return theGUI.mouse_is_captured(); }
+bool gui::mouse_capture (GUIHandle h)																		{ return theGUI.mouse_capture(h); }
+void gui::mouse_release_capture (GUIHandle h)																{ theGUI.mouse_release_capture(h); }
+void gui::internal_schedule_resolve(GUIHandle h)															{ theGUI.schedule_resolve(h); }
+void gui::internal_handle_input()																					{ theGUI.handle_input(); }
+
+#ifdef _DEBUG
+bool gui::debug_checkIsInToBeResolvedList (GUIHandle h)														{ return theGUI.debug_checkIsInToBeResolvedList(h); }
+#endif

@@ -10,13 +10,14 @@ int main()
     init.memory__set_default_for_games();
     
     init.set_log_mode (gos::sGOSInit::eLogMode::both_console_and_file, 1);
-	if (!gos::init (init, "gosEngine"))
+	if (!gos::init (init, "testRes2"))
 		return -1;
 
     {
+		gos::Engine::InitParam init(1600, 600);
         gos::Engine engine;
-        if (!engine.setup (1600, 600, "testRes2"))
-            return -2;
+        if (!engine.setup (init))		
+            return -2;		
 
         //if (!engine.asset_build())  return -3;
         //if (!engine.asset_rebuildAll())  return -3;

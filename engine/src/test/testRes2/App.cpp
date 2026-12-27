@@ -76,7 +76,7 @@ void App::test1()
 		GOS_DEBUG_ASSERT( engine->get_texture_bianca(&texture_data) );
 		GOS_DEBUG_ASSERT( engine->get(texture_checker_handle, &texture_data, 4000) );
 
-		//renderer_PIPE3 = engine->renderPipe.add_renderer<engine::Renderer_PIPE3>();
+		//renderer_PIPE3 = engine->renderPipe.renderer_add<engine::Renderer_PIPE3>();
 		const TextureData *texure_data2;
 		engine->get(texture_checker_handle, &texure_data2);
 		assert(texure_data2 == texture_data);
@@ -135,8 +135,8 @@ void App::test1_render()
 //***************************************
 void App::test2()
 {
-	renderer_PIPE3 = engine->add_renderer<engine::Renderer_PIPE3>();
-	renderer_line3d = engine->add_renderer<engine::Renderer_line3d>();
+	renderer_PIPE3 = engine->renderer_add<engine::Renderer_PIPE3>();
+	renderer_line3d = engine->renderer_add<engine::Renderer_line3d>();
 		line_ctx1 = renderer_line3d->ctx__create_new("ctx1", 1024);
 
 
@@ -214,7 +214,7 @@ void App::test3()
 	static constexpr f32 SY = 2.0f;
 	static constexpr f32 SZ = 2.0f;
 
-	renderer_PIPE3 = engine->add_renderer<engine::Renderer_PIPE3>();
+	renderer_PIPE3 = engine->renderer_add<engine::Renderer_PIPE3>();
 	engine->model_createFromAsset ("gix_tree_1", &model1_handle);
 	//engine->model_createFromAsset ("model_cubo1x1x1", &model2_handle);
 	engine->model_createFromAsset ("model_cubo_nm", &model2_handle);
@@ -278,7 +278,7 @@ void App::test3_render()
 //***************************************
 void App::test4()
 {
-	renderer_PIPE3 = engine->add_renderer<engine::Renderer_PIPE3>();
+	renderer_PIPE3 = engine->renderer_add<engine::Renderer_PIPE3>();
 	//engine->model_createFromAsset ("model_cubo_nm", &model1_handle);
 	//engine->model_createFromAsset ("gix_tree_1", &model1_handle);
 	engine->model_createFromAsset ("model_sponza", &model1_handle);

@@ -47,7 +47,7 @@ void Atlas::save_to_TGA(const char *filename)
 }
 
 //***********************************************************
-u32 Atlas::image_alloc (u32 dimx, u32 dimy, Rect2 *out)
+u32 Atlas::priv_image_alloc (u32 dimx, u32 dimy, Rect2 *out)
 {
 	assert (NULL != out);
 	const u32 key = next_image_key++;
@@ -55,6 +55,7 @@ u32 Atlas::image_alloc (u32 dimx, u32 dimy, Rect2 *out)
 	u32 x, y;
 	if (free_space.alloc(dimx, dimy, &x, &y))
 	{
+		last_time_updated++;
 		out->x = (u16)x;
 		out->y = (u16)y;
 		out->dimx = (u16)dimx;
@@ -83,19 +84,37 @@ bool Atlas::image_get (u32 key, Rect2 *out) const
 	return true;
 }
 
+//***********************************************************
+u32 Atlas::image_add (const image::BufferRGBA &src)
+{
+	const u32 dimx = src.getW();
+	const u32 dimy = src.getH();
+	gos::Rect2 r;
+	const u32 key = priv_image_alloc(dimx, dimy, &r);
+	if (u32MAX == key)
+	{
+		DBGBREAK;
+		return key;
+	}
+
+	image_list.append(r);
+	image::BufferRGBA::blt (rgba, (i16)r.x, (i16)r.y, src, 0, 0, (i16)dimx, (i16)dimy, image::BufferRGBA::eAlphaOP::copy);
+	return key;
+}
 
 
 //***********************************************************
-u32 Atlas::priv_make_key_from_utf8 (UTF8Char c, u32 font_size) const
+u32 Atlas::priv_make_key_from_utf8 (UTF8Char c, const FontData *font, u32 font_size) const
 {
 	/*
 		il max unicode val e' 0x0010FFFF
 		Il bit MSB e' riservato per le immagini quindi utilizzo i 10 bit MSB (escluso il + singificativo)
-		per memorizzare il font_size
+		per memorizzare il font_size e il tipo di font (regular, bold, italic..(
 
-		BAAAAAAA AAA1xxxx xxxxxxxx xxxxxxxx
+		BSSAAAAA AAA1xxxx xxxxxxxx xxxxxxxx
 			B = riservato per discriminare tra unicode e immagini (0 = unicode, 1 = immagine)
-			AAAAAAAAAA = 10 bit, usati per memorizzare font_size
+			SS = 2 bit usati per memorizzare il tipo di font
+			AAAAAAAA = 8 bit, usati per memorizzare font_size
 			1xxxxxxxxxxx = 21 bit per memorizzare unicode
 	*/
 
@@ -107,23 +126,26 @@ u32 Atlas::priv_make_key_from_utf8 (UTF8Char c, u32 font_size) const
 		return u32MAX;
 	}
 	assert(unicode <= 0x0010FFFF);
+	assert(font_size <= 0xff);
 
-	assert(font_size < 1024);
-	const u32 key = unicode | (font_size << 21);
+	u32 key = unicode | (font_size << 19);
+	
+	if (font->is_bold())	key |= (0x00000001 << 29);
+	if (font->is_italic())	key |= (0x00000001 << 30);
 	
 	assert (0 == (key & 0x10000000));
 	assert (unicode == (key & 0x0010FFFF) );
-	assert (font_size == (key >> 21) );
+	assert (font_size == ((key >> 19) & 0xFF) );
 		
 	return key;
 }
 
 //***********************************************************
-u32 Atlas::character_get_or_alloc (UTF8Char c, Font *font, u32 font_size, CharInfo *out)
+u32 Atlas::character_get_or_alloc (UTF8Char c, FontData *font, u32 font_size, CharInfo *out)
 {
 	assert (NULL != out);
 	assert (font_size <= 0xFF);
-	const u32 key = priv_make_key_from_utf8 (c, font_size);
+	const u32 key = priv_make_key_from_utf8 (c, font, font_size);
 
 	CharInfoList::Position pos;
 	if (charInfo_list.findWithPos (key, out, &pos))

@@ -9,7 +9,7 @@ namespace gos
 { 
 	namespace gui
 	{
-		class Font; //Fwd
+		class FontData; //Fwd
 
 		/******************************************
 		 * @brief	gui:Atlas
@@ -27,19 +27,19 @@ namespace gos
 			u32 	get_last_time_updated() const	{ return last_time_updated; }
 			void 	save_to_TGA(const char *filename);
 
-			/*	alloc_image
-			 *	ritorna u32MAX in caso di fallimento
-			 *	altrimenti ritorna un intero da usarsi come <key> nelle successive chiamata
+			/*	@brief 	image_add
+			 *			ritorna u32MAX in caso di fallimento
+			 *			altrimenti ritorna un intero da usarsi come <key> nelle successive chiamata
 			*/
-			u32 	image_alloc (u32 dimx, u32 dimy, gos::Rect2 *out);
+			u32		image_add (const image::BufferRGBA &src);
 			bool	image_get (u32 key, gos::Rect2 *out) const;
 
-			/*	character_get_or_alloc
-			 *	ritorna u32MAX in caso di fallimento
-			 *	altrimenti ritorna un intero da usarsi come <key> nelle successive chiamata
-			 *	Se <c> era gia' in lista, non lo adda una seconda volta
+			/*	@brief 	character_get_or_alloc
+			 *			ritorna u32MAX in caso di fallimento
+			 *			altrimenti ritorna un intero da usarsi come <key> nelle successive chiamata
+			 *			Se <c> era gia' in lista, non lo adda una seconda volta
 			*/
-			u32 	character_get_or_alloc (UTF8Char c, Font *font, u32 font_size, CharInfo *out);
+			u32 	character_get_or_alloc (UTF8Char c, FontData *font, u32 font_size, CharInfo *out);
 
 
 			const image::BufferRGBA*	getRGBA() const 					{ return &rgba; }
@@ -56,7 +56,8 @@ namespace gos
 			typedef FastHashMap<u32, CharInfo>	CharInfoList;
 
 		private:
-			u32		priv_make_key_from_utf8 (UTF8Char c, u32 font_size) const;
+			u32		priv_make_key_from_utf8 (UTF8Char c, const FontData *font, u32 font_size) const;
+			u32 	priv_image_alloc (u32 dimx, u32 dimy, gos::Rect2 *out);
 
 		private:
 			Allocator				*allocator;

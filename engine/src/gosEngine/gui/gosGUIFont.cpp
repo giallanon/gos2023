@@ -1,31 +1,34 @@
 #include "gosGUIFont.h"
 
+
+
 using namespace gos;
 using namespace gos::gui;
 
 
 /***********************************************************************************************************
  * 
- * 		F O N T
+ * 		F O N T  D A T A
  * 
  * 
  ************************************************************************************************************/
-bool Font::setup (Allocator *allocatorIN, const char *filename, bool is_bold, bool is_italic)
+bool FontData::setup (Allocator *allocatorIN, const char *filename, bool is_bold, bool is_italic)
 {
 	assert (NULL == allocator);
+	flag.zero();
 	
 	u32 fsize;
 	u8 *font_buffer = fs::fileLoadInMemory (allocatorIN, filename, &fsize);
 	if (NULL == font_buffer)
 	{
-		logger::err ("Font::setup => can't load file %s\n", filename);
+		logger::err ("FontData::setup => can't load file %s\n", filename);
 		return false;
 	}
 
 	if (0 == stbtt_InitFont(&fi, font_buffer, 0))
 	{
 		GOSFREE(allocatorIN, font_buffer);
-		logger::err ("Font::setup => stbtt_InitFont error for file %s\n", filename);
+		logger::err ("FontData::setup => stbtt_InitFont error for file %s\n", filename);
 		return false;
 	}
 
@@ -37,7 +40,7 @@ bool Font::setup (Allocator *allocatorIN, const char *filename, bool is_bold, bo
 }
 
 //*************************************************
-void Font::unsetup()
+void FontData::unsetup()
 {
 	if (NULL == allocator)
 		return;
@@ -47,7 +50,7 @@ void Font::unsetup()
 }
 
 //*************************************************
-void Font::priv_set_font_size (u8 size)
+void FontData::priv_set_font_size (u8 size)
 {
 	if (current_font_size != size)
 	{
@@ -56,7 +59,7 @@ void Font::priv_set_font_size (u8 size)
 	}
 }
 
-i16 Font::get_kern_advance(u8 font_size, u32 glyph_index1, u32 glyph_index2)
+i16 FontData::get_kern_advance(u8 font_size, u32 glyph_index1, u32 glyph_index2)
 {
 	int ret = stbtt_GetGlyphKernAdvance(&fi, (int)glyph_index1, (int)glyph_index2);
 	priv_set_font_size(font_size);
@@ -64,7 +67,7 @@ i16 Font::get_kern_advance(u8 font_size, u32 glyph_index1, u32 glyph_index2)
 }
 
 //*************************************************
-bool Font::get_char_bitmap (UTF8Char c, u8 font_size, u8 *out_buffer, u32 out_buffer_dimx, u32 out_buffer_dimy, CharInfo *out)
+bool FontData::get_char_bitmap (UTF8Char c, u8 font_size, u8 *out_buffer, u32 out_buffer_dimx, u32 out_buffer_dimy, CharInfo *out)
 {
 	assert (NULL != out);
 	priv_set_font_size(font_size);
@@ -174,7 +177,7 @@ bool FontFamily::priv_add_font (const char *filename, bool is_bold, bool is_ital
 }
 
 //****************************************
-Font* FontFamily::get_font(bool is_bold, bool is_italic)
+FontData* FontFamily::get_font(bool is_bold, bool is_italic)
 {
 	if (is_bold)
 	{

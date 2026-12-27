@@ -54,7 +54,7 @@ Window::~Window()
 }
 
 //*******************************
-void Window::setMouseMode (eMouseMode mode)
+void Window::mouse_set_mode (eMouseMode mode)
 {
     if (eMouseMode::absolute == mode)
     {
@@ -128,6 +128,7 @@ u32 Window::resolveEvents_nextActionID (i16 *out_value)
                 break;
             }
         }
+		
         if (eOrigin::keyboard == input::event_getOrigin(eventID))
         {
             //tengo traccia dello stato dei modifier (SHIFT, CTRL...)
@@ -184,7 +185,7 @@ void GOSInputWindow_mouse_movement_callback (GLFWwindow* window, double xpos, do
 	const i32 x = (i32)xpos;
 	if (x != win->lastMouseX)
 	{
-        if (eMouseMode::absolute == win->getMouseMode())
+        if (eMouseMode::absolute == win->mouse_get_mode())
         {
             win->addAxleAbsEvt (input::eOrigin::mouse, input::eAxle::x, x);
         }
@@ -201,7 +202,7 @@ void GOSInputWindow_mouse_movement_callback (GLFWwindow* window, double xpos, do
 	const i32 y = (i32)ypos;
 	if (y != win->lastMouseY)
 	{
-        if (eMouseMode::absolute == win->getMouseMode())
+        if (eMouseMode::absolute == win->mouse_get_mode())
         {
             win->addAxleAbsEvt (input::eOrigin::mouse, input::eAxle::y, y);
         }

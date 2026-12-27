@@ -25,11 +25,38 @@ namespace gos
 
 			FontFamily*		font_family_create (const char *family_name, const char *filename_regular_font);
 			FontFamily*		font_family_get_by_name (const char *family_name);
-			void 			character_get (UTF8Char c, Font *font, u32 font_size, CharInfo *out);
 
+			Font* 			font_create (const char *font_name, const char *family_name, u8 font_size, bool bAdd_default_ASCII);
+			Font* 			font_get_by_name (const char *font_name);
+			void 			character_get (UTF8Char c, FontData *font, u32 font_size, CharInfo *out);
+			void			text_render__single_line (FontData *fd, u8 font_size, const char *str, RCharList *out, gos::BBox2 *out_bbox);
+
+			Object* 		object_get_from_handle(const GUIHandle h);
+			void 			object_delete (const GUIHandle h);
+			bool 			object_bind (gui::Object *o);
+			Object* 		object_unbind (const GUIHandle h);
+			
+			GUIHandle 		mouse_get_object_that_owns_me() const					{ return hObjThatCapturedTheMouse; }
+			bool 			mouse_is_captured() const								{ return hObjThatCapturedTheMouse.isValid(); }
+			bool 			mouse_capture (GUIHandle h);
+			void 			mouse_release_capture (GUIHandle h);
+
+			Desktop* 		get_desktop() const										{ return desktop; }
+			bool			atlas_get_image (u32 key, gos::Rect2 *out) const		{ return atlas.image_get(key, out); }
+			bool			atlas_get_image_bianca (gos::Rect2 *out) const			{ return atlas.image_get(key_image_bianca, out); }
+
+
+			void 			schedule_resolve (const GUIHandle h);
+			void 			handle_input();
 			void 			on__render(gui::Renderer *renderer);
+
+#ifdef _DEBUG
 			void 			debug__save_atlas_to_TGA(const char *filename);
-			void			debug_render (Font *font, u32 font_size, image::BufferRGBA &dst, const char *str);
+			bool 			debug_checkIsInToBeResolvedList(GUIHandle h);
+#endif
+		private:
+			void 			priv_handle_resolve();
+			u32 			priv_add_white_image_to_atlas();
 			
 		private:
 			Allocator				*allocator;
@@ -37,8 +64,16 @@ namespace gos
 			Atlas					atlas;
 			u32						atlas_last_time_updated;
 			FastArray<FontFamily*>	font_family;
+			FastArray<Font>			font_list;
 			TextureH				handle_texture_atlas;
 			gpu::StageHelper		stageHelper;
+			HandleList<GUIHandle,gui::Object*>	handleList;
+			FastArray<GUIHandle>	childThatNeedAResolve;
+			FastArray<GUIHandle>	childThatNeedAResolve2;
+			gui::Desktop			*desktop;
+			GUIHandle				hObjThatCapturedTheMouse;
+			u32						key_image_bianca;
+
 		};
 	} //namespace gui
 } //namespace gos

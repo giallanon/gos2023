@@ -14,8 +14,8 @@ void UTF8String::priv_constructor()
 }
 
 //*******************************************
-UTF8String::UTF8String (const UTF8String &b)		{ priv_constructor(); setAllocator(gos::getScrapAllocator()); append(b); }
-UTF8String::UTF8String(const char* s)				{ priv_constructor(); setAllocator(gos::getScrapAllocator()); append(s); }
+UTF8String::UTF8String (const UTF8String &b)		{ priv_constructor(); set_allocator(gos::getScrapAllocator()); append(b); }
+UTF8String::UTF8String(const char* s)				{ priv_constructor(); set_allocator(gos::getScrapAllocator()); append(s); }
 
 
 //*******************************************
@@ -28,7 +28,7 @@ UTF8String::~UTF8String()
 }
 
 //*******************************************
-void UTF8String::setAllocator (Allocator *allocIN)
+void UTF8String::set_allocator (Allocator *allocIN)
 {
 	assert (NULL == buffer);
 	allocator = allocIN;
@@ -199,7 +199,7 @@ u32 UTF8String::explode (const UTF8Char &cTofind, Array<UTF8String> &out) const
 	
 	while (string::utf8::advanceUntil (src, &cTofind, 1))
 	{
-		out[nStartElem++].setFrom (&buffer[iStartByte], src.getCursorPos() - iStartByte);
+		out[nStartElem++].set_from (&buffer[iStartByte], src.getCursorPos() - iStartByte);
 		++nFound;
 
 		src.advanceOneChar();
@@ -210,7 +210,7 @@ u32 UTF8String::explode (const UTF8Char &cTofind, Array<UTF8String> &out) const
 	if (iStartByte < lengthInByte())
 	{
 		const u32 bytesToCopy = lengthInByte() - iStartByte;
-		out[nStartElem].setFrom (&buffer[iStartByte], bytesToCopy);
+		out[nStartElem].set_from (&buffer[iStartByte], bytesToCopy);
 		++nFound;
 	}
 

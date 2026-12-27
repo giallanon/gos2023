@@ -19,6 +19,17 @@ namespace gos
 							~Window();
 
 			void 					resolveEvents_begin (const Context *ctx);
+			
+			/* @brief	resolveEvents_nextActionID
+			 *			Ritorna 0 oppure un "action id" relativo al <ctx> passato a resolveEvents_begin()
+			 *			Se ritorna != 0, allora <out_value> corrisponde al valore dell' "action id" ritornato (per es, 0 o 1 in caso di bottoni)
+			 *			Dopo aver chiamato resolveEvents_nextActionID(), sono valide anche resolveEvents_getMouse(), resolveEvents_getBtnModifier()
+			 *			e resolveEvents_getBtnStatus().
+			 *			Se ritorna > 0, allora una certa "action ID" e' stata detectata. In questo caso resolveEvents_getBtnStatus() ci dice se il bottone
+			 *			associato all'actionID e' stato premuto o rilasciato (ammesso che l'action abbia a che fare con un bottone).
+			 *			resolveEvents_getBtnModifier() invece riporta lo stato attuale dei bottoni speciali (ALT, CTRL) indipendentemente dal fatto
+			 *			che actionID si riferisca ad un bottone o ad un asse
+			 */
 			u32 					resolveEvents_nextActionID (i16 *out_value);
 			const MouseStatus&		resolveEvents_getMouse() const																{ return resolving.mouseStatus; }
 			const sButtonModifier&	resolveEvents_getBtnModifier() const														{ return resolving.btnModifier; }
@@ -28,9 +39,9 @@ namespace gos
 			void			addAxleAbsEvt (input::eOrigin origin, input::eAxle axle, i16 pos)									{ curEvtList->addAxleAbsEvt (origin, axle, pos); }
 			void			addAxleRelEvt (input::eOrigin origin, input::eAxle axle, input::eAxleDirection dir, u16 strength)	{ curEvtList->addAxleRelEvt (origin, axle, dir, strength); }
 
-			void			setMouseMode (eMouseMode mode);
-			void			toggleMouseMode()														{ if (mouseMode == eMouseMode::absolute) setMouseMode(eMouseMode::relative); else setMouseMode(eMouseMode::absolute); }
-			eMouseMode		getMouseMode() const	 												{ return mouseMode; }
+			void			mouse_set_mode (eMouseMode mode);
+			void			mouse_toggle_mode()														{ if (mouseMode == eMouseMode::absolute) mouse_set_mode(eMouseMode::relative); else mouse_set_mode(eMouseMode::absolute); }
+			eMouseMode		mouse_get_mode() const	 												{ return mouseMode; }
 
 			GLFWwindow*		getGLFWHandle() const 													{ return glfwHandle; }
 			

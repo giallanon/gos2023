@@ -11,22 +11,28 @@ int main()
     
 
     init.set_log_mode (gos::sGOSInit::eLogMode::both_console_and_file, 1);
-	if (!gos::init (init, "gosEngine"))
+	if (!gos::init (init, "testGUI"))
 		return -1;
 
-	fs::addAlias ("@common", "../../common_assets", eAliasPathMode::relativeToAppFolder);
-
-
     {
+		gos::Engine::InitParam init(1600, 700);
         gos::Engine engine;
-        if (!engine.setup (1600, 700, "testGUI"))
-            return -2;
+        if (!engine.setup (init))		
+            return -2;		
 
         //if (!engine.asset_build())  return -3;
         //if (!engine.asset_rebuildAll())  return -3;
 
         {
-			gui::font_family_create("font", "@common/font/Ubuntu-Regular.ttf");
+			gui::Desktop *desktop = gui::get_desktop();
+			gui::Div *div;
+
+			div = desktop->add<gui::Div>(0, 0, 500, 30);
+			div->set_text("prova microfono 1,2,3");
+
+			div = desktop->add<gui::Div>(0, 35, 400, 30);
+			div->set_text("Heljo World");
+
 
 			App app;
 			//app.enable_asset_monitor();

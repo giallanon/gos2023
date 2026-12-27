@@ -37,11 +37,17 @@ gui/gosGUI.cpp
 gui/gosGUI.h
 gui/gosGUIAtlas.cpp
 gui/gosGUIAtlas.h
+gui/gosGUIContainer.cpp
+gui/gosGUIDesktop.cpp
+gui/gosGUIDiv.cpp
+gui/gosGUIDiv.h
 gui/gosGUIEnumAndDefine.h
 gui/gosGUIFont.cpp
 gui/gosGUIFont.h
 gui/gosGUIGlob.cpp
 gui/gosGUIGlob.h
+gui/gosGUIObject.cpp
+gui/gosGUIObject.h
 gui/gosGUIRenderer.cpp
 gui/gosGUIRenderer.h
 gui/stb_truetype.cpp
@@ -80,6 +86,7 @@ gosEngine_dynTextureArray.cpp
 gosEngine_dynTextureArray.h
 gosEngine_idxBufferMan.cpp
 gosEngine_idxBufferMan.h
+gosEngine_InitParam.cpp
 gosEngine_res2_loaderThread_mainFN.cpp
 gosEngine_res2.cpp
 gosEngine_scene.cpp

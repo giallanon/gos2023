@@ -1,8 +1,41 @@
 #include "gosGUIGlob.h"
 #include "gosGUIRenderer.h"
+#include "gosGUIObject.h"
 
 using namespace gos;
 using namespace gos::gui;
+
+//***********************************************************
+bool Glob::setup (Allocator *allocatorIN, u16 atlas_dim, gos::Engine *engine)
+{
+	allocator = allocatorIN;
+	eng = engine;
+	atlas.setup(allocator, atlas_dim);
+	atlas_last_time_updated = u32MAX;
+	
+	font_family.setup (allocator, 8);
+	font_list.setup (allocator, 8);
+	
+	stageHelper.setup(engine->gpu, atlas_dim * atlas_dim * 4);
+	eng->texture2D_create (atlas_dim, atlas_dim, 1, eImageFormat::U8_RGBA, eMemAccessMode::shared_cpuW, atlas.getRGBA()->_bufferRGBA, &handle_texture_atlas, stageHelper);
+
+	handleList.setup(allocator);
+	childThatNeedAResolve.setup (allocator, 128);
+	childThatNeedAResolve2.setup (allocator, 128);
+
+	//aggiungo alcune immagini all'atlas
+	key_image_bianca = priv_add_white_image_to_atlas();
+
+
+
+
+	//creo il desktop
+	desktop = GOSNEW(allocator, gui::Desktop)("desktop", 64);
+	object_bind (desktop);
+	//gui::Div *div = guiGlobal->desktop->add<gui::Div> (0, 0, 300, "10-", "debug", true, false);	
+
+	return true;
+}
 
 //***********************************************************
 void Glob::unsetup()
@@ -10,6 +43,8 @@ void Glob::unsetup()
 	if (NULL == allocator)
 		return;
 
+	object_delete (desktop->handle);
+	
 	stageHelper.unsetup();
 	eng->release(handle_texture_atlas);
 
@@ -21,24 +56,25 @@ void Glob::unsetup()
 		GOSDELETE(allocator, font_family[i]);
 	}
 	font_family.unsetup();
+	font_list.unsetup();
 
-
+	handleList.unsetup();
+	childThatNeedAResolve.unsetup();
+	childThatNeedAResolve2.unsetup();
+	hObjThatCapturedTheMouse.setInvalid();
+	
 	allocator = NULL;
 }
 
 //***********************************************************
-bool Glob::setup (Allocator *allocatorIN, u16 atlas_dim, gos::Engine *engine)
+u32  Glob::priv_add_white_image_to_atlas()
 {
-	allocator = allocatorIN;
-	eng = engine;
-	atlas.setup(allocator, atlas_dim);
-	atlas_last_time_updated = u32MAX;
-	
-	font_family.setup (allocator, 8);
-	
-	stageHelper.setup(engine->gpu, atlas_dim * atlas_dim * 4);
-	eng->texture2D_create (atlas_dim, atlas_dim, 1, eImageFormat::U8_RGBA, eMemAccessMode::shared_cpuW, atlas.getRGBA()->_bufferRGBA, &handle_texture_atlas, stageHelper);
-	return true;
+	image::BufferRGBA rgba;
+	rgba.alloc (gos::getScrapAllocator(), 32, 32);
+	rgba.clear(ColorU32(0xFFFFFFFF));
+	const u32 key = atlas.image_add(rgba);
+	rgba.free(gos::getScrapAllocator());
+	return key;
 }
 
 //***********************************************************
@@ -64,34 +100,75 @@ FontFamily* Glob::font_family_create (const char *family_name, const char *filen
 		return NULL;
 
 	font_family.append(ff);
+	return ff;
+}
 
+//***********************************************************
+gui::Font* Glob::font_get_by_name (const char *font_name)
+{
+	const u32 N = font_list.getNElem();
+	for (u32 i=0; i<N; i++)
 	{
-		//ApQ
-		//<current_point+x0,baseline+y0> to <current_point+x1,baseline+y1>.
-		gui::CharInfo ci;
-		character_get ('A', ff->get_font(false, false), 20, &ci);
-		character_get ('p', ff->get_font(false, false), 20, &ci);
-		character_get ('Q', ff->get_font(false, false), 20, &ci);
-		character_get ('O', ff->get_font(false, false), 20, &ci);
+		if (string::utf8::areEqual(font_name, font_list(i).name, true))
+			return &font_list[i];
 	}
 
+	return NULL;
+}
 
+//***********************************************************
+gui::Font* Glob::font_create (const char *font_name, const char *family_name, u8 font_size, bool bAdd_default_ASCII)
+{
+	gui::Font *font = font_get_by_name(font_name);
+	if (NULL != font)
+		return font;
 
-	//aggiungo d'ufficio i caratteri ASCII convenzionali
-	for (u8 size=20; size<24; size++)
+	FontFamily *ff = font_family_get_by_name(family_name);
+	if (NULL == ff)
+	{
+		logger::err ("gui::font_create() => font family %s does not exists\n", family_name);
+		return NULL;
+	}
+
+	const u32 N = font_list.getNElem();
+	font = &font_list[N];
+
+	font->family = ff;
+	sprintf_s (font->name, sizeof(font->name), "%s", font_name);
+	font->font_size = font_size;
+	font->fonts[Font::REGULAR] = ff->get_font(false, false);
+	font->fonts[Font::BOLD] = ff->get_font(true, false);
+	font->fonts[Font::ITALIC] = ff->get_font(false, true);
+	font->fonts[Font::BOLD_ITALIC] = ff->get_font(true, true);
+
+	if (bAdd_default_ASCII)
 	{
 		for (u8 i=33; i<127; i++)
 		{
 			gui::CharInfo ci;
 			UTF8Char c(i);
-			character_get (c, ff->get_font(false, false), size, &ci);
+			character_get (c, font->fonts[Font::REGULAR], font_size, &ci);
+		}
+		
+		for (u8 iFont=1; iFont<4; iFont++)
+		{
+			if (font->fonts[iFont] == font->fonts[0])
+				continue;
+
+			for (u8 i=33; i<127; i++)
+			{
+				gui::CharInfo ci;
+				UTF8Char c(i);
+				character_get (c, font->fonts[iFont], font_size, &ci);
+			}				
 		}
 	}
-	return ff;
+
+	return font;
 }
 
 //***********************************************************
-void Glob::character_get (UTF8Char c, Font *font, u32 font_size, gui::CharInfo *out)
+void Glob::character_get (UTF8Char c, FontData *font, u32 font_size, gui::CharInfo *out)
 {
 	assert (NULL != out);
 	atlas.character_get_or_alloc (c, font, font_size, out);
@@ -103,13 +180,15 @@ void Glob::debug__save_atlas_to_TGA(const char *filename)
 	atlas.save_to_TGA(filename);
 }
 
-
 //***********************************************************
-void Glob::debug_render (Font *font, u32 font_size, image::BufferRGBA &dst, const char *str)
+void Glob::text_render__single_line (FontData *fd, u8 font_size, const char *str, RCharList *out, gos::BBox2 *out_bbox)
 {
-	const image::BufferRGBA	*src = atlas.getRGBA();
-	i16 pen_x = 50;
-	i16 pen_y = 50;	//baseline
+	assert (NULL != out_bbox);
+	out_bbox->set(0,0,0,0);
+
+	i16 pen_x = 0;
+	i16 pen_y = 0;	//baseline
+	
 
 	u32 prev_glyph_index = u32MAX;
 	u32 i=0;
@@ -118,28 +197,213 @@ void Glob::debug_render (Font *font, u32 font_size, image::BufferRGBA &dst, cons
 		const char cur_char = str[i++];
 
 		CharInfo ci;
-		character_get (cur_char, font, font_size, &ci);
+		character_get (cur_char, fd, font_size, &ci);
 
-		if (u32MAX != prev_glyph_index)
-			pen_x += font->get_kern_advance(font_size, prev_glyph_index, ci.glyph_index);
+		if (u32MAX == prev_glyph_index)
+		{
+			//stiamo per renderizzare il primo carattere.
+			//Con la seguente linea, mi accerto che rc.x,y del primo char sia == 0
+			pen_x = -ci.char_x0;
+			pen_y = ci.char_y1;
+		}
+		else
+		{
+			pen_x += fd->get_kern_advance(font_size, prev_glyph_index, ci.glyph_index);
+		}
 		prev_glyph_index = ci.glyph_index;
 
 
-		i16 y1 = pen_y - ci.char_y1;
-		i16 x1 = pen_x + ci.char_x0;
-		image::BufferRGBA::blt (dst, x1, y1, *src, ci.atlas_x, ci.atlas_y, ci.atlas_width, ci.atlas_height, image::BufferRGBA::eAlphaOP::copyOnlyIfAlphaIsNotZero);
+		RChar rc;
+		rc.x = pen_x + ci.char_x0;
+		rc.y = pen_y - ci.char_y1;
+		rc.tu = ci.atlas_x;
+		rc.tv = ci.atlas_y;
+		rc.dimx = (u8)ci.atlas_width;
+		rc.dimy = (u8)ci.atlas_height;
+		out->append(rc);
 
 		pen_x += ci.advance_width;
+		if (rc.y < out_bbox->y1) out_bbox->y1 = rc.y;
 
+		const i16 y2 = rc.y + rc.dimy;
+		if (y2 > out_bbox->y2)	out_bbox->y2 = y2;
+	}
+	out_bbox->x2 = pen_x;
+
+
+	//aggiusto la coordinata y in modo che a y=0 ci sia il pixel piu' alto della riga di testo
+	const u32 N = out->getNElem();
+	for (u32 i=0; i<N; i++)
+	{
+		out->getElem(i).y -= out_bbox->y1;
+	}
+
+	out_bbox->y2 -= out_bbox->y1;
+	out_bbox->y1 = 0;
+}
+
+
+//********************************************
+void Glob::object_delete (const GUIHandle h)
+{
+	if (h == hObjThatCapturedTheMouse)
+		hObjThatCapturedTheMouse.setInvalid();
+
+	gui::Object *o = object_get_from_handle(h);
+	if (o)
+	{
+		GOSDELETE(allocator, o);
+		
+		GUIHandle h1 = h;
+		handleList.release(h1);
 	}
 }
 
-/***********************************************************
- * chiamata da DefaulApp
- */
+//********************************************
+gui::Object* Glob::object_get_from_handle(const GUIHandle h)
+{
+	if (h.isInvalid()) 
+		return NULL; 
+	gui::Object **ret;
+	if (handleList.fromHandleToPointer (h, &ret))
+		return *ret;
+	return NULL; 
+}
+
+//********************************************
+bool Glob::object_bind (gui::Object *o)
+{
+	assert (o); 
+	assert (o->handle.isInvalid());
+
+	gui::Object **pObject = NULL;
+	pObject = handleList.reserve(&o->handle);
+	if (NULL == pObject)
+	{
+		DBGBREAK;
+		return false;
+	}
+
+	(*pObject) = o;
+	return true;
+}
+
+//**********************************************************************
+gui::Object* Glob::object_unbind (const GUIHandle h) 
+{
+	gui::Object **pObject = NULL;
+	if (handleList.fromHandleToPointer (h, &pObject))
+	{
+		Object *ret = *pObject;
+		assert (ret);
+
+		GUIHandle h1 = h;
+		handleList.release (h1);
+		return ret;
+	}
+	return NULL;
+}
+
+//********************************************
+bool Glob::mouse_capture (GUIHandle h)
+{
+	if (hObjThatCapturedTheMouse.isInvalid())
+	{
+		hObjThatCapturedTheMouse = h;
+		return true;
+	}
+
+	DBGBREAK;
+	return false;
+}
+
+//********************************************
+void Glob::mouse_release_capture (GUIHandle h)
+{
+	if (h == hObjThatCapturedTheMouse)
+	{
+		hObjThatCapturedTheMouse.setInvalid();
+		return;
+	}
+	DBGBREAK;
+}
+
+//********************************************
+void Glob::schedule_resolve (GUIHandle h)
+{
+#ifdef _DEBUG
+	Object *debugO = object_get_from_handle(h);
+	assert (debugO);
+	assert (debugO->isContainer());
+	assert (!debug_checkIsInToBeResolvedList(h));
+#endif
+	childThatNeedAResolve.append (h);
+}
+
+//********************************************
+#ifdef _DEBUG
+bool Glob::debug_checkIsInToBeResolvedList (GUIHandle h)
+{
+	u32 n = childThatNeedAResolve.getNElem();
+	for (u32 i=0; i<n; i++)
+	{
+		if (childThatNeedAResolve(i) == h)
+			return true;
+	}
+	return false;
+}
+#endif
+
+//****************************************************
+void Glob::priv_handle_resolve ()
+{
+	//se necessario faccio resize del desktop
+	const i16 dx = (i16)eng->gpu->swapChain_getWidth();
+	const i16 dy = (i16)eng->gpu->swapChain_getHeight();
+	gos::Rect2 r = desktop->getRectLocalCoord();
+	if (dx != r.dimx || dy != r.dimy)
+	{
+		desktop->resize (dx, dy);
+	}
+
+	const u32 n = childThatNeedAResolve.getNElem();
+	if (n == 0)
+		return;
+
+	childThatNeedAResolve2.copyFrom (childThatNeedAResolve);
+	childThatNeedAResolve.reset();
+
+	for (u32 i=0; i<n; i++)
+	{
+		gui::Object *o = object_get_from_handle (childThatNeedAResolve2(i));
+		if (o)
+		{
+			assert(o->isContainer());
+			dynamic_cast<gui::Container*>(o)->internal_resolve_child_rect();
+		}
+	}
+}
+
+//***************************************************
+void Glob::handle_input ()
+{
+	//resolve delle coordinate dei container che necessitano
+	priv_handle_resolve();
+
+	//processo input
+	if (hObjThatCapturedTheMouse.isValid())
+	{
+		Object *o = object_get_from_handle(hObjThatCapturedTheMouse);
+		if (o)
+			o->virt_handle_captured_mouse();
+	}
+	else
+		desktop->internal_handle_input (0, 0);
+}
+
+//***********************************************************
 void Glob::on__render(gui::Renderer *renderer)
 {
-	return;
 	if (atlas_last_time_updated != atlas.get_last_time_updated())
 	{
 		atlas_last_time_updated = atlas.get_last_time_updated();
@@ -148,14 +412,16 @@ void Glob::on__render(gui::Renderer *renderer)
 		stageHelper.begin();
 		stageHelper.rawDataToTexture (atlas.getRGBA()->_bufferRGBA, tex_data->texHandle, 0);
 		stageHelper.submit();
+
+		//debug__save_atlas_to_TGA("@w/gui_atlas.tga");
 	}
 
 
-	renderer->begin();
-	renderer->set_texture (handle_texture_atlas, atlas.get_width(), atlas.get_height());
-	renderer->add_quad(50, 50, 11, 13, 0, 0, 11, 13, ColorU32(0xFF00FF00));
+	renderer->begin(handle_texture_atlas);
+	desktop->internal_handle_render (gos::getTimeSinceStart_msec(), 0, 0, renderer, this, 255);
+	//renderer->add_quad(50, 50, 11, 13, 0, 0, 11, 13, ColorU32(0xFF00FF00));
 	//renderer->add_quad(0, 0, 1024, 1024, 0, 0, 11, 13, ColorU32(0xFF00FF00));
-	renderer->end();
 
+	renderer->end();
 }
 

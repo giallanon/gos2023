@@ -32,16 +32,16 @@ namespace gos
 							UTF8String ()																{ priv_constructor(); }
 							UTF8String (const UTF8String &b);
 							UTF8String (const char* s);
-							UTF8String (gos::Allocator *allocator, u32 prealloc_size)					{ priv_constructor(); setAllocator(allocator); prealloc(prealloc_size); }
+							UTF8String (gos::Allocator *allocator, u32 prealloc_size)					{ priv_constructor(); set_allocator(allocator); prealloc(prealloc_size); }
 							~UTF8String();
 
-		void				setAllocator (Allocator *allocIN);
+		void				set_allocator (Allocator *allocIN);
 		void				prealloc (u32 newSizeInByte);
 
 							//================================================ assign
 		void				clear()																		{ curSize = 0; if (buffer) buffer[0] = 0; }
-		void				setFrom (const UTF8String &b, u32 lenInByte=u32MAX)							{ clear(); append(b, lenInByte); }
-		void				setFrom (const char *b, u32 lenInByte=u32MAX)								{ clear(); append(b, lenInByte); }
+		void				set_from (const UTF8String &b, u32 lenInByte=u32MAX)						{ clear(); append(b, lenInByte); }
+		void				set_from (const char *b, u32 lenInByte=u32MAX)								{ clear(); append(b, lenInByte); }
 		UTF8String&			operator= (const UTF8String &b)												{ if (this != &b) { clear(); append(b); } return *this; }
 		UTF8String&			operator= (const char *b)													{ if (this->buffer != b) { clear(); append(b); } return *this; }
 

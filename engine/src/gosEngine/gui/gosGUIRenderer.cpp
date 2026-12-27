@@ -146,33 +146,68 @@ bool Renderer::on__attach (const gos::engine::RenderPipe::Context &ctx, u8 rende
 
 
 //********************************
-void Renderer::begin()
+void Renderer::begin(TextureH handle_texture_atlasIN)
 {
 	num_instance_to_render = 0;
+	cur_texture.handle.set_invalid();
+	handle_texture_atlas = handle_texture_atlasIN;
+	set_texture(handle_texture_atlas);
+	
 	gpu->begin_write (sbo_quadList.handle_sbo, &sbo_quadList.mapped);
 }
 
 //********************************
-void Renderer::set_texture (TextureH handle, u32 texture_w, u32 texture_h)
+void Renderer::set_texture (TextureH handle)
 {
+	if (cur_texture.handle == handle)
+		return;
+
+	const TextureData *res_texture;
+	if (!eng->get(handle, &res_texture))
+	{
+		handle = eng->get_handle_texture_bianca();
+		eng->get_texture_bianca(&res_texture);
+	}
+
+	const gpu::Texture *tex_info = eng->gpu->get_info(res_texture->texHandle);
 	cur_texture.handle = handle;
-	cur_texture.texture_w = (u16)texture_w;
-	cur_texture.texture_h = (u16)texture_h;
+	cur_texture.texture_w = (u16)tex_info->dimx;
+	cur_texture.texture_h = (u16)tex_info->dimy;
 }
 
 //********************************
-void Renderer::add_quad (i16 x, i16 y, u16 dimx, u16 dimy, u16 tex_x0, u16 tex_y0, u16 tex_x1, u16 tex_y1, const ColorU32 &col)
+void Renderer::add_quad (const gos::Rect2 &rect, const Rect2 &rect_texture, const ColorU32 &col)
 {
 	SBO_2_0_quadList::Elem elem;
-	elem.quad_x = (i32)x;	
-	elem.quad_y = (i32)y;
-	elem.quad_w = (u32)dimx;
-	elem.quad_h = (u32)dimy;
+	elem.quad_x = (i32)rect.x;	
+	elem.quad_y = (i32)rect.y;
+	elem.quad_w = (u32)rect.dimx;
+	elem.quad_h = (u32)rect.dimy;
 
-	elem.texture_x = (u32)tex_x0;
-	elem.texture_y = (u32)tex_y0;
-	elem.texture_w = (u32)(tex_x1 - tex_x0 +1);
-	elem.texture_h = (u32)(tex_y1 - tex_y0 +1);
+	elem.texture_x = (u32)rect_texture.x;
+	elem.texture_y = (u32)rect_texture.y;
+	elem.texture_w = (u32)rect_texture.dimx;
+	elem.texture_h = (u32)rect_texture.dimy;
+	elem.color_ARGB = col.argb;
+
+	const u32 offset = sizeof(elem) * num_instance_to_render;
+	num_instance_to_render++;
+	sbo_quadList.mapped.write (&elem, sizeof(elem), offset);
+}
+
+//********************************
+void Renderer::add_char (const gui::RChar &c, const ColorU32 &col)
+{
+	SBO_2_0_quadList::Elem elem;
+	elem.quad_x = (i32)c.x;	
+	elem.quad_y = (i32)c.y;
+	elem.quad_w = (u32)c.dimx;
+	elem.quad_h = (u32)c.dimy;
+
+	elem.texture_x = (u32)c.tu;
+	elem.texture_y = (u32)c.tv;
+	elem.texture_w = c.dimx;
+	elem.texture_h = c.dimy;
 	elem.color_ARGB = col.argb;
 
 	const u32 offset = sizeof(elem) * num_instance_to_render;

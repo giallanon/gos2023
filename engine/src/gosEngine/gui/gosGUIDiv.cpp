@@ -1,0 +1,70 @@
+#include "gosGUI.h"
+#include "gosGUIGlob.h"
+#include "gosGUIDiv.h"
+#include "gosGUIRenderer.h"
+
+using namespace gos;
+using namespace gos::gui;
+
+//*******************************************
+Div::Div (GUIHandle hOwner, const Pos2D &posX, const Pos2D &posY, const Dim2D &dimX, const Dim2D &dimY, const char *nomeIN) :
+	Object (hOwner, posX, posY, dimX, dimY, nomeIN)
+{
+	font = gui::font_get_default();
+	textRectLastX = -1;
+	textRectLastY = -1;
+	text.set_allocator (gui::get_allocator());
+	rcList.setup (gui::get_allocator(), 64);
+}
+
+//*******************************************
+void Div::set_text (const char *textIN)
+{
+	text.set_from (textIN);
+	rcList.reset();
+}
+
+//*******************************************
+void Div::virt_onRender (u64 timenow_msec, i16 screenX, i16 screenY, gui::Renderer *renderer, gui::Glob *glob, u8 owner_alfa255)
+{
+	renderer->set_default_texture();
+
+	gos::Rect2 rSC = getRectLocalCoord();
+	rSC.x += screenX;
+	rSC.y += screenY;
+	
+	//Object::drawBackground (drawer, rSC, curStyle, ownerAlfa255);
+	gos::Rect2 rect_texture;
+	glob->atlas_get_image_bianca(&rect_texture);
+	renderer->add_quad(rSC, rect_texture, ColorU32(0x80000000));
+
+
+	
+	if ((text.lengthInByte() && rcList.getNElem() == 0) || textRectLastX!=rSC.x || textRectLastY!=rSC.y)
+	{
+		textRectLastX = rSC.x;
+		textRectLastY = rSC.y;
+		// const bool bACapoAutomatico = true;
+		// const bool bClip = true;
+
+		gos::BBox2 bbox;
+		glob->text_render__single_line (font->get_regular(), font->font_size, text.getBuffer(), &rcList, &bbox);
+
+		
+		const u32 N = rcList.getNElem();
+		for (u32 i=0; i<N; i++)
+		{
+			rcList[i].x += rSC.x;
+			rcList[i].y += rSC.y;
+		}
+
+	}
+
+	//addo al renderer
+	const u32 n = rcList.getNElem();
+	for (u32 i = 0; i < n; i++)
+	{
+		renderer->add_char (rcList.getElem(i), ColorU32(0xFFFFFFFF));
+	}
+}
+

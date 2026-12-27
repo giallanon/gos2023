@@ -14,7 +14,7 @@ IniFileSection::IniFileSection (Allocator *alloc)
 	assert (alloc);
 	allocator = alloc;
 	startAtLine = 0;
-	name.setAllocator (allocator);
+	name.set_allocator (allocator);
 	subSection.setup (alloc, 4);
 	identifier.setup (alloc, 32);
 	comments.setup (alloc, 32);
@@ -143,7 +143,7 @@ void IniFileSection::set (const char *identifierName, const char *valueIN, bool 
 		//non ho trovato il "."
 		u32 index = identifierExists (identifierName);
 		if (u32MAX != index)
-			value[index].setFrom (valueIN, (u32)string::utf8::lengthInByte(valueIN));
+			value[index].set_from (valueIN, (u32)string::utf8::lengthInByte(valueIN));
 		else
 		{
 			if (bCreateIfNotFound)
@@ -211,7 +211,7 @@ void IniFileSection::priv_set (const char *identifierNameIN, const char *valueIN
 		elements[n2].index = i;
 	}
 
-	value[i].setFrom (valueIN, valuelen);
+	value[i].set_from (valueIN, valuelen);
 }
 
 //********************************************
@@ -267,7 +267,7 @@ void IniFileSection::addComment (const char *c, u32 len)
 		return;
 
 	u32 n = comments.getNElem();
-	comments[n].setFrom (c, len);
+	comments[n].set_from (c, len);
 		
 	u32 n2 = elements.getNElem();
 	elements[n2].what = eElem::comment;
@@ -281,7 +281,7 @@ void IniFileSection::addBlob (const char *c, u32 len)
 		return;
 
 	u32 n = blob.getNElem();
-	blob[n].setFrom (c, len);
+	blob[n].set_from (c, len);
 		
 	u32 n2 = elements.getNElem();
 	elements[n2].what = eElem::blob;
@@ -299,7 +299,7 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 	const UTF8Char apiciDoppi("\"");
 	char s[512];
 	gos::UTF8String stemp;
-	stemp.setAllocator (gos::getScrapAllocator());
+	stemp.set_allocator (gos::getScrapAllocator());
 
 	char tabs[128];
 	memset (tabs, oneTab[0], sizeof(tabs));
@@ -767,7 +767,7 @@ IniFileSection* IniFileSection::getOrCreateSubsection (const char *name)
 void IniFileSection::priv_toJSon_writeIdentifierValue (u32 i, BufferLinear &buffer, u32 &ct) const
 {
 	UTF8String temp;
-	temp.setAllocator (gos::getScrapAllocator());
+	temp.set_allocator (gos::getScrapAllocator());
 	value(i).escapeTo (&temp);
 
 	char c;

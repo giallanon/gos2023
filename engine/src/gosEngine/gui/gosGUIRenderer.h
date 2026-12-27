@@ -1,5 +1,6 @@
 #ifndef _gosGUIRenderer_h_
 #define _gosGUIRenderer_h_
+#include "gosGUIEnumAndDefine.h"
 #include "../renderPipe/gosEngineRenderPipe.h"
 #include "../../gos/dataTypes/gosColorU32.h"
 
@@ -21,9 +22,12 @@ namespace gos
 			void 	on__detach (const gos::engine::RenderPipe::Context &ctx);
 			void 	on__render (const gos::engine::RenderPipe::Context &ctx, gos::gpu::RenderCtx &rctx);
 
-			void	begin();
-			void 	set_texture (TextureH handle, u32 texture_w, u32 texture_h);
-			void 	add_quad (i16 x, i16 y, u16 dimx, u16 dimy, u16 tex_x0, u16 tex_y0, u16 tex_x1, u16 tex_y1, const ColorU32 &col);
+			void	begin(TextureH	handle_texture_atlas);
+			void 	set_default_texture()												{ set_texture(handle_texture_atlas); }
+			void 	set_texture (TextureH handle);
+			
+			void 	add_quad (const gos::Rect2 &rect, const Rect2 &rect_texture, const ColorU32 &col);
+			void 	add_char (const gui::RChar &c, const ColorU32 &col);
 			void 	end();
 
 
@@ -79,6 +83,7 @@ namespace gos
 		private:
 			gos::Engine					*eng;
 			gos::GPU					*gpu;
+			TextureH					handle_texture_atlas;
 			gos::PipelineH 				handle_pipeline;
 			GPUDescrPoolHandle    		handle_descrPool;
 			GPUDescrSetInstanceHandle   handle_descrSet1;

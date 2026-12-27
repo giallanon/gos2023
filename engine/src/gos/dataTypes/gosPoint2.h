@@ -89,7 +89,7 @@ namespace gos
 						}
 		friend  Rect2	operator+ (const Rect2& a, const Rect2& b)			{ Rect2 r(a); r += b; return r; }
 
-		eClipResult			clipMeAgainstThis(const Rect2 &b)
+		eClipResult		clipMeAgainstThis(const Rect2 &b)
 						{
 							const i16 mex2 = calcX2();
 							const i16 bx2 = b.calcX2();
@@ -166,7 +166,7 @@ namespace gos
 		i16				calcDimX() const									{ return x2 - x1 + 1; }
 		i16				calcDimY() const									{ return y2 - y1 + 1; }
 
-		eClipResult			doesOverlap (const BBox2 &b) const
+		eClipResult		doesOverlap (const BBox2 &b) const
 						{
 							if (x2 < b.x1)	return eClipResult::outside;
 							if (x1 > b.x2)	return eClipResult::outside;

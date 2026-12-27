@@ -62,14 +62,14 @@ namespace gos
 		public:
 			//==================== render addizionali
 						template<class RENDERER>
-			RENDERER* 	add_renderer ()
+			RENDERER* 	renderer_add ()
 						{
 							RENDERER *r = GOSNEW(ctx.allocator, RENDERER)();
 							priv_add_renderer(r);
 							return r;
 						}
 
-			void 		remove_renderer (Renderer *r);
+			void 		renderer_remove (Renderer *r);
 
 						template<class RENDERER>
 			RENDERER* 	add_gui_renderer ()

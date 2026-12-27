@@ -87,7 +87,7 @@ void Engine::unsetup()
 }
 
 //******************************** 
-bool Engine::setup (u32 mainWin_w, u32 mainWin_h, const char *mainWin_title)
+bool Engine::setup (const InitParam &init_param)
 {
 	if (!gos::input::init())
 	{
@@ -97,12 +97,12 @@ bool Engine::setup (u32 mainWin_w, u32 mainWin_h, const char *mainWin_title)
 
 	//main win
 	GOSWinHandle mainWin;
-	if (!gos::input::window_create (mainWin_w, mainWin_h, gos::getAppName(), &mainWin))
+	if (!gos::input::window_create (init_param.mainWin_w, init_param.mainWin_h, gos::getAppName(), &mainWin))
 	{
 		logger::err ("Engine::setup() => input::window_create failed\n");
 		return false;
 	}
-	gos::input::window_setTitle (mainWin, mainWin_title);
+	gos::input::window_setTitle (mainWin, gos::getAppName());
 
 	//GPU
 	gpu = GOSNEW(gos::getSysHeapAllocator(), gos::GPU)();
@@ -240,10 +240,10 @@ bool Engine::setup (u32 mainWin_w, u32 mainWin_h, const char *mainWin_title)
 		inputCtx->action_bindToBtn ("strafe_up", input::eOrigin::keyboard, GLFW_KEY_Q, input::eButtonStatus::both);
 		inputCtx->action_bindToBtn ("strafe_down", input::eOrigin::keyboard, GLFW_KEY_Z, input::eButtonStatus::both);
 
-		inputCtx->action_bindToAxleREL ("rotateX",  input::eOrigin::mouse, input::eAxle::y, input::eAxleDirection::both);
-		inputCtx->action_bindToAxleREL ("rotateY",  input::eOrigin::mouse, input::eAxle::x, input::eAxleDirection::both);    
 		inputCtx->action_bindToAxleABS ("mouse_move_x", input::eOrigin::mouse, input::eAxle::x);
 		inputCtx->action_bindToAxleABS ("mouse_move_y", input::eOrigin::mouse, input::eAxle::y);
+		inputCtx->action_bindToAxleREL ("rotateX",  input::eOrigin::mouse, input::eAxle::y, input::eAxleDirection::both);
+		inputCtx->action_bindToAxleREL ("rotateY",  input::eOrigin::mouse, input::eAxle::x, input::eAxleDirection::both);    
 		inputCtx->action_bindToAxleREL ("zoom_in", input::eOrigin::mouse, input::eAxle::z, input::eAxleDirection::both);
 		inputCtx->action_bindToAxleREL ("zoom_out", input::eOrigin::mouse, input::eAxle::z, input::eAxleDirection::both);
 
@@ -264,9 +264,26 @@ bool Engine::setup (u32 mainWin_w, u32 mainWin_h, const char *mainWin_title)
 	}
 	thread::signal_destroy (res2__thread_params.hEvent_started);
 
+	//render pipe
 	handle_texture_bianca.set_invalid();
+	if (!priv_setup_renderPipe())
+		return false;
 
-	return priv_setup_renderPipe();
+	//GUI
+	gui_renderer = renderPipe.add_gui_renderer<gui::Renderer>();
+	if (!gui::internal_init(this))
+		return false;
+	{
+		gui::FontFamily *ff = gui::font_family_create("default-font-family", "@common/font/Ubuntu-Regular.ttf");
+		ff->add_font_bold ("@common/font/Ubuntu-Bold.ttf");
+		ff->add_font_italic("@common/font/Ubuntu-Italic.ttf");
+		ff->add_font_bold_italic ("@common/font/Ubuntu-BoldItalic.ttf");
+
+		gui::font_create ("default", "default-font-family", init_param.default_font_size, true);
+
+	}
+
+	return true;
 }
 
 //******************************** 
@@ -289,9 +306,6 @@ bool Engine::priv_setup_renderPipe()
 	priv_texture2D_create_ex (dimx, dimy, 1, eImageFormat::U8_RGBA, eMemAccessMode::onGPU, srcDATA, &handle_texture_bianca, stageHelper, engine::RenderPipe::SPECIAL_TEXTURE__BIANCA);
 	GOSFREE(gos::getScrapAllocator(), srcDATA);
 
-	//init gui	
-	gui_renderer = renderPipe.add_gui_renderer<gui::Renderer>();
-	gui::internal_init(this);
 	return true;
 }
 
@@ -331,17 +345,20 @@ bool Engine::update()
 	//input
 	gos::input::pollEvents();
 	input::resolveEvents (gpu->getWindow(), inputCtx, &evtList);
+
+	if (input::eMouseMode::absolute == mouse_get_mode())
+		gui::internal_handle_input();
 	return true;
 }
 
 //******************************** 
-input::eMouseMode Engine::getMouseMode() const
+input::eMouseMode Engine::mouse_get_mode() const
 {
 	return input::window_getMouseMode(gpu->getWindow());
 }
 
 //******************************** 
-void Engine::setMouseMode (input::eMouseMode mode)
+void Engine::mouse_set_mode (input::eMouseMode mode)
 {
 	input::window_setMouseMode (gpu->getWindow(), mode);
 }
@@ -1079,7 +1096,7 @@ eRes2LoadResult Engine::res2__pipelineRes_callback_on_load (const res2::Callback
 			
 			gos::BufferR reader;
 			reader.setup (callback_data->user_data_pt, fsize);
-            
+			
 			//skip del <magic> che e' gia' stato verificato dal loader
 			reader.readU32();
 

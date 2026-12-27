@@ -2,7 +2,7 @@
 #define _gosGUI_h_
 #include "gosGUIEnumAndDefine.h"
 #include "gosGUIFont.h"
-
+#include "gosGUIDiv.h"
 
 
 namespace gos
@@ -12,16 +12,37 @@ namespace gos
 		bool			internal_init(gos::Engine *engine);
 		void			internal_deinit();
 		void			internal_on__render(gui::Renderer *renderer);
-
+		void 			internal_schedule_resolve(GUIHandle h);
+		void 			internal_handle_input();
+		
+		Desktop* 		get_desktop();
 
 		FontFamily*		font_family_create (const char *family_name, const char *filename_regular_font);
 		FontFamily*		font_family_get_by_name (const char *family_name);
+		
+		Font*			font_create(const char *font_name, const char *family_name, u8 font_size, bool bAdd_default_ASCII);
+		Font*			font_get_by_name (const char *font_name);
+		Font*			font_get_default();
 
-		void			character_get (UTF8Char c, Font *font, u32 font_size, gui::CharInfo *out);
 
 
-		void			debug_render (Font *font, u32 font_size, image::BufferRGBA &dst, const char *str);
+		Object* 		object_get_from_handle(const GUIHandle h);
+		void 			object_delete (const GUIHandle h);
+		bool 			object_bind (gui::Object *o);
+		Object* 		object_unbind (const GUIHandle h);
+		
+		GUIHandle 		mouse_get_object_that_owns_me();
+		bool 			mouse_is_captured();
+		bool 			mouse_capture (GUIHandle h);
+		void 			mouse_release_capture (GUIHandle h);
+
+
+		void			debug_render (FontData *font, u32 font_size, image::BufferRGBA &dst, const char *str);
 		void 			debug__save_atlas_to_TGA(const char *filename);
+
+#ifdef _DEBUG
+		bool 			debug_checkIsInToBeResolvedList (GUIHandle h);
+#endif
 
 	} //namespace image
  } //namespace gos

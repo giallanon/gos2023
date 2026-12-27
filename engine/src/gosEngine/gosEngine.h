@@ -29,6 +29,28 @@ namespace gos
 	class Engine
 	{
 	public:
+		struct InitParam
+		{
+		public:
+						InitParam()								{ set_default(); }
+						InitParam(u32 width, u32 height)		{ set_default(); set_width(width); set_height(height); }
+
+			InitParam&	set_default();
+			InitParam&	set_width (u32 w)						{ mainWin_w=w; return *this; }
+			InitParam&	set_height(u32 h)						{ mainWin_h=h; return *this; }
+			InitParam&	set_font_size(u8 u)						{ default_font_size=u; return *this; }
+
+		private:
+			void		priv_find_commonAsset_folder() const;
+
+		private:
+			u32 mainWin_w;
+			u32 mainWin_h;
+			u8	default_font_size;
+
+		friend Engine;
+		};
+
 		struct InputEvent
 		{
 			u32 actionID;
@@ -43,30 +65,38 @@ namespace gos
 							Engine();
 							~Engine()                                   { unsetup(); }
 
-		bool                setup (u32 mainWin_w, u32 mainWin_h, const char *mainWin_title);
+		bool                setup (const InitParam &init_param);
 		void                unsetup();
 
 		bool                asset_rebuildAll();
 		bool                asset_build();
 		void 				asset_hotreload (asset2::UID assetUID);
 
-			/* update:  ritorna false se la mainwin e' stata chiusa */
-		bool                            update();
-		u64 							get_frame_num() const 						{ return frame_num; }
+		/* update:  ritorna false se la mainwin e' stata chiusa */
+		bool				update();
+		u64					get_frame_num() const 						{ return frame_num; }
+
+			/* @brief	inputEvent_getNext
+			 *			Ritorna true fintanto che ci sono <InputEvent> in coda
+			 *			Dopo aver chiamato inputEvent_getNext(), sono valide anche inputEvent_getMouseStatus(), inputEvent_getBtnModifier()
+			 *			e inputEvent_getBtnStatus().
+			 *			inputEvent_getBtnStatus() ci dice se l'actionID e' stata premuta o rilasciata (nel caso ci sia di mezzo un bottone).
+			 *			inputEvent_getBtnModifier() invece riporta lo stato attuale dei bottoni speciali (ALT, CTRL) indipendentemente dal fatto
+			 *			che actionID si riferisca ad un bottone o ad un asse
+			 */		
 		bool                            inputEvent_getNext (InputEvent *out);
 		const input::MouseStatus*       inputEvent_getMouseStatus() const;
 		const input::sButtonModifier*   inputEvent_getBtnModifier() const;
 		input::eButtonStatus			inputEvent_getBtnStatus() const;
 
-		input::eMouseMode   getMouseMode() const;
-		void			    setMouseMode (input::eMouseMode mode);
+		input::eMouseMode   mouse_get_mode() const;
+		void			    mouse_set_mode (input::eMouseMode mode);
 		
 
 		//============================= rendering
 					template<class ERENDERER>
-		ERENDERER* 	add_renderer ()													{ return renderPipe.add_renderer<ERENDERER>(); }
-
-		void 		remove_renderer (ERenderer *r)									{ renderPipe.remove_renderer(r); }
+		ERENDERER* 	renderer_add ()													{ return renderPipe.renderer_add<ERENDERER>(); }
+		void 		renderer_remove (ERenderer *r)									{ renderPipe.renderer_remove(r); }
 		void		render (gos::gpu::SwapchainImg swapchainImg, GPUCmdBufferHandle cmdBufferHandl, gos::geom::Camera3 *cam);
 
 

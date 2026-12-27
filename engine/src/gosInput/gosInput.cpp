@@ -277,7 +277,7 @@ void input::window_setMouseMode (const GOSWinHandle &handle, eMouseMode mode)
 {
     input::Window *win = gos_input_getWindowFromHandle (handle);
     if (NULL != win)
-        win->setMouseMode (mode);
+        win->mouse_set_mode (mode);
 }
 
 //*****************************************
@@ -285,7 +285,7 @@ void input::window_toggleMouseMode (const GOSWinHandle &handle)
 {
     input::Window *win = gos_input_getWindowFromHandle (handle);
     if (NULL != win)
-        win->toggleMouseMode();
+        win->mouse_toggle_mode();
 }
 
 //*****************************************
@@ -293,7 +293,7 @@ input::eMouseMode input::window_getMouseMode (const GOSWinHandle &handle)
 {
     input::Window *win = gos_input_getWindowFromHandle (handle);
     if (NULL != win)
-        return win->getMouseMode();
+        return win->mouse_get_mode();
     return eMouseMode::absolute;
 }
 
