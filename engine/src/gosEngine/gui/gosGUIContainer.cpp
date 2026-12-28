@@ -308,7 +308,7 @@ void Container::priv_schedule_resolve_child_rect ()
 	if (flag.isBitSet(FLAG__CHILDREN_NEED_RESOLVE))
 	{
 #ifdef _DEBUG
-		assert(gui::debug_checkIsInToBeResolvedList(handle));
+		assert(gui::debug__checkIsInToBeResolvedList(handle));
 #endif
 		return;
 	}

@@ -32,6 +32,14 @@ bool Builder_pipe::priv_extractParams ()
 	params.pxlshader_assetUID.setInvalid();
 	params.pxlshader_signatureUID.setInvalid();
 
+	params.alphablend_enabled = 0;
+	params.alphablend_col_op = eBlendOp::ADD;
+	params.alphablend_col_srcFactor = eBlendFactor::SRC_ALPHA;
+	params.alphablend_col_dstFactor = eBlendFactor::ONE_MINUS_SRC_ALPHA;
+	params.alphablend_alpha_op = eBlendOp::ADD;
+	params.alphablend_alpha_srcFactor = eBlendFactor::ONE;
+	params.alphablend_alpha_dstFactor = eBlendFactor::ZERO;
+
 	//parse dell'ini
     string::utf8::StringListParser stringParser;
 
@@ -132,15 +140,77 @@ bool Builder_pipe::priv_extractParams ()
     }
 
 
+    //param: alphablend
+    if (sec->get("alphablend", s, sizeof(s)))
+    {
+        if (string::utf8::toI32(s) != 0)
+            params.alphablend_enabled = 1;
+		if (1 == params.alphablend_enabled)
+		{
+			//alphablend_color: <col_srcFactor>,<col_dstFactor>,<col_op>
+			if (sec->get("alphablend_color", s, sizeof(s)))
+			{
+				stringParser.toStart (s, ",");
+				if (!stringParser.next(s2, sizeof(s2)))	{ logger::err ("Builder_pipe::extractParams => invalid option '%s' for <alphablend_color>\n", s); return false; }
+				if (!gos::utils::stringToEnum (s2, &params.alphablend_col_srcFactor))
+				{
+					logger::err ("Builder_pipe::extractParams => invalid option '%s' for <alphablend_color::col_src_factor>\n", s);
+					return false;
+				}
 
-    //per evitare problemi, controllo che ci siano solo ed esattamente i parametri che mi aspetto
+				if (!stringParser.next(s2, sizeof(s2)))	{ logger::err ("Builder_pipe::extractParams => invalid option '%s' for <alphablend_color>\n", s); return false; }
+				if (!gos::utils::stringToEnum (s2, &params.alphablend_col_dstFactor))
+				{
+					logger::err ("Builder_pipe::extractParams => invalid option '%s' for <alphablend_color::col_dst_factor>\n", s);
+					return false;
+				}
+
+				if (!stringParser.next(s2, sizeof(s2)))	{ logger::err ("Builder_pipe::extractParams => invalid option '%s' for <alphablend_color>\n", s); return false; }
+				if (!gos::utils::stringToEnum (s2, &params.alphablend_col_op))
+				{
+					logger::err ("Builder_pipe::extractParams => invalid option '%s' for <alphablend_color::alphablend_col_op>\n", s);
+					return false;
+				}				
+			}
+
+			//alphablend_alpha: <alpha_srcFactor>,<alpha_dstFactor>,<alpha_op>
+			if (sec->get("alphablend_alpha", s, sizeof(s)))
+			{
+				stringParser.toStart (s, ",");
+				if (!stringParser.next(s2, sizeof(s2)))	{ logger::err ("Builder_pipe::extractParams => invalid option '%s' for <alphablend_alpha>\n", s); return false; }
+				if (!gos::utils::stringToEnum (s2, &params.alphablend_alpha_srcFactor))
+				{
+					logger::err ("Builder_pipe::extractParams => invalid option '%s' for <alphablend_alpha::alpha_src_factor>\n", s);
+					return false;
+				}
+
+				if (!stringParser.next(s2, sizeof(s2)))	{ logger::err ("Builder_pipe::extractParams => invalid option '%s' for <alphablend_alpha>\n", s); return false; }
+				if (!gos::utils::stringToEnum (s2, &params.alphablend_alpha_dstFactor))
+				{
+					logger::err ("Builder_pipe::extractParams => invalid option '%s' for <alphablend_alpha::col_alpha_factor>\n", s);
+					return false;
+				}
+
+				if (!stringParser.next(s2, sizeof(s2)))	{ logger::err ("Builder_pipe::extractParams => invalid option '%s' for <alphablend_alpha>\n", s); return false; }
+				if (!gos::utils::stringToEnum (s2, &params.alphablend_alpha_op))
+				{
+					logger::err ("Builder_pipe::extractParams => invalid option '%s' for <alphablend_alpha::alphablend_alpha_op>\n", s);
+					return false;
+				}				
+			}			
+		}
+    }
+
+
+	//per evitare problemi, controllo che ci siano solo ed esattamente i parametri che mi aspetto
     for (u32 i=0; i<sec->getNIdentifier(); i++)
     {
         const char *paramName = sec->getIdentifierByIndex(i);
         if (!prot_isOneOfThis(paramName, "rt0", "rt1", "rt2", "rt3", "rt4", "rt5", "rt6", "rt7", "rt8", "rt9", "rt10", "rt11", "rt12",
                 "rt13", "rt14", "rt15", 
                 "zb", "zb_allow_depthTestEnablingDisabling", "zb_allow_depthWriteEnablingDisabling",
-                "cullMode", "drawPrimitive", "wireframe", NULL))
+                "cullMode", "drawPrimitive", "wireframe", 
+				"alphablend", "alphablend_color", "alphablend_alpha", NULL))
         {
             gos::logger::err ("Builder_shader::extractParams => <%s> is not a valid one\n", paramName);
             return false;
@@ -294,6 +364,19 @@ bool Builder_pipe::priv_do_create_assetFile (DBContext &ctx, UID signatureUID, c
         buffer.writeU8 (static_cast<u8>(params.zbuffer_flag.getBitmask()));
         buffer.writeU8 (static_cast<u8>(params.zbuffer_format));
         buffer.writeU8 (static_cast<u8>(params.zbuffer_cmpFn)); 
+
+		//alphablend
+        buffer.writeU8 (params.alphablend_enabled);
+		if (params.alphablend_enabled)
+		{
+			buffer.writeU8 (static_cast<u8>(params.alphablend_col_srcFactor));
+			buffer.writeU8 (static_cast<u8>(params.alphablend_col_dstFactor));
+			buffer.writeU8 (static_cast<u8>(params.alphablend_col_op));
+			buffer.writeU8 (static_cast<u8>(params.alphablend_alpha_srcFactor));
+			buffer.writeU8 (static_cast<u8>(params.alphablend_alpha_dstFactor));
+			buffer.writeU8 (static_cast<u8>(params.alphablend_alpha_op));
+		}
+
 
         //render target
         buffer.writeU32 (params.numRT);

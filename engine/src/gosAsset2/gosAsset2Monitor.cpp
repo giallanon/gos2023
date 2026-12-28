@@ -58,7 +58,7 @@ bool Monitor::priv_scan_DB_and_add_path (const char *path_to_DB, FSWatcher *fsw)
 	{
 		//creo un elenco di folder unici da monitorare e li agiungo al monitor
 		DBContext ctx;
-		if (!asset2::dbcontext_open (path_to_DB, false, &ctx))
+		if (0 != asset2::dbcontext_open2 (path_to_DB, false, &ctx))
 		{
 			logger::err ("Can't open DB @ %s\n", path_to_DB);
 			return false;

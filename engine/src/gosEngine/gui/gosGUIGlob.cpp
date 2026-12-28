@@ -175,10 +175,12 @@ void Glob::character_get (UTF8Char c, FontData *font, u32 font_size, gui::CharIn
 }
 
 //***********************************************************
+#ifdef _DEBUG
 void Glob::debug__save_atlas_to_TGA(const char *filename)
 {
 	atlas.save_to_TGA(filename);
 }
+#endif
 
 //***********************************************************
 void Glob::text_render__single_line (FontData *fd, u8 font_size, const char *str, RCharList *out, gos::BBox2 *out_bbox)
@@ -335,14 +337,14 @@ void Glob::schedule_resolve (GUIHandle h)
 	Object *debugO = object_get_from_handle(h);
 	assert (debugO);
 	assert (debugO->isContainer());
-	assert (!debug_checkIsInToBeResolvedList(h));
+	assert (!debug__checkIsInToBeResolvedList(h));
 #endif
 	childThatNeedAResolve.append (h);
 }
 
 //********************************************
 #ifdef _DEBUG
-bool Glob::debug_checkIsInToBeResolvedList (GUIHandle h)
+bool Glob::debug__checkIsInToBeResolvedList (GUIHandle h)
 {
 	u32 n = childThatNeedAResolve.getNElem();
 	for (u32 i=0; i<n; i++)

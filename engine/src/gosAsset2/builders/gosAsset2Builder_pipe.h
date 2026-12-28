@@ -29,6 +29,10 @@
 	(optional)	drawPrimitive: trisList			=> <primitive>						=> default: trisList
     (optional)	wireframe: 0|1                                                      => default: 0
 
+	(optional)	alphablend: 0 | 1				=> default 0
+	(optional)	alphablend_color: <col_srcFactor>,<col_dstFactor>,<col_op>			=> default: SRC_ALPHA, ONE_MINUS_SRC_ALPHA, ADD
+	(optional)	alphablend_alpha: <alpha_srcFactor>,<alpha_dstFactor>,<alpha_op>	=> default: ONE, ZERO, ADD
+
 	(optional)	@vtx_shader
 	(optional)	@pxl_shader
 	
@@ -71,6 +75,14 @@ namespace gos
 
                 u32             numRT;
                 eImageFormat    renderTargetFormat[GOSGPU__NUM_MAX_ATTACHMENT];
+
+				u8				alphablend_enabled;
+				eBlendOp		alphablend_col_op;
+				eBlendFactor	alphablend_col_srcFactor;
+				eBlendFactor	alphablend_col_dstFactor;
+				eBlendOp		alphablend_alpha_op;
+				eBlendFactor	alphablend_alpha_srcFactor;
+				eBlendFactor	alphablend_alpha_dstFactor;
 
                 UID             vtxshader_assetUID;
                 UID             vtxshader_signatureUID;

@@ -2553,15 +2553,20 @@ bool GPU::priv_pipeline2_doCreate_gfx (const gpu::Pipeline_def &rpd, gpu::Pipeli
 
 
     //color blend mode
-    /*  Questa di seguito è l'esatto algo applicato dai driver per determinare il colore finale in base ai parametri
-        if (blendEnable) {
-            finalColor.rgb = (srcColorBlendFactor * newColor.rgb) <colorBlendOp> (dstColorBlendFactor * oldColor.rgb);
-            finalColor.a = (srcAlphaBlendFactor * newColor.a) <alphaBlendOp> (dstAlphaBlendFactor * oldColor.a);
+    /*  Questa di seguito è l'esatto algo applicato dai driver per determinare il colore finale in base ai parametri dove:
+		<newColor> il colore in uscita dal pixel shader
+		<oldColor> il colore gia' esistente sul render target che stiamo scrivendo
+        
+		if (blendEnable) {
+            finalColor.rgb = (newColor.rgb * srcColorBlendFactor) <colorBlendOp> (oldColor.rgb * dstColorBlendFactor);
+            finalColor.a = (newColor.a * srcAlphaBlendFactor) <alphaBlendOp> (oldColor.a * dstAlphaBlendFactor);
         } else {
             finalColor = newColor;
         }
 
         finalColor = finalColor & colorWriteMask;
+
+		In linea di massima, tutti i RT devono condividere gli stessi settaggi di alphablned
     */
     VkPipelineColorBlendStateCreateInfo colorBlendingCreateInfo;
     VkPipelineColorBlendAttachmentState colorBlendAttachment[GOSGPU__NUM_MAX_ATTACHMENT];
@@ -2582,13 +2587,14 @@ bool GPU::priv_pipeline2_doCreate_gfx (const gpu::Pipeline_def &rpd, gpu::Pipeli
         for (u32 i = 0; i < rpd.numRT; i++)
         {
             colorBlendAttachment[i].colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
-            colorBlendAttachment[i].blendEnable = VK_FALSE;
-            colorBlendAttachment[i].srcColorBlendFactor = VK_BLEND_FACTOR_ONE; // Optional
-            colorBlendAttachment[i].dstColorBlendFactor = VK_BLEND_FACTOR_ZERO; // Optional
-            colorBlendAttachment[i].colorBlendOp = VK_BLEND_OP_ADD; // Optional
-            colorBlendAttachment[i].srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE; // Optional
-            colorBlendAttachment[i].dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO; // Optional
-            colorBlendAttachment[i].alphaBlendOp = VK_BLEND_OP_ADD; // Optional        
+
+			colorBlendAttachment[i].blendEnable = rpd.alphaBlend.enabled ? VK_TRUE : VK_FALSE;
+            colorBlendAttachment[i].srcColorBlendFactor = gpu::toVulkan(rpd.alphaBlend.color_srcFactor);
+            colorBlendAttachment[i].dstColorBlendFactor = gpu::toVulkan(rpd.alphaBlend.color_dstFactor);
+            colorBlendAttachment[i].colorBlendOp = gpu::toVulkan(rpd.alphaBlend.color_op);
+            colorBlendAttachment[i].srcAlphaBlendFactor = gpu::toVulkan(rpd.alphaBlend.alpha_srcFactor);
+            colorBlendAttachment[i].dstAlphaBlendFactor = gpu::toVulkan(rpd.alphaBlend.alpha_dstFactor);
+            colorBlendAttachment[i].alphaBlendOp = gpu::toVulkan(rpd.alphaBlend.alpha_op);
         }
     }
 

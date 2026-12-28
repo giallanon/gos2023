@@ -18,11 +18,14 @@ namespace gos
         VkStencilOp             toVulkan (eStencilOp f);
         VkFilter                toVulkan (eSamplerFilter s);
         VkFormat                toVulkan (eImageFormat fmt);
-        eImageFormat            fromVulkan (VkFormat fmt);
+		VkBlendFactor			toVulkan (eBlendFactor f);
+		VkBlendOp				toVulkan (eBlendOp f);
         VkImageLayout           toVulkan (eImageLayout s);
         VkImageLayout           toVulkan (eImageLayout s, eImageFormat fmt);
         VkAttachmentLoadOp      toVulkan (eAttachmentLoadOp s);
         VkAttachmentStoreOp     toVulkan (eAttachmentStoreOp s);
+
+        eImageFormat            fromVulkan (VkFormat fmt);
 
     } //namespace gos
 } //namespace gos

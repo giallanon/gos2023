@@ -21,6 +21,8 @@ namespace gos
         const char*	enumToString (const eCullMode e);
         const char*	enumToString (const eDrawPrimitive e);
         const char*	enumToString (const eGPUDescriptrorType s);
+		const char* enumToString (const eBlendFactor s);
+		const char* enumToString (const eBlendOp s);
 
         bool stringToEnum (const char *str, eImageFormat *out);
         bool stringToEnum (const char *str, eImageLayout *out);
@@ -31,6 +33,8 @@ namespace gos
         bool stringToEnum (const char *str, eStencilFunc *out);
         bool stringToEnum (const char *str, eCullMode *out);
         bool stringToEnum (const char *str, eDrawPrimitive *out);
+		bool stringToEnum (const char *str, eBlendFactor *out);
+		bool stringToEnum (const char *str, eBlendOp *out);
 
 		u16 	        getFormatSize (const eImageFormat fmt);
 		bool 	        isFormatWithDepth (const eImageFormat fmt);

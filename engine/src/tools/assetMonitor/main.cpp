@@ -90,7 +90,7 @@ int main (int argc, char *argv[])
 
 
 	logger::log (eTextColor::green, "====================================\n");
-	logger::log (eTextColor::green, "GOS Asset Monitor, V 1.1\n");
+	logger::log (eTextColor::green, "GOS Asset Monitor, V 1.2\n");
 	logger::log (eTextColor::green, "====================================\n");
 	
 	gos::GPU gpu;
@@ -110,7 +110,7 @@ int main (int argc, char *argv[])
 		//test_monitor(&gpu, "C:/rhea/rheaSRC/gos2023/engine/bin/testRes2/writable/assets");
         test (&gpu, "C:/rhea/rheaSRC/gos2023/engine/bin/testRes2/writable/assets");
 	#else
-		//test_monitor(&gpu, "/home/giallanon/gixprogram/gos2023/engine/bin/testRes2/writable/assets");
+		test_monitor(&gpu, "/home/giallanon/gixprogram/gos2023/engine/bin/testGUI/writable/assets");
 	#endif
 	
 #else

@@ -9,6 +9,10 @@
 	drawPrimitive: trisList
     wireframe: 0
 
+	alphablend: 1
+	alphablend_color: SRC_ALPHA, ONE_MINUS_SRC_ALPHA, ADD
+	alphablend_alpha: ONE, ZERO, ADD
+
     @vtx_shader
     {
       src: vs_gui.shader

@@ -37,11 +37,9 @@ namespace gos
 		void 			mouse_release_capture (GUIHandle h);
 
 
-		void			debug_render (FontData *font, u32 font_size, image::BufferRGBA &dst, const char *str);
-		void 			debug__save_atlas_to_TGA(const char *filename);
-
 #ifdef _DEBUG
-		bool 			debug_checkIsInToBeResolvedList (GUIHandle h);
+		void 			debug__save_atlas_to_TGA(const char *filename);
+		bool 			debug__checkIsInToBeResolvedList (GUIHandle h);
 #endif
 
 	} //namespace image

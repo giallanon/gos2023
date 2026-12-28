@@ -36,7 +36,7 @@ void Div::virt_onRender (u64 timenow_msec, i16 screenX, i16 screenY, gui::Render
 	//Object::drawBackground (drawer, rSC, curStyle, ownerAlfa255);
 	gos::Rect2 rect_texture;
 	glob->atlas_get_image_bianca(&rect_texture);
-	renderer->add_quad(rSC, rect_texture, ColorU32(0x80000000));
+	renderer->add_quad(rSC, rect_texture, ColorU32(0x80FF0000));
 
 
 	

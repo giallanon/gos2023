@@ -78,8 +78,6 @@ const char*	utils::enumToString (const eImageFormat fmt)
 
 #undef HELPER
 }
-
-//********************************************************** 
 bool utils::stringToEnum (const char *str, eImageFormat *out)
 {
 	assert (NULL != out);
@@ -169,8 +167,6 @@ const char*	utils::enumToString (const eImageLayout e)
 
 #undef HELPER
 }
-
-//********************************************************** 
 bool utils::stringToEnum (const char *str, eImageLayout *out)
 {
 	assert (NULL != out);
@@ -213,8 +209,6 @@ const char*	utils::enumToString (const eAttachmentLoadOp e)
 
 #undef HELPER
 }
-
-//********************************************************** 
 bool utils::stringToEnum (const char *str, eAttachmentLoadOp *out)
 {
 	assert (NULL != out);
@@ -251,8 +245,6 @@ const char*	utils::enumToString (const eAttachmentStoreOp e)
 
 #undef HELPER
 }
-
-//********************************************************** 
 bool utils::stringToEnum (const char *str, eAttachmentStoreOp *out)
 {
 	assert (NULL != out);
@@ -294,8 +286,6 @@ const char*	utils::enumToString (const eZFunc e)
 
 #undef HELPER
 }
-
-//********************************************************** 
 bool utils::stringToEnum (const char *str, eZFunc *out)
 {
 	assert (NULL != out);
@@ -341,8 +331,6 @@ const char*	utils::enumToString (const eStencilOp e)
 
 #undef HELPER
 }
-
-//********************************************************** 
 bool utils::stringToEnum (const char *str, eStencilOp *out)
 {
 	assert (NULL != out);
@@ -388,8 +376,6 @@ const char*	utils::enumToString (const eStencilFunc e)
 
 #undef HELPER
 }
-
-//********************************************************** 
 bool utils::stringToEnum (const char *str, eStencilFunc *out)
 {
 	assert (NULL != out);
@@ -430,8 +416,6 @@ const char*	utils::enumToString (const eCullMode e)
 
 #undef HELPER
 }
-
-//********************************************************** 
 bool utils::stringToEnum (const char *str, eCullMode *out)
 {
 	assert (NULL != out);
@@ -470,8 +454,6 @@ const char*	utils::enumToString (const eDrawPrimitive e)
 
 #undef HELPER
 }
-
-//********************************************************** 
 bool utils::stringToEnum (const char *str, eDrawPrimitive *out)
 {
 	assert (NULL != out);
@@ -491,6 +473,112 @@ bool utils::stringToEnum (const char *str, eDrawPrimitive *out)
 #undef HELPER	
 	return false;
 }
+
+//********************************************************** 
+bool utils::stringToEnum (const char *str, eBlendFactor *out)
+{
+	assert (NULL != out);
+	if (NULL == str)
+		return false;
+    if (0 == str[0])
+        return false;
+	
+#define HELPER(fmt)			if (0 == strcasecmp(str, #fmt)) { *out=eBlendFactor::fmt; return true; }
+	HELPER(ZERO)
+	HELPER(ONE)
+	HELPER(SRC_COLOR)
+	HELPER(ONE_MINUS_SRC_COLOR)
+	HELPER(DST_COLOR)
+	HELPER(ONE_MINUS_DST_COLOR)
+	HELPER(SRC_ALPHA)
+	HELPER(ONE_MINUS_SRC_ALPHA)
+	HELPER(DST_ALPHA)
+	HELPER(ONE_MINUS_DST_ALPHA)
+	HELPER(CONSTANT_COLOR)
+	HELPER(ONE_MINUS_CONSTANT_COLOR)
+	HELPER(CONSTANT_ALPHA)
+	HELPER(ONE_MINUS_CONSTANT_ALPHA)
+	HELPER(SRC_ALPHA_SATURATE)
+	HELPER(SRC1_COLOR)
+	HELPER(ONE_MINUS_SRC1_COLOR)
+	HELPER(SRC1_ALPHA)
+	HELPER(ONE_MINUS_SRC1_ALPHA)
+#undef HELPER	
+	return false;
+}
+const char*	utils::enumToString (const eBlendFactor e)
+{
+#define HELPER(s)	case eBlendFactor::s: return #s;
+
+    switch (e)
+    {
+    default:
+        DBGBREAK;
+        return "??INVALID-VALUE??";
+
+	HELPER(ZERO)
+	HELPER(ONE)
+	HELPER(SRC_COLOR)
+	HELPER(ONE_MINUS_SRC_COLOR)
+	HELPER(DST_COLOR)
+	HELPER(ONE_MINUS_DST_COLOR)
+	HELPER(SRC_ALPHA)
+	HELPER(ONE_MINUS_SRC_ALPHA)
+	HELPER(DST_ALPHA)
+	HELPER(ONE_MINUS_DST_ALPHA)
+	HELPER(CONSTANT_COLOR)
+	HELPER(ONE_MINUS_CONSTANT_COLOR)
+	HELPER(CONSTANT_ALPHA)
+	HELPER(ONE_MINUS_CONSTANT_ALPHA)
+	HELPER(SRC_ALPHA_SATURATE)
+	HELPER(SRC1_COLOR)
+	HELPER(ONE_MINUS_SRC1_COLOR)
+	HELPER(SRC1_ALPHA)
+	HELPER(ONE_MINUS_SRC1_ALPHA)
+    }
+
+#undef HELPER
+}
+
+//********************************************************** 
+bool utils::stringToEnum (const char *str, eBlendOp *out)
+{
+	assert (NULL != out);
+	if (NULL == str)
+		return false;
+    if (0 == str[0])
+        return false;
+	
+#define HELPER(fmt)			if (0 == strcasecmp(str, #fmt)) { *out=eBlendOp::fmt; return true; }
+	HELPER(ADD)
+    HELPER(SUBTRACT)
+    HELPER(REVERSE_SUBTRACT)
+    HELPER(MIN)
+    HELPER(MAX)
+#undef HELPER	
+	return false;
+}
+const char*	utils::enumToString (const eBlendOp e)
+{
+#define HELPER(s)	case eBlendOp::s: return #s;
+
+    switch (e)
+    {
+    default:
+        DBGBREAK;
+        return "??INVALID-VALUE??";
+
+	HELPER(ADD)
+    HELPER(SUBTRACT)
+    HELPER(REVERSE_SUBTRACT)
+    HELPER(MIN)
+    HELPER(MAX)
+    }
+
+#undef HELPER
+}
+
+
 
 //*************************************************************************
 const char* utils::enumToString (eSocketError s)
@@ -588,8 +676,6 @@ const char* utils::enumToString (const eGPUDescriptrorType s)
     case eGPUDescriptrorType::UNKNOWN: return "UNKNOWN";
     }
 }
-
-
 
 //******************************************************************************
 u8 gos::utils::bufferWriteF32 (u8 *buffer, f32 val)

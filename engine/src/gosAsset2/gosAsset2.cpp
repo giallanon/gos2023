@@ -3,7 +3,7 @@
 
 using namespace gos;
 
-#define GOS_ASSET2__DB_VERSION           3
+#define GOS_ASSET2__DB_VERSION           4
 
 
 //***********************************
@@ -136,8 +136,12 @@ abspath VARCHAR(512) NOT NULL)\
     return false;
 }
 
-//************************************
-static bool asset2_open_or_create_DB (DBHandle &db, const char *baseFolder, const char *dbName, bool bCreateANewDBIfNotExists)
+/************************************
+ * ritorna 0 se tutto ok
+ * -1 se errore fatale
+ * -2 se tutto ok ma la versione del DB non matcha
+ */
+static int asset2_open_or_create_DB (DBHandle &db, const char *baseFolder, const char *dbName, bool bCreateANewDBIfNotExists)
 {
     assert (NULL != baseFolder);
     assert (NULL != dbName);
@@ -148,16 +152,16 @@ static bool asset2_open_or_create_DB (DBHandle &db, const char *baseFolder, cons
     if (!fs::fileExists(fullDBFilePathAndName))
     {
         if (!bCreateANewDBIfNotExists)
-            return false;
+            return -1;
         if (!asset2_create_emptyDB(fullDBFilePathAndName, db))
-            return false;
+            return -1;
     }
     else
     {
         if (!db::open (fullDBFilePathAndName, &db))
         {
             gos::logger::err ("asset2_open_or_create_DB(): can't open db at %s\n", fullDBFilePathAndName);
-            return false;
+            return -1;
         }
 
         //verifico che la versione sia corretta
@@ -168,19 +172,24 @@ static bool asset2_open_or_create_DB (DBHandle &db, const char *baseFolder, cons
             {
                 if (GOS_ASSET2__DB_VERSION != rst.getValAsU32(0))
                 {
-                    gos::logger::err ("asset2::asset_openDB(): wrong DB version, expected ver=%d\n", GOS_ASSET2__DB_VERSION);
-                    return false;
+					db::close(db);
+                    gos::logger::warn ("asset2::asset_openDB(): wrong DB version, expected ver=%d\n", GOS_ASSET2__DB_VERSION);
+                    return -2;
                 }
             }
         }
     }
 
-    return true;
+    return 0;
 }
 
 
-//*******************************************************
-bool asset2::dbcontext_open_ex (const char *baseFolderIN, const char *dbName, bool bCreateANewDBIfNotExists, DBContext *out)
+/*******************************************************
+ * ritorna 0 se tutto ok
+ * -1 se errore fatale
+ * -2 se tutto ok ma la versione del DB non matcha
+ */
+int asset2::dbcontext_open_ex2 (const char *baseFolderIN, const char *dbName, bool bCreateANewDBIfNotExists, DBContext *out)
 {
     assert (NULL != baseFolderIN);
     assert (NULL != dbName);
@@ -189,7 +198,7 @@ bool asset2::dbcontext_open_ex (const char *baseFolderIN, const char *dbName, bo
     static const char FOLDER__ASSET_BIN[] = {"asset_bin"};
     static const char FOLDER__ASSET_SRC[] = {"asset_src"};
     if (out->isValid())
-        return false;
+        return -1;
 
     char baseFolder[1024];
     fs::resolvePath (baseFolderIN, baseFolder, sizeof(baseFolder));
@@ -206,8 +215,18 @@ bool asset2::dbcontext_open_ex (const char *baseFolderIN, const char *dbName, bo
     }
 
     //apre il db o lo crea se non esiste gia'
-    if (!asset2_open_or_create_DB(out->db, baseFolder, dbName, bCreateANewDBIfNotExists))
-        return false;
+    switch (asset2_open_or_create_DB(out->db, baseFolder, dbName, bCreateANewDBIfNotExists))
+	{
+	default://errore fatale
+        return -1;
+
+	case 0: //tutto ok, proseguo
+		break;
+
+	case -2: //tutto ok, ma la versione del DB non e' aggiornata, bisogna fare un rebuild all
+		return -2;
+		break;
+	}
 
 
 
@@ -222,7 +241,7 @@ bool asset2::dbcontext_open_ex (const char *baseFolderIN, const char *dbName, bo
     sprintf_s (s, sizeof(s), "%s/%s", baseFolder, FOLDER__ASSET_SRC);
     out->folder_assets_src = string::utf8::allocStr (gos::getSysHeapAllocator(), s);
     
-    return true; 
+    return 0; 
 }
 
 //*********************************************** 

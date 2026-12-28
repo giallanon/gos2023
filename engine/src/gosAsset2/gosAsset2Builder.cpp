@@ -130,7 +130,7 @@ bool Builder::debug_sanityCheck(const char *baseFolderIN)
 	fs::fileDelete(s);
 
 	DBContext ctxSanity;
-	if (!asset2::dbcontext_open_ex(baseFolder, SANITY_DB_NAME, true, &ctxSanity))
+	if (0 != asset2::dbcontext_open_ex2(baseFolder, SANITY_DB_NAME, true, &ctxSanity))
 	{
 		logger->err("Can't create DB\n");
 		return false;
@@ -182,7 +182,7 @@ bool Builder::debug_sanityCheck__compareDB(DBContext &ctxSanity, const char *bas
 
 	// ora faccio un po' di verifiche tra i 2 DB
 	DBContext ctx;
-	if (!asset2::dbcontext_open(baseFolder, false, &ctx))
+	if (0 != asset2::dbcontext_open2(baseFolder, false, &ctx))
 	{
 		logger->err("can't open regular DB\n");
 		return false;
@@ -288,14 +288,17 @@ bool Builder::rebuild_all (const char *baseFolderIN, bool bVerbose)
 		logger = &loggerNull;
 
 
-	char s[1024];
-
-	// delete del database
-	sprintf_s(s, sizeof(s), "%s/" GOS_ASSET2__DEFAULT_DB_NAME "", baseFolder);
-	fs::fileDelete(s);
+	// delete del database esistente
+	{
+		char s[1024];
+		sprintf_s(s, sizeof(s), "%s/" GOS_ASSET2__DEFAULT_DB_NAME "", baseFolder);
+		fs::fileDelete(s);
+		strcat_s(s, sizeof(s), ".backup");
+		fs::fileDelete(s);
+	}
 
 	DBContext ctx;
-	if (!asset2::dbcontext_open(baseFolder, true, &ctx))
+	if (0 != asset2::dbcontext_open2(baseFolder, true, &ctx))
 		return false;
 
 	// del degli asset
@@ -341,16 +344,24 @@ bool Builder::build(const char *baseFolderIN, bool bVerbose)
 		}
 		
 		sprintf_s(s, sizeof(s), "" GOS_ASSET2__DEFAULT_DB_NAME ".backup");
-		if (!asset2::dbcontext_open_ex (baseFolder, s, false, &backup_ctx))
+		switch (asset2::dbcontext_open_ex2 (baseFolder, s, false, &backup_ctx))
 		{
+		default: //errore fatale
 			logger::err ("can't open backup db [%s]\n", backupDB);
 			return false;
+		
+		case 0: //tutto ok
+			break;	
+
+		case -2: //se tutto ok ma la versione del DB non matcha, bisogna fare un rebuild all
+			return rebuild_all(baseFolderIN, bVerbose);
+			break;
 		}
 	}
 
 	bool ret = false;
 	DBContext ctx;
-	if (asset2::dbcontext_open (baseFolder, true, &ctx))
+	if (0 == asset2::dbcontext_open2 (baseFolder, true, &ctx))
 	{
 		logger->log("building %s\n", baseFolder);
 		ret = priv_build(ctx, &backup_ctx, true, true);

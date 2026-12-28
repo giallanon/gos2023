@@ -226,7 +226,8 @@ int main (int argc, char *argv[])
 			gos::sleep_msec(1);
 		}
 
-		const u32 *p = reinterpret_cast<const u32*>( gpu.readback(data.handle_sbo_out) );
+		//const u32 *p = reinterpret_cast<const u32*>( gpu.readback(data.handle_sbo_out) );
+		reinterpret_cast<const u32*>( gpu.readback(data.handle_sbo_out) );
 		job.unsetup();
 
 		gpu.deleteResource (handle_cmdBuffer);

@@ -300,14 +300,14 @@ WHERE T1.UID=%" PRIu64 "", uid._uid);
 void Builder::get_dependencies_report (gos::UTF8String &out, const char *dbName, const char *baseFolder)
 {
     DBContext ctx;
-    bool ret;
+    int ret;
     if (NULL == dbName)
-        ret = dbcontext_open_ex (baseFolder, GOS_ASSET2__DEFAULT_DB_NAME, false, &ctx);
+        ret = dbcontext_open_ex2 (baseFolder, GOS_ASSET2__DEFAULT_DB_NAME, false, &ctx);
     else
-        ret = dbcontext_open_ex (baseFolder, dbName, false, &ctx);
-    if (!ret)
+        ret = dbcontext_open_ex2 (baseFolder, dbName, false, &ctx);
+    if (ret != 0)
     {
-        logger::err ("Can't open context in %s\n", baseFolder);
+        logger::err ("Error opening context in %s\n", baseFolder);
         return;
     }
 
@@ -369,14 +369,14 @@ void Builder::save_dependencies_report (const char *baseFolder, const char *dbNa
 void Builder::save_asset_manifest (const char *baseFolder, const char *dbName)
 {
     DBContext ctx;
-    bool ret;
+    int ret;
     if (NULL == dbName)
-        ret = dbcontext_open_ex (baseFolder, GOS_ASSET2__DEFAULT_DB_NAME, false, &ctx);
+        ret = dbcontext_open_ex2 (baseFolder, GOS_ASSET2__DEFAULT_DB_NAME, false, &ctx);
     else
-        ret = dbcontext_open_ex (baseFolder, dbName, false, &ctx);
-    if (!ret)
+        ret = dbcontext_open_ex2 (baseFolder, dbName, false, &ctx);
+    if (0 != ret)
     {
-        logger::err ("Can't open context in %s\n", baseFolder);
+        logger::err ("Error opening context in %s\n", baseFolder);
         return;
     }
 

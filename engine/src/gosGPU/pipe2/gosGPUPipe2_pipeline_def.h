@@ -147,6 +147,19 @@ namespace gos
             friend Pipeline_def;
             };
 
+			struct AlphaBlend
+			{
+				bool enabled;
+				eBlendFactor color_srcFactor;
+				eBlendFactor color_dstFactor;
+				eBlendOp 	color_op;
+				eBlendFactor alpha_srcFactor;
+				eBlendFactor alpha_dstFactor;
+				eBlendOp alpha_op;
+
+				void reset()						{ enabled = false; color_srcFactor = alpha_srcFactor = eBlendFactor::ONE; color_dstFactor = alpha_dstFactor = eBlendFactor::ZERO; color_op = alpha_op = eBlendOp::ADD; }
+			};
+
         public:
             Pipeline_def&   reset()
             {
@@ -167,6 +180,7 @@ namespace gos
                 zbuffer_clearCol.depth = 1; zbuffer_clearCol.stencil = 0;
                 
                 numRT = 0;
+				alphaBlend.reset();
                 return *this;
             }
 
@@ -174,6 +188,10 @@ namespace gos
             Pipeline_def&   set_cullMode (eCullMode m)                                                          { cullMode = m; return *this; }
             Pipeline_def&   set_drawPrimitive (eDrawPrimitive p)                                                { drawPrimitive = p; return *this; }
             Pipeline_def&   enable_wireframe()                                                                  { bWireframe = true; return *this; }
+
+			Pipeline_def&   enable_alphablend(eBlendFactor color_srcFactor, eBlendFactor color_dstFactor, eBlendOp color_op,
+											  eBlendFactor alpha_srcFactor, eBlendFactor alpha_dstFactor, eBlendOp alpha_op) { alphaBlend.enabled=true; alphaBlend.color_srcFactor=color_srcFactor; alphaBlend.color_dstFactor=color_dstFactor; alphaBlend.color_op=color_op; alphaBlend.alpha_srcFactor=alpha_srcFactor; alphaBlend.alpha_dstFactor=alpha_dstFactor; alphaBlend.alpha_op=alpha_op; return *this; }
+
 
             Pipeline_def&   zbuffer_define (eImageFormat fmt, bool zwriteIN=true, eZFunc zfuncIN=eZFunc::LESS)
             { 
@@ -212,7 +230,7 @@ namespace gos
             bool    zbuffer_is_write_enabled() const                            { return zbuffer_flag.isBitSet(ZBUFFER_FLAG__ZWRITE_ENABLED); }
             bool    zbuffer_is_depthTestEnablingDisabling_enabled() const       { return zbuffer_flag.isBitSet(ZBUFFER_FLAG__ALLOW_DEPTH_TEST_ENABLE_DISABLE); }
             bool    zbuffer_is_depthWriteEnablingDisabling_enabled() const      { return zbuffer_flag.isBitSet(ZBUFFER_FLAG__ALLOW_DEPTH_WRITE_ENABLE_DISABLE); }
-
+			bool 	alphablend_is_enabled() const 								{ return alphaBlend.enabled; }
 
 
         public:
@@ -239,6 +257,7 @@ namespace gos
 
             u32             numRT;
             eImageFormat    renderTargetFormat[GOSGPU__NUM_MAX_ATTACHMENT];
+			AlphaBlend		alphaBlend;
 
         }; //Pipeline_def
 

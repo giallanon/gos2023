@@ -30,7 +30,7 @@ int main()
 			div = desktop->add<gui::Div>(0, 0, 500, 30);
 			div->set_text("prova microfono 1,2,3");
 
-			div = desktop->add<gui::Div>(0, 35, 400, 30);
+			div = desktop->add<gui::Div>(400, 15, 400, 30);
 			div->set_text("Heljo World");
 
 

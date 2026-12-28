@@ -203,6 +203,37 @@ VkFormat gpu::toVulkan (eImageFormat fmt)
 }
 
 //**********************************************************
+VkBlendFactor gpu::toVulkan (eBlendFactor f)
+{
+    switch (f)
+    {
+    default:
+        DBGBREAK;
+        return VK_BLEND_FACTOR_ONE;
+
+	case eBlendFactor::ZERO: return VK_BLEND_FACTOR_ZERO;
+	case eBlendFactor::ONE: return VK_BLEND_FACTOR_ONE;
+	case eBlendFactor::SRC_COLOR: return VK_BLEND_FACTOR_SRC_COLOR;
+	case eBlendFactor::ONE_MINUS_SRC_COLOR: return VK_BLEND_FACTOR_ONE_MINUS_SRC_COLOR;
+	case eBlendFactor::DST_COLOR: return VK_BLEND_FACTOR_DST_COLOR;
+	case eBlendFactor::ONE_MINUS_DST_COLOR: return VK_BLEND_FACTOR_ONE_MINUS_DST_COLOR;
+	case eBlendFactor::SRC_ALPHA: return VK_BLEND_FACTOR_SRC_ALPHA;
+	case eBlendFactor::ONE_MINUS_SRC_ALPHA: return VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+	case eBlendFactor::DST_ALPHA: return VK_BLEND_FACTOR_DST_ALPHA;
+	case eBlendFactor::ONE_MINUS_DST_ALPHA: return VK_BLEND_FACTOR_ONE_MINUS_DST_ALPHA;
+	case eBlendFactor::CONSTANT_COLOR: return VK_BLEND_FACTOR_CONSTANT_COLOR;
+	case eBlendFactor::ONE_MINUS_CONSTANT_COLOR: return VK_BLEND_FACTOR_ONE_MINUS_CONSTANT_COLOR;
+	case eBlendFactor::CONSTANT_ALPHA: return VK_BLEND_FACTOR_CONSTANT_ALPHA;
+	case eBlendFactor::ONE_MINUS_CONSTANT_ALPHA: return VK_BLEND_FACTOR_ONE_MINUS_CONSTANT_ALPHA;
+	case eBlendFactor::SRC_ALPHA_SATURATE: return VK_BLEND_FACTOR_SRC_ALPHA_SATURATE;
+	case eBlendFactor::SRC1_COLOR: return VK_BLEND_FACTOR_SRC1_COLOR;
+	case eBlendFactor::ONE_MINUS_SRC1_COLOR: return VK_BLEND_FACTOR_ONE_MINUS_SRC1_COLOR;
+	case eBlendFactor::SRC1_ALPHA: return VK_BLEND_FACTOR_SRC1_ALPHA;
+	case eBlendFactor::ONE_MINUS_SRC1_ALPHA: return VK_BLEND_FACTOR_ONE_MINUS_SRC1_ALPHA;
+    }
+}
+
+//**********************************************************
 eImageFormat gpu::fromVulkan (VkFormat fmt)
 {
     switch (fmt)
@@ -304,4 +335,20 @@ VkAttachmentStoreOp gpu::toVulkan (eAttachmentStoreOp s)
     };
 }
 
+//**********************************************************
+VkBlendOp gpu::toVulkan (eBlendOp f)
+{
+    switch (f)
+    {
+    default:
+        DBGBREAK;
+        return VK_BLEND_OP_ADD;
+
+	case eBlendOp::ADD: 				return VK_BLEND_OP_ADD;
+	case eBlendOp::SUBTRACT: 			return VK_BLEND_OP_SUBTRACT;
+	case eBlendOp::REVERSE_SUBTRACT: 	return VK_BLEND_OP_REVERSE_SUBTRACT;
+	case eBlendOp::MIN: 				return VK_BLEND_OP_MIN;
+	case eBlendOp::MAX: 				return VK_BLEND_OP_MAX;
+	}
+}	
 

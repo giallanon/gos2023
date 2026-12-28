@@ -37,7 +37,6 @@ Allocator*	gui::get_allocator()	{ return guiAllocator; }
 //***********************************************************
 gui::FontFamily* gui::font_family_create (const char *family_name, const char *filename_regular_font)		{ return theGUI.font_family_create (family_name, filename_regular_font); }
 gui::FontFamily* gui::font_family_get_by_name (const char *family_name)										{ return theGUI.font_family_get_by_name (family_name); }
-void gui::debug__save_atlas_to_TGA(const char *filename)													{ theGUI.debug__save_atlas_to_TGA(filename); }
 void gui::internal_on__render(gui::Renderer *renderer)														{ theGUI.on__render(renderer); }
 gui::Font* gui::font_create (const char *font_name, const char *family_name, u8 font_size, bool bAdd_default_ASCII)		{ return theGUI.font_create (font_name, family_name, font_size, bAdd_default_ASCII); }
 gui::Font* gui::font_get_by_name (const char *font_name)													{ return theGUI.font_get_by_name(font_name); }
@@ -57,5 +56,7 @@ void gui::internal_schedule_resolve(GUIHandle h)															{ theGUI.schedule
 void gui::internal_handle_input()																					{ theGUI.handle_input(); }
 
 #ifdef _DEBUG
-bool gui::debug_checkIsInToBeResolvedList (GUIHandle h)														{ return theGUI.debug_checkIsInToBeResolvedList(h); }
+bool gui::debug__checkIsInToBeResolvedList (GUIHandle h)														{ return theGUI.debug__checkIsInToBeResolvedList(h); }
+void gui::debug__save_atlas_to_TGA(const char *filename)													{ theGUI.debug__save_atlas_to_TGA(filename); }
+
 #endif

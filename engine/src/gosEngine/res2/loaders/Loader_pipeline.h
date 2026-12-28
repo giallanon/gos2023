@@ -121,6 +121,17 @@ namespace gos
 					}
 				}
 
+				//alphablend
+				if (1 == reader.readU8())
+				{
+					const eBlendFactor col_srcFactor = static_cast<eBlendFactor>(reader.readU8());
+					const eBlendFactor col_dstFactor = static_cast<eBlendFactor>(reader.readU8());
+					const eBlendOp col_op = static_cast<eBlendOp>(reader.readU8());
+					const eBlendFactor alpha_srcFactor = static_cast<eBlendFactor>(reader.readU8());
+					const eBlendFactor alpha_dstFactor = static_cast<eBlendFactor>(reader.readU8());
+					const eBlendOp alpha_op = static_cast<eBlendOp>(reader.readU8());
+					def.enable_alphablend(col_srcFactor, col_dstFactor, col_op, alpha_srcFactor, alpha_dstFactor, alpha_op);
+				}
 
 				//render target
 				u32 n = reader.readU32 ();

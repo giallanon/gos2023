@@ -52,7 +52,7 @@ namespace gos
 
 #ifdef _DEBUG
 			void 			debug__save_atlas_to_TGA(const char *filename);
-			bool 			debug_checkIsInToBeResolvedList(GUIHandle h);
+			bool 			debug__checkIsInToBeResolvedList(GUIHandle h);
 #endif
 		private:
 			void 			priv_handle_resolve();

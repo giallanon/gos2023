@@ -125,7 +125,7 @@ bool Engine::setup (const InitParam &init_param)
 		ll->enableStdouLogging();
 		ll->enableFileLogging("@w/log_res", true);
 		asset_logger = ll;
-		if (!asset2::dbcontext_open (GOS_ENGINE__ASSET_HUB_PATH, true, &asset_ctx))
+		if (0 != asset2::dbcontext_open2 (GOS_ENGINE__ASSET_HUB_PATH, true, &asset_ctx))
 		{
 			logger::err ("Engine::setup() => can't open asset contex in %s\n", GOS_ENGINE__ASSET_HUB_PATH);
 			return false;
@@ -426,7 +426,7 @@ bool Engine::asset_rebuildAll()
 	asset2::dbcontext_close (asset_ctx);
 	gos::asset2::Builder builder (gpu);
 	const bool ret = builder.rebuild_all (GOS_ENGINE__ASSET_HUB_PATH, true);
-	asset2::dbcontext_open (GOS_ENGINE__ASSET_HUB_PATH, true, &asset_ctx);
+	asset2::dbcontext_open2 (GOS_ENGINE__ASSET_HUB_PATH, true, &asset_ctx);
 	return ret;
 }
 
@@ -436,7 +436,7 @@ bool Engine::asset_build()
 	asset2::dbcontext_close (asset_ctx);
 	gos::asset2::Builder builder (gpu);
 	const bool ret = builder.build (GOS_ENGINE__ASSET_HUB_PATH, true);
-	asset2::dbcontext_open (GOS_ENGINE__ASSET_HUB_PATH, true, &asset_ctx);
+	asset2::dbcontext_open2 (GOS_ENGINE__ASSET_HUB_PATH, true, &asset_ctx);
 	return ret;
 }
 
