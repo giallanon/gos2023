@@ -274,10 +274,10 @@ bool Engine::setup (const InitParam &init_param)
 	if (!gui::internal_init(this))
 		return false;
 	{
-		gui::FontFamily *ff = gui::font_family_create("default-font-family", "@common/font/Ubuntu-Regular.ttf");
-		ff->add_font_bold ("@common/font/Ubuntu-Bold.ttf");
-		ff->add_font_italic("@common/font/Ubuntu-Italic.ttf");
-		ff->add_font_bold_italic ("@common/font/Ubuntu-BoldItalic.ttf");
+		gui::FontFamily *ff = gui::font_family_create("default-font-family", "@common/font/open_sans/OpenSans-Regular.ttf");
+		ff->add_font_bold ("@common/font/open_sans/OpenSans-Bold.ttf");
+		ff->add_font_italic("@common/font/open_sans/OpenSans-Italic.ttf");
+		ff->add_font_bold_italic ("@common/font/open_sans/OpenSans-BoldItalic.ttf");
 
 		gui::font_create ("default", "default-font-family", init_param.default_font_size, true);
 

@@ -29,7 +29,9 @@ int main()
 
 			div = desktop->add<gui::Div>(0, 0, 400, 30);
 			div->style.bg_color.set(0x80000000);
-			div->set_text("prova microfono 1,2,3");
+			div->set_text("develop");
+			div->font = gui::font_create("aaa", "default-font-family", 18, false);
+
 
 			div = desktop->add<gui::Div>(400, 15, 400, 30);
 			div->set_text("Heljo World");

@@ -131,14 +131,14 @@ u32 Atlas::priv_make_key_from_utf8 (UTF8Char c, const FontData *font, u32 font_s
 	assert(unicode <= 0x0010FFFF);
 	assert(font_size <= 0xff);
 
-	u32 key = unicode | (font_size << 19);
+	u32 key = unicode | (font_size << 21);
 	
 	if (font->is_bold())	key |= (0x00000001 << 29);
 	if (font->is_italic())	key |= (0x00000001 << 30);
 	
 	assert (0 == (key & 0x10000000));
 	assert (unicode == (key & 0x0010FFFF) );
-	assert (font_size == ((key >> 19) & 0xFF) );
+	assert (font_size == ((key >> 21) & 0xFF) );
 		
 	return key;
 }

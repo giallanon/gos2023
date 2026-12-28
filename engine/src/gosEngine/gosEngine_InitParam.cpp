@@ -7,7 +7,7 @@ Engine::InitParam& Engine::InitParam::set_default()
 {
 	set_width(1024);
 	set_height(768);
-	set_font_size(24);
+	set_font_size(18);
 	priv_find_commonAsset_folder();
 	return *this;
 }
