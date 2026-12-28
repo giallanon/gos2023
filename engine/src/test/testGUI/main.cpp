@@ -27,15 +27,34 @@ int main()
 			gui::Desktop *desktop = gui::get_desktop();
 			gui::Div *div;
 
-			div = desktop->add<gui::Div>(0, 0, 500, 30);
+			div = desktop->add<gui::Div>(0, 0, 400, 30);
+			div->style.bg_color.set(0x80000000);
 			div->set_text("prova microfono 1,2,3");
 
 			div = desktop->add<gui::Div>(400, 15, 400, 30);
 			div->set_text("Heljo World");
 
 
+			div = desktop->add<gui::Div>(100, 100, 100, 100);
+			div->style.bg_color.set (0xFFFF0000);
+
+			div = desktop->add<gui::Div>(100, 201, 100, 100);
+			div->style.bg_color.set (0xA0000000);
+			div->style.corner_radius = 15;
+			div->style.rounded_corner__set_top_left();
+			div->style.rounded_corner__set_bottom_right();
+
+			div->style.border_color.set (0xFFFFFFFF);
+			div->style.border_size=3;
+
+			div = desktop->add<gui::Div>(201, 201, 100, 100);
+			div->style.bg_color.set (0xA0000000);
+			div->style.corner_radius = 15;
+			div->style.rounded_corner__set_top_left();
+			div->style.rounded_corner__set_bottom_right();
+
 			App app;
-			//app.enable_asset_monitor();
+			app.enable_asset_monitor();
 			app.run (&engine);
         }
     }

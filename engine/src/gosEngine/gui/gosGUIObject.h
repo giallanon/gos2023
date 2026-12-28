@@ -70,6 +70,9 @@ namespace gos
 			static constexpr u8	FLAG__HAS_FOCUS				= 9;
 
 		protected:
+			static 	void	prot_render_quad (const gos::Rect2 &rect, const QuadStyle &style, gui::Renderer *renderer, gui::Glob *glob, u8 owner_alfa255);
+
+		protected:
 			Container*		prot_get_owner() const;
 
 		protected:

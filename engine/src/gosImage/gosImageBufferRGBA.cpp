@@ -144,17 +144,16 @@ void BufferRGBA::fillRect (i16 xDST, i16 yDST, i16 dimx, i16 dimy, u8 r, u8 g, u
 }
 
 //***********************************************************
-void BufferRGBA::rectSoloQuadranteTopLeft (i16 xLeft, i16 yTop, i16 lato, u8 spessoreBordo, u8 red, u8 green, u8 blue)
+void BufferRGBA::rectSoloQuadranteTopLeft (i16 xLeft, i16 yTop, i16 lato, u8 spessore_bordo, u8 red, u8 green, u8 blue)
 {
 	const i16 x0 = xLeft;
 	const i16 x1 = xLeft + (lato-1);
-	//const i16 x2 = xLeft + (spessoreBordo-1);
-	const i16 y0 = yTop + spessoreBordo;
+	const i16 y0 = yTop + spessore_bordo;
 	const i16 y1 = yTop + (lato-1);
 	
 	i16 x = x0;
 	//i16 y = y0;
-	for (u8 i = 0; i < spessoreBordo; i++)
+	for (u8 i = 0; i < spessore_bordo; i++)
 	{
 		line (x0, yTop, x1, yTop, red, green, blue);
 		++yTop;
@@ -728,7 +727,7 @@ void BufferRGBA::bltMask (BufferRGBA &dst, i16 xDST, i16 yDST, const u8 *srcBuff
 }
 
 //***********************************************************
-bool BufferRGBA::saveAsTGA (const char *filename) const
+bool BufferRGBA::save_as_TGA (const char *filename) const
 {
 	gos::File f;
 	if (!fs::fileOpenForW (&f, filename))

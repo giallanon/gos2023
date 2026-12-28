@@ -352,3 +352,22 @@ VkBlendOp gpu::toVulkan (eBlendOp f)
 	}
 }	
 
+//**********************************************************
+VkComponentSwizzle gpu::toVulkan (eTexChannelSwizzle s)
+{
+    switch (s)
+    {
+    default:
+        DBGBREAK;
+        return VK_COMPONENT_SWIZZLE_IDENTITY;
+
+	case eTexChannelSwizzle::IDENTITY: return VK_COMPONENT_SWIZZLE_IDENTITY;
+	case eTexChannelSwizzle::ZERO: return VK_COMPONENT_SWIZZLE_ZERO;
+	case eTexChannelSwizzle::ONE: return VK_COMPONENT_SWIZZLE_ONE;
+	case eTexChannelSwizzle::RED: return VK_COMPONENT_SWIZZLE_R;
+	case eTexChannelSwizzle::GREEN: return VK_COMPONENT_SWIZZLE_G;
+	case eTexChannelSwizzle::BLU: return VK_COMPONENT_SWIZZLE_B;
+	case eTexChannelSwizzle::ALPHA: return VK_COMPONENT_SWIZZLE_A;
+	}
+}	
+

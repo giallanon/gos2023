@@ -31,7 +31,7 @@ namespace gos
 			 *			ritorna u32MAX in caso di fallimento
 			 *			altrimenti ritorna un intero da usarsi come <key> nelle successive chiamata
 			*/
-			u32		image_add (const image::BufferRGBA &src);
+			u32		image_add (const image::BufferA &src);
 			bool	image_get (u32 key, gos::Rect2 *out) const;
 
 			/*	@brief 	character_get_or_alloc
@@ -42,9 +42,9 @@ namespace gos
 			u32 	character_get_or_alloc (UTF8Char c, FontData *font, u32 font_size, CharInfo *out);
 
 
-			const image::BufferRGBA*	getRGBA() const 					{ return &rgba; }
-			u16							get_width() const					{ return rgba.getW(); }		
-			u16							get_height() const					{ return rgba.getH(); }
+			const image::BufferA*		get_alpha_buffer() const 			{ return &alpha_buffer; }
+			u16							get_width() const					{ return alpha_buffer.getW(); }		
+			u16							get_height() const					{ return alpha_buffer.getH(); }
 
 
 		private:
@@ -62,7 +62,8 @@ namespace gos
 		private:
 			Allocator				*allocator;
 			u8						*temp_char_buffer;
-			image::BufferRGBA		rgba;
+			//image::BufferRGBA		rgba;
+			image::BufferA			alpha_buffer;
 			FreespaceTracker2D		free_space;
 			u32 					next_image_key;
 			u32 					last_time_updated;

@@ -303,7 +303,7 @@ bool Engine::priv_setup_renderPipe()
 	u16 dimy = 64;
 	u8 *srcDATA = GOSALLOCT(u8*, gos::getScrapAllocator(), dimx*dimy*sizeof(u32));
 	memset (srcDATA, 0xFF, dimx*dimy*sizeof(u32));
-	priv_texture2D_create_ex (dimx, dimy, 1, eImageFormat::U8_RGBA, eMemAccessMode::onGPU, srcDATA, &handle_texture_bianca, stageHelper, engine::RenderPipe::SPECIAL_TEXTURE__BIANCA);
+	priv_texture2D_create_ex (dimx, dimy, 1, eImageFormat::U8_RGBA, eMemAccessMode::onGPU, srcDATA, &handle_texture_bianca, stageHelper, engine::RenderPipe::SPECIAL_TEXTURE__BIANCA, TexChannelSwizzle());
 	GOSFREE(gos::getScrapAllocator(), srcDATA);
 
 	return true;
@@ -553,15 +553,15 @@ bool Engine::texture2D_createFromAsset (const char *rtname, TextureH *out_handle
 	return true;
 }
 
-bool Engine::texture2D_create (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, gpu::StageHelper &stageHelper)
+bool Engine::texture2D_create (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, gpu::StageHelper &stageHelper, const TexChannelSwizzle &swizzle)
 {
-	if (priv_texture2D_create_ex (dimx, dimy, nMipMap, fmt, memAccessMode, srcDATA, out_handle, stageHelper, u32MAX))
+	if (priv_texture2D_create_ex (dimx, dimy, nMipMap, fmt, memAccessMode, srcDATA, out_handle, stageHelper, u32MAX, swizzle))
 		return true;
 	logger::err ("Engine::texture2D_create() => can't create handle\n");
 	return false;
 }
 
-bool Engine::priv_texture2D_create_ex (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, gpu::StageHelper &stageHelper, u32 desired_texture_index)
+bool Engine::priv_texture2D_create_ex (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, gpu::StageHelper &stageHelper, u32 desired_texture_index, const TexChannelSwizzle &swizzle)
 {
 	res2::Texture2d::Resource *res = res2MemManager.reserveT<res2::Texture2d::Resource> (out_handle);
 	if (NULL == res)
@@ -570,7 +570,7 @@ bool Engine::priv_texture2D_create_ex (u16 dimx, u16 dimy, u8 nMipMap, eImageFor
 		return false;
 	}
 	
-	if (!gpu->texture_create2D (dimx, dimy, nMipMap, fmt, memAccessMode, srcDATA, &res->data.texHandle, stageHelper))
+	if (!gpu->texture_create2D (dimx, dimy, nMipMap, fmt, memAccessMode, srcDATA, &res->data.texHandle, stageHelper, swizzle))
 	{
 		logger::err ("Engine::priv_texture2D_create_ex() => can't create texture\n");
 		return false;
@@ -581,7 +581,7 @@ bool Engine::priv_texture2D_create_ex (u16 dimx, u16 dimy, u8 nMipMap, eImageFor
 	return true;
 }
 
-bool Engine::texture2D_create (const gos::Image *im, u8 srcTextureNum, eMemAccessMode memAccessMode, TextureH *out_handle, gpu::StageHelper &stageHelper)
+bool Engine::texture2D_create (const gos::Image *im, u8 srcTextureNum, eMemAccessMode memAccessMode, TextureH *out_handle, gpu::StageHelper &stageHelper, const TexChannelSwizzle &swizzle)
 {
 	res2::Texture2d::Resource *res = res2MemManager.reserveT<res2::Texture2d::Resource> (out_handle);
 	if (NULL == res)
@@ -590,7 +590,7 @@ bool Engine::texture2D_create (const gos::Image *im, u8 srcTextureNum, eMemAcces
 		return false;
 	}
 	
-	if (!gpu->texture_create2D (im, srcTextureNum, memAccessMode, &res->data.texHandle, stageHelper))
+	if (!gpu->texture_create2D (im, srcTextureNum, memAccessMode, &res->data.texHandle, stageHelper, swizzle))
 	{
 		logger::err ("Engine::priv_texture2D_create_ex() => can't create texture\n");
 		return false;

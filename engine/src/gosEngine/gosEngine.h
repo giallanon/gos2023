@@ -118,8 +118,8 @@ namespace gos
 
 		//============================= texture2D
 		bool            texture2D_createFromAsset (const char *runtimeName, TextureH *out_handle, res2::eLoadMode loadMode = res2::eLoadMode::onDemand);
-		bool            texture2D_create (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, gpu::StageHelper &stageHelper);
-		bool            texture2D_create (const gos::Image *im, u8 srcTextureNum, eMemAccessMode memAccessMode, TextureH *out_handle, gpu::StageHelper &stageHelper);
+		bool            texture2D_create (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, gpu::StageHelper &stageHelper, const TexChannelSwizzle &swizzle = TexChannelSwizzle());
+		bool            texture2D_create (const gos::Image *im, u8 srcTextureNum, eMemAccessMode memAccessMode, TextureH *out_handle, gpu::StageHelper &stageHelper, const TexChannelSwizzle &swizzle = TexChannelSwizzle());
 		void            release (TextureH &handle)																			{ res2__release(handle); }
 		bool            get (TextureH handle, const TextureData **out, u32 timeout_msec = 0)								{ return res2__get_or_schedule_loadT<res2::Texture2d>(handle, out, timeout_msec); }
 
@@ -201,7 +201,7 @@ namespace gos
 
 		void            priv_texture2D__add_to_mega_array (TextureData *data, u32 desired_index=u32MAX);
 		void            priv_texture2D__remove_from_mega_array (TextureData *data);
-		bool            priv_texture2D_create_ex (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, gpu::StageHelper &stageHelper, u32 desired_texture_index);
+		bool            priv_texture2D_create_ex (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, gpu::StageHelper &stageHelper, u32 desired_texture_index, const TexChannelSwizzle &swizzle);
 
 		void 			priv_gpushape_build (const gos::Shape *shape, gpu::StageHelper &stageHelper, GPUShapeData *data);
 

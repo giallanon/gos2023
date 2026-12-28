@@ -41,7 +41,7 @@ namespace gos
 			bool			loadFromFileInMemory (Allocator *allocator, const void *fileData, u32 sizeOfData);
 							//accettano PNG, GIF, BMP, JPG		
 
-			bool			saveAsTGA (const char *filename) const;
+			bool			save_as_TGA (const char *filename) const;
 
 			bool			alloc (Allocator *allocator, u16 w, u16 h);
 			void			free  (Allocator *allocator);
@@ -67,29 +67,36 @@ namespace gos
 			
 			void			rect (i16 x1, i16 y1, i16 dimx, i16 dimy, u8 r, u8 g, u8 b, u8 a = 0xff);
 			void			rect (i16 x1, i16 y1, i16 dimx, i16 dimy, const gos::ColorU32 &col)				{ rect (x1, y1, dimx, dimy, col.r(), col.g(), col.b(), col.a()); }
-			void			rectSoloQuadranteTopLeft (i16 xLeft, i16 yTop, i16 lato, u8 spessoreBordo, u8 red, u8 green, u8 blue);
-							//filla un'area di dimensioni lato X lato il cui pixel in alto a sx � xLeft,yTop
+			
+			
+			/* rectSoloQuadranteTopLeft
+			 * filla un quarto di quadrato avento lato=<lato>, con spessore del bordo = spessore_bordo e il cui pixel in alto a sx e' xLeft,yTop*/
+			void			rectSoloQuadranteTopLeft (i16 xLeft, i16 yTop, i16 lato, u8 spessore_bordo, u8 red, u8 green, u8 blue);
 
 			void			fillRect (i16 x1, i16 y1, i16 dimx, i16 dimy, u8 r, u8 g, u8 b, u8 a = 0xff);
 			void			fillRect (i16 x1, i16 y1, i16 dimx, i16 dimy, const gos::ColorU32 &col)			{ fillRect (x1, y1, dimx, dimy, col.r(), col.g(), col.b(), col.a()); }
 
-			void			circle (i16 cx, i16 cy, i16 r, u8 red, u8 green, u8 blue);
-							//filla un'area di dimensioni r*2 X r*2 il cui centro � in cx,cy
+			/* circle
+			 * filla un cerchio pieno avente centro in cx,cy */
+			void			circle (i16 cx, i16 cy, i16 radius, u8 red, u8 green, u8 blue);
 
+			/* circleSoloQuadranteTopLeft
+			 * filla un quarto di cerchio pieno il cui pixel in alto a sx e' xLeft,yTop */
 			void			circleSoloQuadranteTopLeft (i16 xLeft, i16 yTop, i16 r, u8 red, u8 green, u8 blue);
-							//filla un'area di dimensioni r X r il cui pixel in alto a sx � xLeft,yTop
 
 			void			circonferenza (i16 cx, i16 cy, i16 r, u8 spessore, u8 red, u8 green, u8 blue);
 							//filla un'area di dimensioni r*2 X r*2 il cui centro � in cx,cy con una circonferenza di spessore [spessore]
 
+			/* circonferenzaSoloQuadranteTopLeft
+			 * filla un quarto di circonferenza il cui pixel in alto a sx e' xLeft,yTop. Lo spessore della circonferenza e' <spessore>*/
 			void			circonferenzaSoloQuadranteTopLeft (i16 xLeft, i16 yTop, i16 r, u8 spessore, u8 red, u8 green, u8 blue);
-							//filla un'area di dimensioni r X r il cui angolo in alto a sx � xLeft,yTop con una circonferenza di spessore [spessore]
 
+			
 			void			capsulaPiena (i16 xLeft, i16 yTop, i16 totalDimx, i16 totalDimy, i16 r, u8 red, u8 green, u8 blue);
-							//filla un'area di dimensioni totalDimx X totalDimY il cui pixel in alto a sx � xLeft,yTop, con una capsula avente i lati tondeggianti di raggio [r]
+							//filla un'area di dimensioni totalDimx X totalDimY il cui pixel in alto a sx e' xLeft,yTop, con una capsula avente i lati tondeggianti di raggio [r]
 
 			void			capsulaSoloBordata (i16 xLeft, i16 yTop, i16 totalDimx, i16 totalDimy, i16 r, u8 spessoreBordo, u8 red, u8 green, u8 blue);
-							//filla un'area di dimensioni totalDimx X totalDimY il cui pixel in alto a sx � xLeft,yTop, con una capsula vuota avente i lati tondeggianti di raggio [r] e spessore del bordo = spessoreBordo
+							//filla un'area di dimensioni totalDimx X totalDimY il cui pixel in alto a sx e' xLeft,yTop, con una capsula vuota avente i lati tondeggianti di raggio [r] e spessore del bordo = spessoreBordo
 
 							//============================ query
 			u8*				getBuffer() const																{ return _bufferRGBA; }

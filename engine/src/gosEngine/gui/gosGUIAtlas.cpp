@@ -11,7 +11,8 @@ void Atlas::unsetup()
 	if (NULL == allocator)
 		return;
 
-	rgba.free(allocator);
+	//rgba.free(allocator);
+	alpha_buffer.free(allocator);
 
 	free_space.unsetup();
 	image_list.unsetup();
@@ -27,8 +28,10 @@ bool Atlas::setup (Allocator *allocatorIN, u16 atlas_dim)
 {
 	allocator = allocatorIN;
 
-	rgba.alloc (allocator, atlas_dim, atlas_dim);
-	rgba.clear (0, 0, 0, 0);
+	// rgba.alloc (allocator, atlas_dim, atlas_dim);
+	// rgba.clear (0, 0, 0, 0);
+	alpha_buffer.alloc (allocator, atlas_dim, atlas_dim);
+	alpha_buffer.clear (0);
 
 	temp_char_buffer = GOSALLOCT(u8*, allocator, TEMP_CHAR_BUFFER__DIMX * TEMP_CHAR_BUFFER__DIMY);
 
@@ -43,7 +46,8 @@ bool Atlas::setup (Allocator *allocatorIN, u16 atlas_dim)
 //***********************************************************
 void Atlas::save_to_TGA(const char *filename)
 {
-	rgba.saveAsTGA (filename);
+	//rgba.save_as_TGA (filename);
+	alpha_buffer.save_as_TGA(filename);
 }
 
 //***********************************************************
@@ -53,7 +57,7 @@ u32 Atlas::priv_image_alloc (u32 dimx, u32 dimy, Rect2 *out)
 	const u32 key = next_image_key++;
 
 	u32 x, y;
-	if (free_space.alloc(dimx, dimy, &x, &y))
+	if (free_space.alloc(dimx+1, dimy+1, &x, &y))
 	{
 		last_time_updated++;
 		out->x = (u16)x;
@@ -85,7 +89,7 @@ bool Atlas::image_get (u32 key, Rect2 *out) const
 }
 
 //***********************************************************
-u32 Atlas::image_add (const image::BufferRGBA &src)
+u32 Atlas::image_add (const image::BufferA &src)
 {
 	const u32 dimx = src.getW();
 	const u32 dimy = src.getH();
@@ -98,10 +102,9 @@ u32 Atlas::image_add (const image::BufferRGBA &src)
 	}
 
 	image_list.append(r);
-	image::BufferRGBA::blt (rgba, (i16)r.x, (i16)r.y, src, 0, 0, (i16)dimx, (i16)dimy, image::BufferRGBA::eAlphaOP::copy);
+	image::BufferA::blt (alpha_buffer, (i16)r.x, (i16)r.y, src, 0, 0, (i16)dimx, (i16)dimy);
 	return key;
 }
-
 
 //***********************************************************
 u32 Atlas::priv_make_key_from_utf8 (UTF8Char c, const FontData *font, u32 font_size) const
@@ -178,10 +181,9 @@ u32 Atlas::character_get_or_alloc (UTF8Char c, FontData *font, u32 font_size, Ch
 			for (u32 x=0; x<out->atlas_width; x++)
 			{
 				const u8 a = temp_char_buffer[x + TEMP_CHAR_BUFFER__DIMX*y];
-				
-				//rgba.putPixel (out->atlas_x+x, yy, a,a,a,a);
-				if (a > 0)
-					rgba.putPixel (out->atlas_x+x, yy, a,a,a,a);
+			
+				//if (a > 0)	rgba.putPixel (out->atlas_x+x, yy, a,a,a,a);
+				alpha_buffer.putPixel(out->atlas_x+x, yy, a);
 			}
 		}		
 		return key;

@@ -44,7 +44,10 @@ namespace gos
 			Desktop* 		get_desktop() const										{ return desktop; }
 			bool			atlas_get_image (u32 key, gos::Rect2 *out) const		{ return atlas.image_get(key, out); }
 			bool			atlas_get_image_bianca (gos::Rect2 *out) const			{ return atlas.image_get(key_image_bianca, out); }
-
+			bool 			atlas_get_image_quarto_di_cerchio_pieno (u8 radius, gos::Rect2 *out);
+			bool 			atlas_get_image_quarto_di_circonferenza (u8 radius, u8 spessore_bordo, gos::Rect2 *out);
+			bool 			atlas_get_image_quarto_di_rect (u8 lato, u8 spessore_bordo, gos::Rect2*out);
+			bool 			atlas_get_image_line_ori (u8 spessore_bordo, gos::Rect2*out);
 
 			void 			schedule_resolve (const GUIHandle h);
 			void 			handle_input();
@@ -54,6 +57,14 @@ namespace gos
 			void 			debug__save_atlas_to_TGA(const char *filename);
 			bool 			debug__checkIsInToBeResolvedList(GUIHandle h);
 #endif
+
+		private:
+			struct SpecialImages
+			{
+				u32	atlas_key;
+				u32	user_data;
+			};
+
 		private:
 			void 			priv_handle_resolve();
 			u32 			priv_add_white_image_to_atlas();
@@ -73,6 +84,10 @@ namespace gos
 			gui::Desktop			*desktop;
 			GUIHandle				hObjThatCapturedTheMouse;
 			u32						key_image_bianca;
+			FastArray<SpecialImages>	quarti_di_cerchio_pieno;
+			FastArray<SpecialImages>	quarti_di_circonferenza;
+			FastArray<SpecialImages>	quarti_di_rect;
+			FastArray<SpecialImages>	line_ori;
 
 		};
 	} //namespace gui

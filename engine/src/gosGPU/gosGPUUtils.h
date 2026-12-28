@@ -24,6 +24,7 @@ namespace gos
         VkImageLayout           toVulkan (eImageLayout s, eImageFormat fmt);
         VkAttachmentLoadOp      toVulkan (eAttachmentLoadOp s);
         VkAttachmentStoreOp     toVulkan (eAttachmentStoreOp s);
+		VkComponentSwizzle		toVulkan (eTexChannelSwizzle s);
 
         eImageFormat            fromVulkan (VkFormat fmt);
 

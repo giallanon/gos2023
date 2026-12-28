@@ -71,8 +71,8 @@ void BufferA::priv_line_ori (const BufferA &dst, i16 x1, i16 y1, i16 x2, u8 col)
 	if (x2 >= dst.getW())
 		x2 = dst.getW() -1;
 
-	//u8 *p = dst.priv_getPointerTo(x1, y1);
-	memset (dst._bufferA, col, (x2 - x1) + 1);
+	u8 *p = dst.priv_getPointerTo(x1, y1);
+	memset (p, col, (x2 - x1) + 1);
 }
 
 //***********************************************************
@@ -232,3 +232,139 @@ void BufferA::blt (BufferA &dst, i16 xDST, i16 yDST, const BufferA &src, u16 x1,
 	}
 }
 
+//***********************************************************
+bool BufferA::save_as_TGA (const char *filename) const
+{
+	gos::File f;
+	if (!fs::fileOpenForW (&f, filename))
+		return false;
+
+	//preparo il tga
+	const u16 dx = getW();
+	const u16 dy = getH();
+	const u32 imgSizeInByte = (u32)dx * dy * 4;
+
+	u8 *tga = GOSALLOC_SCRAPT(u8*, 18 + imgSizeInByte);
+	
+	//header
+	memset (tga, 0, 18);
+	tga[2]	= 2;	/* image type = uncompressed RGB */
+	tga[12] = (char) (dx & 0x00FF);
+	tga[13] = (char) ((dx & 0xFF00) >> 8);
+	tga[14] = (char) (dy & 0x00FF);
+	tga[15] = (char) ((dy & 0xFF00) >> 8);
+	tga[16] = 32;
+	tga[17] = 0x20;	/* Top-down, non-interlaced */
+
+	u32 ctSRC = 0;
+	u32 ctDST = 18;
+	while (ctSRC < (dx * dy))
+	{
+		const u8  a = _bufferA[ctSRC++];
+
+		tga[ctDST++] = a;
+		tga[ctDST++] = a;
+		tga[ctDST++] = a;
+		tga[ctDST++] = a;
+	}
+	
+	fs::fileWrite (f, tga, 18 + imgSizeInByte);
+	fs::fileClose(f);
+
+	GOSFREE_SCRAP(tga);
+	return true;
+}
+
+//***********************************************************
+void BufferA::circleSoloQuadranteTopLeft (i16 xLeft, i16 yTop, u16 radiusIN, u8 color)
+{
+	const i16 radius = (i16)radiusIN;
+	const i16 cx = xLeft + radius;
+	const i16 cy = yTop + radius;
+	for (i16 y = -radius; y < 0; y++)
+	{
+		for (i16 x = -radius; x < 0; x++)
+		{
+			const u8 alfa = priv_circle_quadrante (x, y, radius);
+			putPixel (cx + x, cy + y, alfa);
+		}
+	}
+}
+
+//***********************************************************
+u8 BufferA::priv_circle_quadrante (i16 px, i16 py, i16 r) const
+{
+	const float d = sqrtf((f32)(px * px + py * py));
+	if (d > r + 1)
+		return 0;
+	else if (d <= r)
+		return 255;
+	return (u8)roundf((r - d) * 255.0f);
+}
+
+//***********************************************************
+u8 BufferA::priv_circonferenza_quadrante (i16 px, i16 py, i16 r, u8 spessore) const
+{
+	const float d = sqrtf((f32)(px * px + py * py));
+	u8 alfa;
+
+	const float aMax = (f32)(r + 1);
+	const float aMid = (f32)(r - spessore + 1);
+	const float aMin = (f32)(r - spessore) - 0.5f;
+	if (d > aMax || d < aMin)
+		alfa = 0;
+	else
+	{
+		if (d > r)
+			alfa = (u8)roundf((r - d) * 255.0f);
+		else if (d > aMid)
+			alfa = 255;
+		else
+		{
+			const f32 t01 = ((d - aMin) / (aMid - aMin));
+			//alfa = (u8)roundf(255.0f * BufferRGBA_Smoothstep(t01));
+			alfa = (u8)roundf(255.0f * t01);
+		}
+	}
+
+	return alfa;
+}
+
+//***********************************************************
+void BufferA::circonferenzaSoloQuadranteTopLeft (i16 xLeft, i16 yTop, u16 radiusIN, u8 spessore, u8 color)
+{
+	const i16 radius = (i16)radiusIN;
+	if (spessore < 1)
+		return;
+	const i16 cx = xLeft + radius;
+	const i16 cy = yTop + radius;
+
+	for (i16 y = -radius; y < 0; y++)
+	{
+		for (i16 x = -radius; x < 0; x++)
+		{
+			const u8 alfa = priv_circonferenza_quadrante(x, y, radius, spessore);
+			putPixel (cx + x, cy + y, alfa);
+		}
+	}
+}
+
+//***********************************************************
+void BufferA::rectSoloQuadranteTopLeft (i16 xLeft, i16 yTop, u16 latoIN, u8 spessore_bordo, u8 color)
+{
+	const i16 lato = (i16)latoIN;
+	const i16 x0 = xLeft;
+	const i16 x1 = xLeft + (lato-1);
+	const i16 y0 = yTop + spessore_bordo;
+	const i16 y1 = yTop + (lato-1);
+	
+	i16 x = x0;
+	for (u8 i = 0; i < spessore_bordo; i++)
+	{
+		line (x0, yTop, x1, yTop, color);
+		++yTop;
+
+		line (x, y0, x, y1, color);
+		++x;
+	}
+}

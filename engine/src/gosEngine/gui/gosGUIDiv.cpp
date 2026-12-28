@@ -15,6 +15,9 @@ Div::Div (GUIHandle hOwner, const Pos2D &posX, const Pos2D &posY, const Dim2D &d
 	textRectLastY = -1;
 	text.set_allocator (gui::get_allocator());
 	rcList.setup (gui::get_allocator(), 64);
+
+	style.set_default();
+	text_color.set(0xFFFFFFFF);
 }
 
 //*******************************************
@@ -33,38 +36,41 @@ void Div::virt_onRender (u64 timenow_msec, i16 screenX, i16 screenY, gui::Render
 	rSC.x += screenX;
 	rSC.y += screenY;
 	
-	//Object::drawBackground (drawer, rSC, curStyle, ownerAlfa255);
-	gos::Rect2 rect_texture;
-	glob->atlas_get_image_bianca(&rect_texture);
-	renderer->add_quad(rSC, rect_texture, ColorU32(0x80FF0000));
+	//render bg
+	Object::prot_render_quad(rSC, style, renderer, glob, owner_alfa255);
 
 
-	
-	if ((text.lengthInByte() && rcList.getNElem() == 0) || textRectLastX!=rSC.x || textRectLastY!=rSC.y)
+	//text preparing
+	if (text.lengthInByte())
 	{
-		textRectLastX = rSC.x;
-		textRectLastY = rSC.y;
-		// const bool bACapoAutomatico = true;
-		// const bool bClip = true;
-
-		gos::BBox2 bbox;
-		glob->text_render__single_line (font->get_regular(), font->font_size, text.getBuffer(), &rcList, &bbox);
-
-		
-		const u32 N = rcList.getNElem();
-		for (u32 i=0; i<N; i++)
+		if (rcList.getNElem() == 0 || textRectLastX!=rSC.x || textRectLastY!=rSC.y)
 		{
-			rcList[i].x += rSC.x;
-			rcList[i].y += rSC.y;
+			textRectLastX = rSC.x;
+			textRectLastY = rSC.y;
+			// const bool bACapoAutomatico = true;
+			// const bool bClip = true;
+
+			gos::BBox2 bbox;
+			glob->text_render__single_line (font->get_regular(), font->font_size, text.getBuffer(), &rcList, &bbox);
+
+			
+			const u32 N = rcList.getNElem();
+			for (u32 i=0; i<N; i++)
+			{
+				rcList[i].x += rSC.x;
+				rcList[i].y += rSC.y;
+			}
+
 		}
 
-	}
-
-	//addo al renderer
-	const u32 n = rcList.getNElem();
-	for (u32 i = 0; i < n; i++)
-	{
-		renderer->add_char (rcList.getElem(i), ColorU32(0xFFFFFFFF));
+		//text rendering
+		ColorU32 col = text_color;
+		col.multiplyAlpha(owner_alfa255);
+		const u32 n = rcList.getNElem();
+		for (u32 i = 0; i < n; i++)
+		{
+			renderer->add_char (rcList.getElem(i), col);
+		}
 	}
 }
 

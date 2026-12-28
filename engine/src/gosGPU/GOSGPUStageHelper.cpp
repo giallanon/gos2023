@@ -128,6 +128,9 @@ StageHelper& StageHelper::rawDataToTexture (const void *srcDATA, GPUTextureHandl
 	//Per poter copiare srcDATA dentro la texture devo trasformarla in VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL
     const gpu::Texture *tex_info = gpu->get_info (tex_handle);
     assert (NULL != tex_info);
+	const u16 image_format_size = gos::utils::getFormatSize (tex_info->fmt);
+
+
 	imageTransition (tex_info->vkHandle, eImageLayout::undefined, eImageLayout::transfer_dst);
 
 	//copio srcData nello stage buffer
@@ -138,7 +141,7 @@ StageHelper& StageHelper::rawDataToTexture (const void *srcDATA, GPUTextureHandl
 		w >>= 1;
 		h >>= 1;
 	}
-	const u32 srcDataSize = w* h * 4;
+	const u32 srcDataSize = w* h * image_format_size;
 	u32 offset_in_stage_buffer;
 	mem_to_stgBuffer (srcDATA, srcDataSize, &offset_in_stage_buffer);
 

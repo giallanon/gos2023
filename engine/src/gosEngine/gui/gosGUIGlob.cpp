@@ -17,17 +17,26 @@ bool Glob::setup (Allocator *allocatorIN, u16 atlas_dim, gos::Engine *engine)
 	font_list.setup (allocator, 8);
 	
 	stageHelper.setup(engine->gpu, atlas_dim * atlas_dim * 4);
-	eng->texture2D_create (atlas_dim, atlas_dim, 1, eImageFormat::U8_RGBA, eMemAccessMode::shared_cpuW, atlas.getRGBA()->_bufferRGBA, &handle_texture_atlas, stageHelper);
+
+	//texture 8bit solo channel R in cui ci metto solo l'alpha channel
+	TexChannelSwizzle swizzle;
+	swizzle.r = swizzle.g = swizzle.b = eTexChannelSwizzle::ONE;
+	swizzle.a = eTexChannelSwizzle::RED;
+	eng->texture2D_create (atlas_dim, atlas_dim, 1, eImageFormat::U8_R, eMemAccessMode::shared_cpuW, NULL, &handle_texture_atlas, stageHelper, swizzle);
 
 	handleList.setup(allocator);
 	childThatNeedAResolve.setup (allocator, 128);
 	childThatNeedAResolve2.setup (allocator, 128);
 
+	quarti_di_cerchio_pieno.setup(allocator, 64);
+	quarti_di_circonferenza.setup(allocator, 64);
+	quarti_di_rect.setup(allocator, 64);
+	line_ori.setup(allocator, 64);
+
+
 	//aggiungo alcune immagini all'atlas
+	Rect2 r;
 	key_image_bianca = priv_add_white_image_to_atlas();
-
-
-
 
 	//creo il desktop
 	desktop = GOSNEW(allocator, gui::Desktop)("desktop", 64);
@@ -62,6 +71,10 @@ void Glob::unsetup()
 	childThatNeedAResolve.unsetup();
 	childThatNeedAResolve2.unsetup();
 	hObjThatCapturedTheMouse.setInvalid();
+	quarti_di_cerchio_pieno.unsetup();
+	quarti_di_circonferenza.unsetup();
+	quarti_di_rect.unsetup();
+	line_ori.unsetup();
 	
 	allocator = NULL;
 }
@@ -69,13 +82,109 @@ void Glob::unsetup()
 //***********************************************************
 u32  Glob::priv_add_white_image_to_atlas()
 {
-	image::BufferRGBA rgba;
-	rgba.alloc (gos::getScrapAllocator(), 32, 32);
-	rgba.clear(ColorU32(0xFFFFFFFF));
-	const u32 key = atlas.image_add(rgba);
-	rgba.free(gos::getScrapAllocator());
+	image::BufferA alpha_buffer;
+	alpha_buffer.alloc (gos::getScrapAllocator(), 32, 32);
+	alpha_buffer.clear(0xFF);
+	const u32 key = atlas.image_add(alpha_buffer);
+	alpha_buffer.free(gos::getScrapAllocator());
 	return key;
 }
+
+//********************************************
+bool Glob::atlas_get_image_quarto_di_cerchio_pieno (u8 radius, gos::Rect2 *out)
+{
+	const u32 N = quarti_di_cerchio_pieno.getNElem();
+	for (u32 i=0; i<N;i++)
+	{
+		if (quarti_di_cerchio_pieno(i).user_data == radius)
+			return atlas.image_get(quarti_di_cerchio_pieno(i).atlas_key, out);
+	}
+
+	gos::Allocator *allocator = gos::getScrapAllocator();
+	image::BufferA alpha_buffer;
+	alpha_buffer.alloc(allocator, radius, radius);
+	alpha_buffer.clear (0);
+	alpha_buffer.circleSoloQuadranteTopLeft (0, 0, radius, 255);
+	const u32 key = atlas.image_add (alpha_buffer);
+	alpha_buffer.free(allocator);
+	
+	quarti_di_cerchio_pieno[N].atlas_key = key;
+	quarti_di_cerchio_pieno[N].user_data = radius;
+	return key;
+}
+
+//********************************************
+bool Glob::atlas_get_image_quarto_di_circonferenza (u8 radius, u8 spessore_bordo, gos::Rect2 *out)
+{
+	const u32 user_data = radius | ((u32)spessore_bordo << 8);
+	const u32 N = quarti_di_circonferenza.getNElem();
+	for (u32 i=0; i<N;i++)
+	{
+		if (quarti_di_circonferenza(i).user_data == user_data)
+			return atlas.image_get(quarti_di_circonferenza(i).atlas_key, out);
+	}
+
+	Allocator *allocator = gos::getScrapAllocator();
+	image::BufferA alpha_buffer;
+
+	alpha_buffer.alloc(allocator, radius, radius);
+	alpha_buffer.clear (0);
+	alpha_buffer.circonferenzaSoloQuadranteTopLeft (0, 0, radius, spessore_bordo, 255);
+	const u32 key = atlas.image_add(alpha_buffer);
+	alpha_buffer.free(allocator);
+	
+	quarti_di_circonferenza[N].atlas_key = key;
+	quarti_di_circonferenza[N].user_data = user_data;
+	return key;
+}
+
+//********************************************
+bool Glob::atlas_get_image_quarto_di_rect (u8 lato, u8 spessore_bordo, gos::Rect2*out)
+{
+	const u32 N = quarti_di_rect.getNElem();
+	for (u32 i=0; i<N;i++)
+	{
+		if (quarti_di_rect(i).user_data == lato)
+			return atlas.image_get(quarti_di_rect(i).atlas_key, out);
+	}
+
+	Allocator *allocator = gos::getScrapAllocator();
+	image::BufferA alpha_buffer;
+
+	alpha_buffer.alloc(allocator, lato, lato);
+	alpha_buffer.clear (0);
+	alpha_buffer.rectSoloQuadranteTopLeft (0, 0, lato, spessore_bordo, 255);
+	const u32 key = atlas.image_add(alpha_buffer);
+	alpha_buffer.free(allocator);
+	
+	quarti_di_rect[N].atlas_key = key;
+	quarti_di_rect[N].user_data = lato;
+	return key;
+}
+
+//********************************************
+bool Glob::atlas_get_image_line_ori (u8 spessore_bordo, gos::Rect2*out)
+{
+	const u32 N = line_ori.getNElem();
+	for (u32 i=0; i<N;i++)
+	{
+		if (line_ori(i).user_data == spessore_bordo)
+			return atlas.image_get(line_ori(i).atlas_key, out);
+	}
+
+	Allocator *allocator = gos::getScrapAllocator();
+	image::BufferA alpha_buffer;
+
+	alpha_buffer.alloc(allocator, 126, spessore_bordo);
+	alpha_buffer.clear (255);
+	const u32 key = atlas.image_add(alpha_buffer);
+	alpha_buffer.free(allocator);
+	
+	line_ori[N].atlas_key = key;
+	line_ori[N].user_data = spessore_bordo;
+	return key;
+}
+
 
 //***********************************************************
 FontFamily* Glob::font_family_get_by_name (const char *family_name)
@@ -412,10 +521,12 @@ void Glob::on__render(gui::Renderer *renderer)
 		const TextureData *tex_data;
 		eng->get(handle_texture_atlas, &tex_data);
 		stageHelper.begin();
-		stageHelper.rawDataToTexture (atlas.getRGBA()->_bufferRGBA, tex_data->texHandle, 0);
+		stageHelper.rawDataToTexture (atlas.get_alpha_buffer()->_bufferA, tex_data->texHandle, 0);
 		stageHelper.submit();
 
-		//debug__save_atlas_to_TGA("@w/gui_atlas.tga");
+#ifdef _DEBUG
+		debug__save_atlas_to_TGA("@w/gui_atlas.tga");
+#endif
 	}
 
 

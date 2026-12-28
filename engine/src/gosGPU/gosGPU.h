@@ -277,8 +277,8 @@ namespace gos
         void                deleteResource (GPUShaderHandle &shaderHandle);
 
         //================ texture
-		bool                texture_create2D (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, GPUTextureHandle *out_handle, gpu::StageHelper &helper);
-        bool                texture_create2D (const gos::Image *im, u8 srcTextureNum, eMemAccessMode memAccessMode, GPUTextureHandle *out_handle, gpu::StageHelper &helper);
+		bool                texture_create2D (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, GPUTextureHandle *out_handle, gpu::StageHelper &helper, const TexChannelSwizzle &swizzle=TexChannelSwizzle());
+        bool                texture_create2D (const gos::Image *im, u8 srcTextureNum, eMemAccessMode memAccessMode, GPUTextureHandle *out_handle, gpu::StageHelper &helper, const TexChannelSwizzle &swizzle=TexChannelSwizzle());
         void                deleteResource (GPUTextureHandle &handle);
         const gpu::Texture* get_info (const GPUTextureHandle handle) const;
         bool                toVulkan (const GPUTextureHandle handle, VkImageView *out) const;

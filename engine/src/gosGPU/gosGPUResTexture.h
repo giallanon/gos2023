@@ -27,6 +27,7 @@ namespace gos
                                 nMipMap = 0;
                                 nArray = 0;
                                 memoryAllocated = 0;
+								fmt = eImageFormat::U8_RGBA;
                             }
 
 
@@ -41,6 +42,7 @@ namespace gos
             u16             dimy;
             u8              nMipMap;
             u8              nArray;
+			eImageFormat 	fmt;
         };
 
     } //namespace gpu

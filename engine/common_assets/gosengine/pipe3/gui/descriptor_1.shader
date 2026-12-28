@@ -1,16 +1,14 @@
 //////////////////// push constant
 layout(push_constant) uniform PushConstantData
 {
+    uvec2   texture_wh;
 	uint	texture_index;
-    uint    texture_w;
-    uint    texture_h;
 } pc;
 
 //////////////////// descr-set 1
 layout(set = 1, binding = 0) uniform UBO_1_0
 {
-    uint    screen_w;
-    uint    screen_h;
+    uvec2    screen_wh;
 } scene;
 
 //////////////////// descr-set 2
@@ -18,14 +16,10 @@ layout(set = 1, binding = 0) uniform UBO_1_0
 struct QuadInfo
 {
 	//uvec2
-	int quad_x;
-	int quad_y;
-	uint quad_w;
-	uint quad_h;
-	uint texture_x;	//coordinate della texture da applicare
-	uint texture_y;
-	uint texture_w;
-	uint texture_h;
+	int packed_quad_x_y;
+	int packed_quad_w_h;
+	int packed_texture_u0_v0;	//coordinate della texture da applicare
+	int packed_texture_u1_v1;
 	uint color_ARGB;
 };
 

@@ -102,7 +102,7 @@ bool Renderer::on__attach (const gos::engine::RenderPipe::Context &ctx, u8 rende
 	
 	///SBO con i quad da renderizzare
 	{
-		const u32 size = NUM_MAX_QUAD * sizeof(SBO_2_0_quadList::Elem);
+		const u32 size = NUM_MAX_QUAD * sizeof(SBO_2_0_quadList::PackedElem);
 		gpu->storageBuffer_create (size, eMemAccessMode::shared_cpuW, &sbo_quadList.handle_sbo);
 	}
 
@@ -176,38 +176,32 @@ void Renderer::set_texture (TextureH handle)
 }
 
 //********************************
-void Renderer::add_quad (const gos::Rect2 &rect, const Rect2 &rect_texture, const ColorU32 &col)
+void Renderer::add_quad (const gos::Rect2 &rect, i16 tu0, i16 tv0, i16 tu1, i16 tv1, const ColorU32 &col)
 {
-	SBO_2_0_quadList::Elem elem;
-	elem.quad_x = (i32)rect.x;	
-	elem.quad_y = (i32)rect.y;
-	elem.quad_w = (u32)rect.dimx;
-	elem.quad_h = (u32)rect.dimy;
-
-	elem.texture_x = (u32)rect_texture.x;
-	elem.texture_y = (u32)rect_texture.y;
-	elem.texture_w = (u32)rect_texture.dimx;
-	elem.texture_h = (u32)rect_texture.dimy;
+	SBO_2_0_quadList::PackedElem elem;
+	elem.set_quad (rect.x, rect.y, (u16)rect.dimx, (u16)rect.dimy);
+	elem.set_texture_u0_v0((u16)tu0, (u16)tv0);
+	elem.set_texture_u1_v1((u16)tu1, (u16)tv1);
 	elem.color_ARGB = col.argb;
 
 	const u32 offset = sizeof(elem) * num_instance_to_render;
 	num_instance_to_render++;
-	sbo_quadList.mapped.write (&elem, sizeof(elem), offset);
+	sbo_quadList.mapped.write (&elem, sizeof(elem), offset);	
+}
+
+//********************************
+void Renderer::add_quad (const gos::Rect2 &rect, const Rect2 &rect_texture, const ColorU32 &col)
+{
+	add_quad (rect, rect_texture.x, rect_texture.y, rect_texture.x + rect_texture.dimx-1, rect_texture.y + rect_texture.dimy-1, col);
 }
 
 //********************************
 void Renderer::add_char (const gui::RChar &c, const ColorU32 &col)
 {
-	SBO_2_0_quadList::Elem elem;
-	elem.quad_x = (i32)c.x;	
-	elem.quad_y = (i32)c.y;
-	elem.quad_w = (u32)c.dimx;
-	elem.quad_h = (u32)c.dimy;
-
-	elem.texture_x = (u32)c.tu;
-	elem.texture_y = (u32)c.tv;
-	elem.texture_w = c.dimx;
-	elem.texture_h = c.dimy;
+	SBO_2_0_quadList::PackedElem elem;
+	elem.set_quad (c.x, c.y, c.dimx, c.dimy);
+	elem.set_texture_u0_v0(c.tu, c.tv);
+	elem.set_texture_u1_v1(c.tu + c.dimx, c.tv + c.dimy);
 	elem.color_ARGB = col.argb;
 
 	const u32 offset = sizeof(elem) * num_instance_to_render;
@@ -261,15 +255,16 @@ void Renderer::on__render (const gos::engine::RenderPipe::Context &ctx, gos::gpu
 		}
 	}
 		
+	//push data
+	const vec2u	texture_wh(cur_texture.texture_w, cur_texture.texture_h);
 
 	//command
     rctx.bindPipeline (res_pipeline->pipe_handle)
         .bindDescriptorSet (ctx.handle_descrSet0, 0)
         .bindDescriptorSet (handle_descrSet1, 1)
 		.bindDescriptorSet (handle_descrSet2, 2)
-        .pushConstant(0, &cur_texture_data->index, sizeof(u32))
-		.pushConstant(1, &cur_texture.texture_w, sizeof(u32))
-		.pushConstant(2, &cur_texture.texture_h, sizeof(u32))
+		.pushConstant(0, texture_wh.values, sizeof(texture_wh))
+        .pushConstant(1, &cur_texture_data->index, sizeof(u32))
 		.bindVtxIdxBuffer (res_shape_segmento->vbHandle, 0, res_shape_segmento->ibHandle, 0);
 
 	rctx.drawIndexed (6, num_instance_to_render, 0, 0, 0);

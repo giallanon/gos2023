@@ -20,6 +20,13 @@ namespace gos
 			void			set_text (const char *text);
 
 		public:
+			QuadStyle		style;
+			ColorU32 		text_color;
+
+
+
+
+		public:
 			void			virt_onRender (u64 timenow_msec, i16 screenX, i16 screenY, gui::Renderer *renderer, gui::Glob *glob, u8 owner_alfa255);
 
 		private:

@@ -73,6 +73,45 @@ namespace gos
 		typedef gos::FastArray<RChar>	RCharList;
 
 
+		struct QuadStyle
+		{
+		public:
+					QuadStyle()								{ set_default(); }
+			void 	set_default()							{ bg_color.set(0xFF000000); rounded_corner_mask.zero(); corner_radius=4; border_color.set(0xFFFFFFFF); border_size=0; }
+
+			bool 	any_rounded_corner() const				{ return !rounded_corner_mask.isZero(); }
+
+			void 	rounded_corner__set_top_left()			{ rounded_corner_mask.set(FLAG__ROUNDED_CORNER_TOP_LEFT); }
+			void 	rounded_corner__set_top_right()			{ rounded_corner_mask.set(FLAG__ROUNDED_CORNER_TOP_RIGHT); }
+			void 	rounded_corner__set_bottom_left()		{ rounded_corner_mask.set(FLAG__ROUNDED_CORNER_BOTTOM_LEFT); }
+			void 	rounded_corner__set_bottom_right()		{ rounded_corner_mask.set(FLAG__ROUNDED_CORNER_BOTTOM_RIGHT); }
+
+			bool 	rounded_corner__is_top_left() const			{ return rounded_corner_mask.isBitSet(FLAG__ROUNDED_CORNER_TOP_LEFT); }
+			bool 	rounded_corner__is_top_right() const		{ return rounded_corner_mask.isBitSet(FLAG__ROUNDED_CORNER_TOP_RIGHT); }
+			bool 	rounded_corner__is_bottom_left() const		{ return rounded_corner_mask.isBitSet(FLAG__ROUNDED_CORNER_BOTTOM_LEFT); }
+			bool 	rounded_corner__is_bottom_right() const		{ return rounded_corner_mask.isBitSet(FLAG__ROUNDED_CORNER_BOTTOM_RIGHT); }
+
+
+
+
+
+		public:
+			ColorU32	bg_color;
+			u8			corner_radius;	//un radius > 0 ha senso solo se c'e' almeno un rounded_corner impostato
+
+			ColorU32	border_color;
+			u8			border_size;
+
+		private:
+			static constexpr u8	FLAG__ROUNDED_CORNER_TOP_LEFT = 0;
+			static constexpr u8	FLAG__ROUNDED_CORNER_TOP_RIGHT = 1;
+			static constexpr u8	FLAG__ROUNDED_CORNER_BOTTOM_LEFT = 2;
+			static constexpr u8	FLAG__ROUNDED_CORNER_BOTTOM_RIGHT = 3;
+
+		private:
+			Flag8		rounded_corner_mask;
+
+		};
 
 		Allocator*		get_allocator();
 		

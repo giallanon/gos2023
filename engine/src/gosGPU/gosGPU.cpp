@@ -1688,7 +1688,7 @@ const gpu::DescrSetInstance* GPU::get_info (const GPUDescrSetInstanceHandle hand
  * 
  * 
  *************************************************************************************************************/
-bool GPU::texture_create2D (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, GPUTextureHandle *out_handle, gpu::StageHelper &helper)
+bool GPU::texture_create2D (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, GPUTextureHandle *out_handle, gpu::StageHelper &helper, const TexChannelSwizzle &swizzle)
 {
     assert (NULL != out_handle);
     assert (nMipMap >= 1);
@@ -1790,6 +1790,7 @@ bool GPU::texture_create2D (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eM
     s->_vkMemHandle = vkMemHandle;
 	s->memFlags = memFlags;
     s->memoryAllocated = imageMemSize;
+	s->fmt = fmt;
 
 
     //creo una view per la texture
@@ -1804,6 +1805,10 @@ bool GPU::texture_create2D (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eM
     viewInfo.subresourceRange.baseArrayLayer = 0;
     viewInfo.subresourceRange.layerCount = 1;    
 
+	viewInfo.components.r = gpu::toVulkan(swizzle.r);
+	viewInfo.components.g = gpu::toVulkan(swizzle.g);
+	viewInfo.components.b = gpu::toVulkan(swizzle.b);
+	viewInfo.components.a = gpu::toVulkan(swizzle.a);
 
     VkResult result = vulkan.imageView_create (viewInfo, &s->view);
     if (VK_SUCCESS != result)
@@ -1815,7 +1820,7 @@ bool GPU::texture_create2D (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eM
     return true;
 }
 
-bool GPU::texture_create2D (const gos::Image *im, u8 srcTextureNum, eMemAccessMode memAccessMode, GPUTextureHandle *out_handle, gpu::StageHelper &helper)
+bool GPU::texture_create2D (const gos::Image *im, u8 srcTextureNum, eMemAccessMode memAccessMode, GPUTextureHandle *out_handle, gpu::StageHelper &helper, const TexChannelSwizzle &swizzle)
 {
     const image::sTextureHeader *header = image::get_texture_info (*im, srcTextureNum);
     if (NULL == header)
@@ -1831,7 +1836,7 @@ bool GPU::texture_create2D (const gos::Image *im, u8 srcTextureNum, eMemAccessMo
         return false;
     }
 
-    return texture_create2D (header->width, header->height, header->numMipMap, header->fmt, memAccessMode, texData.textureData, out_handle, helper);
+    return texture_create2D (header->width, header->height, header->numMipMap, header->fmt, memAccessMode, texData.textureData, out_handle, helper, swizzle);
 }
 
 void GPU::deleteResource (GPUTextureHandle &handle)

@@ -26,6 +26,7 @@ namespace gos
 			void 	set_default_texture()												{ set_texture(handle_texture_atlas); }
 			void 	set_texture (TextureH handle);
 			
+			void 	add_quad (const gos::Rect2 &rect, i16 tu0, i16 tv0, i16 tu1, i16 tv1, const ColorU32 &col);
 			void 	add_quad (const gos::Rect2 &rect, const Rect2 &rect_texture, const ColorU32 &col);
 			void 	add_char (const gui::RChar &c, const ColorU32 &col);
 			void 	end();
@@ -56,19 +57,19 @@ namespace gos
 
 			struct SBO_2_0_quadList
 			{
-				struct Elem
+				struct PackedElem
 				{
-					//uvec2
-					i32 quad_x;
-					i32 quad_y;
-					u32 quad_w;
-					u32 quad_h;
-					u32 texture_x;	//coordinate della texture da applicare
-					u32 texture_y;
-					u32 texture_w;
-					u32 texture_h;
+					u32	quad_x_y;		//16bit per x, 16 per y
+					u32 quad_w_h;		//16bit per w, 16 per h
+					u32	texture_u0_v0;	//16bit per x, 16 per y
+					u32	texture_u1_v1;	//16bit per x, 16 per y
 					u32 color_ARGB;
+
+					void	set_quad (i16 x, i16 y, u16 w, u16 h)			{ quad_x_y = x; quad_x_y<<=16; quad_x_y |= y; quad_w_h = w; quad_w_h<<=16; quad_w_h |= h; }
+					void	set_texture_u0_v0 (u16 u, u16 v)				{ texture_u0_v0 = u; texture_u0_v0<<=16; texture_u0_v0 |= v; }
+					void	set_texture_u1_v1 (u16 u, u16 v)				{ texture_u1_v1 = u; texture_u1_v1<<=16; texture_u1_v1 |= v; }
 				};
+
 				GPUStorageBufferHandle	handle_sbo;
 				gos::gpu::MappedBufW	mapped;
 			};
