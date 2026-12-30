@@ -158,3 +158,7 @@ engine/bin/testGUI/writable/dst.tga
 engine/bin/testGUI/writable/assets/assets2.sqlite3
 
 engine/bin/testGUI/writable/gui_atlas.tga
+
+engine/bin/land20260814/writable/gui_atlas.tga
+
+engine/bin/testRes2/writable/gui_atlas.tga

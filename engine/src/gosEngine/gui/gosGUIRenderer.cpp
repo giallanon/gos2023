@@ -73,10 +73,7 @@ bool Renderer::on__attach (const gos::engine::RenderPipe::Context &ctx, u8 rende
         writer.addTris (0, 1, 2);
         writer.addTris (2, 3, 0);
 
-
-		gpu::StageHelper stageHelper;
-		stageHelper.setup (gpu, 1024);
-		eng->GPUShape_create (&shape, stageHelper, &handle_shape_quad);
+		eng->GPUShape_create (&shape, &handle_shape_quad);
 		shape::shapeFree (gos::getScrapAllocator(), &shape);
     }
 

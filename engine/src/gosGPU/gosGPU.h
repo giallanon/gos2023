@@ -314,7 +314,7 @@ namespace gos
 									VkMappedMemoryRange flush_range;
 									flush_range.sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
 									flush_range.pNext = NULL;
-									flush_range.memory = s->_vkMemHandle;
+									flush_range.memory = s->mem_handle.pMemory;
 									flush_range.offset = offset_start;
 
 									if (u32MAX == size || s->bufferSize == size)
@@ -393,30 +393,6 @@ namespace gos
             u64 timeToCheckIfPurgeIsNeeded_msec;
         };
 
-    
-        /**
-         * @brief classe di comodo per effettuare comandi di trasferimento generalmente da staging buffer
-         * ad altri tipi di buffer.
-         * Laddove possibile, usa una transferQ invece che una gfxQ
-         */
-        class ImmediateTransferCmd
-        {
-        public:
-									ImmediateTransferCmd();
-            void					setup (GPU *gpuIN, gos::eGPUQueueFamily queueTypeIN);
-            void					unsetup ();
-            gpu::CmdBufferWriter2*	begin();
-            void					end();
-
-            VkCommandBuffer			getVulkanCmdBufferHandle() const;
-
-        private:
-            gos::GPU				*gpu;
-            gos::eGPUQueueFamily	queueType;
-            GPUCmdBufferHandle		handle_cmdBuffer;
-            gpu::CmdBufferWriter2	cw;
-            
-        };
 
     private:
         bool                priv_initVulkan (eVulkanVersion vulkanVersion);
@@ -460,9 +436,9 @@ namespace gos
                                 if (list.fromHandleToPointer (handle, &s))
                                 {
 									if (NULL != s->mapped_host_pt)
-										vulkan.memory_unmap(s->_vkMemHandle);
+										vulkan.memory_unmap(s->mem_handle);
 
-                                    vulkan.buffer_delete (s->vkHandle, s->_vkMemHandle, s->memoryAllocated);
+                                    vulkan.buffer_delete (s->vkHandle, s->mem_handle);
                                     s->reset();
                                     list.release (handle);
                                 }
@@ -523,7 +499,7 @@ namespace gos
 									VkMappedMemoryRange flush_range;
 									flush_range.sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
 									flush_range.pNext = NULL;
-									flush_range.memory = s->_vkMemHandle;
+									flush_range.memory = s->mem_handle.pMemory;
 									flush_range.offset = offset_start;
 
 									if (u32MAX == size)
@@ -566,9 +542,6 @@ namespace gos
         GPUViewportHandle           defaultViewportHandle;
         eImageFormat                zbuffer_bestFmt_noStencil;
         eImageFormat                zbuffer_bestFmt_withStencil;
-
-        //ImmediateTransferCmd        helperImmediateTransferCmd;
-        //GPUStgBufferHandle          helperStagingBuffer;
 
         HandleList<GPUShaderHandle, gpu::Shader>                    shaderList;
         HandleList<GPUViewportHandle, gpu::Viewport>                viewportlList;

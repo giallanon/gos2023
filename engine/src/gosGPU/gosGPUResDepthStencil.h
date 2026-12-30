@@ -22,10 +22,9 @@ namespace gos
                             {
                                 resolvedW = resolvedH = 0;
                                 bHasStencil = false;
-                                memoryAllocated = 0;
                                 depthFormat = VK_FORMAT_UNDEFINED;
                                 image = VK_NULL_HANDLE;
-                                _vkMemHandle = VK_NULL_HANDLE;
+                                mem_handle.set_invalid();
 								memFlags = 0;
                                 view = VK_NULL_HANDLE;
                             }
@@ -42,12 +41,12 @@ namespace gos
             gos::Dim2D      height;
             u32             resolvedW;
             u32             resolvedH;
-            u32             memoryAllocated;
+            
 
             bool            bHasStencil;
             VkFormat        depthFormat;
             VkImage         image;
-            VkDeviceMemory      _vkMemHandle;
+            VulkanMemHandle	mem_handle;
 			VkMemoryPropertyFlags	memFlags;
 
             VkImageView     view;

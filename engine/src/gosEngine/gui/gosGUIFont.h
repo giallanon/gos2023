@@ -20,15 +20,16 @@ namespace gos
 		class FontData
 		{
 		public:
-					~FontData()					{ unsetup(); }
+					~FontData()									{ unsetup(); }
 
 			bool 	get_char_bitmap (UTF8Char c, u8 font_size, u8 *out_buffer, u32 out_buffer_dimx, u32 out_buffer_dimy, CharInfo *out);
 			i16 	get_kern_advance(u8 font_size, u32 glyph_index1, u32 glyph_index2);
 
-			bool 	is_loaded() const			{ return allocator != NULL; }
-			bool 	is_bold() const				{ return flag.isBitSet(FLAG__IS_BOLD); }
-			bool 	is_italic() const			{ return flag.isBitSet(FLAG__IS_ITALIC); }
+			bool 	is_loaded() const							{ return allocator != NULL; }
+			bool 	is_bold() const								{ return flag.isBitSet(FLAG__IS_BOLD); }
+			bool 	is_italic() const							{ return flag.isBitSet(FLAG__IS_ITALIC); }
 			
+			u8		get_size_of_a_space(u8 font_size);
 
 		protected:
 					FontData()					{ allocator = NULL; current_font_size=0; }
@@ -48,7 +49,9 @@ namespace gos
 		private:
 			Allocator 	*allocator;
 			gos::Flag8	flag;
+			u16			size_of_a_space;
 			u8			current_font_size;
+			u8 			curent_size_of_a_space;
 			f32 		font_scale;
 
 		friend gos::gui::FontFamily;

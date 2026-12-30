@@ -27,6 +27,53 @@ void gos::vulkanMemoryPropertyFlagsToString (const VkMemoryPropertyFlags flags, 
 	if ((flags & VK_MEMORY_PROPERTY_RDMA_CAPABLE_BIT_NV) != 0)		{ sprintf_s (s2, sizeof(s2), ", RDMA_CAPABLE");	 strcat_s (s, sizeof_s, s2); }
 }
 
+//*********************************************
+void gos::vulkanBufferUsageFlagsToString (const VkBufferUsageFlags flags, char *s, u32 sizeof_s)
+{
+	assert (NULL != s);
+	memset (s, 0, sizeof_s);
+
+	sprintf_s (s, sizeof_s, "0x%08X", flags);
+            
+	char s2[128];
+	if ((flags & VK_BUFFER_USAGE_UNIFORM_TEXEL_BUFFER_BIT) != 0)	{ sprintf_s (s2, sizeof(s2), ", UNIFORM_TEXEL_BUFFER"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_BUFFER_USAGE_STORAGE_TEXEL_BUFFER_BIT) != 0)	{ sprintf_s (s2, sizeof(s2), ", STORAGE_TEXEL_BUFFER_"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT) != 0)			{ sprintf_s (s2, sizeof(s2), ", UNIFORM_BUFFER"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_BUFFER_USAGE_STORAGE_BUFFER_BIT) != 0)			{ sprintf_s (s2, sizeof(s2), ", STORAGE_BUFFER"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_BUFFER_USAGE_INDEX_BUFFER_BIT) != 0)			{ sprintf_s (s2, sizeof(s2), ", INDEX_BUFFER"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_BUFFER_USAGE_VERTEX_BUFFER_BIT) != 0)			{ sprintf_s (s2, sizeof(s2), ", VERTEX_BUFFER"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT) != 0)			{ sprintf_s (s2, sizeof(s2), ", INDIRECT_BUFFER");	 strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT) != 0)	{ sprintf_s (s2, sizeof(s2), ", SHADER_DEVICE_ADDRESS");	 strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_BUFFER_USAGE_VIDEO_DECODE_SRC_BIT_KHR) != 0)	{ sprintf_s (s2, sizeof(s2), ", VIDEO_DECODE_SRC");	 strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_BUFFER_USAGE_VIDEO_DECODE_DST_BIT_KHR) != 0)	{ sprintf_s (s2, sizeof(s2), ", VIDEO_DECODE_DST");	 strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_BUFFER_USAGE_TRANSFER_SRC_BIT) != 0)			{ sprintf_s (s2, sizeof(s2), ", TRANSFER_SRC"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_BUFFER_USAGE_TRANSFER_DST_BIT) != 0)			{ sprintf_s (s2, sizeof(s2), ", TRANSFER_DST"); strcat_s (s, sizeof_s, s2); }
+}
+
+//*********************************************
+void gos::vulkanImageUsageFlagsToString (const VkImageUsageFlags flags, char *s, u32 sizeof_s)
+{
+	assert (NULL != s);
+	memset (s, 0, sizeof_s);
+
+	sprintf_s (s, sizeof_s, "0x%08X", flags);
+            
+	char s2[128];
+	if ((flags & VK_IMAGE_USAGE_SAMPLED_BIT) != 0)					{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_SAMPLED"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_IMAGE_USAGE_STORAGE_BIT) != 0)					{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_STORAGE"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) != 0)			{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_COLOR_ATTACHMENT"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT) != 0)	{ sprintf_s (s2, sizeof(s2), ", USAGE_DEPTH_STENCIL"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT) != 0)		{ sprintf_s (s2, sizeof(s2), ", MAGE_USAGE_TRANSIENT_ATTACHMENT"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT) != 0)			{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_INPUT_ATTACHMENT"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_IMAGE_USAGE_HOST_TRANSFER_BIT) != 0)			{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_HOST_TRANSFER");	 strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_IMAGE_USAGE_VIDEO_DECODE_DST_BIT_KHR) != 0)		{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_VIDEO_DECODE_DST");	 strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_IMAGE_USAGE_VIDEO_DECODE_SRC_BIT_KHR) != 0)		{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_VIDEO_DECODE_SRC");	 strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_IMAGE_USAGE_VIDEO_DECODE_DPB_BIT_KHR) != 0)		{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_VIDEO_DECODE_DPB");	 strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_IMAGE_USAGE_FRAGMENT_DENSITY_MAP_BIT_EXT) != 0)	{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_FRAGMENT_DENSITY_MAP");	 strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) != 0)				{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_TRANSFER_SRC"); strcat_s (s, sizeof_s, s2); }
+	if ((flags & VK_IMAGE_USAGE_TRANSFER_DST_BIT) != 0)				{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_TRANSFER_DST"); strcat_s (s, sizeof_s, s2); }
+}
+
 /*************************************************************************************+
  * 
  * VkInstanceValidationLayersList
