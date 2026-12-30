@@ -624,16 +624,16 @@ bool VulkanDevice::priv_get_allocation_info (uint32_t typeBits, u64 mem_size, co
 
 	u32 n_out = 0;
 
-	// bool is_DEVICE_LOCAL_always_need = false;
-	// if (1 == phyDevInfo.vkMemoryProperties.memoryHeapCount)
-	// {
-	// 	if ((phyDevInfo.vkMemoryProperties.memoryHeaps[0].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) != 0)
-	// 	{
-	// 		//siamo nel caso di GPU "embedded" che hanno un solo heap memory che e' sempre marcato come "DEVICE_LOCAL"
-	// 		//Qualunque allocazione si voglia fare deve per forza avere DEVICE_LOCAL come bit settato
-	// 		is_DEVICE_LOCAL_always_need = true;
-	// 	}
-	// }
+	u32 mask_device_local = 0;
+	if (1 == phyDevInfo.vkMemoryProperties.memoryHeapCount)
+	{
+		if ((phyDevInfo.vkMemoryProperties.memoryHeaps[0].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) != 0)
+		{
+			//siamo nel caso di GPU "embedded" che hanno un solo heap memory che e' sempre marcato come "DEVICE_LOCAL"
+			//Qualunque allocazione si voglia fare deve per forza avere DEVICE_LOCAL come bit settato
+			mask_device_local = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+		}
+	}
 
 	u8 heap_indexes_aready_found = 0;
 	//memPropertiesList e' un array in ordine di importanza. E' meglio se trovo un heap che soddisfa
@@ -641,7 +641,7 @@ bool VulkanDevice::priv_get_allocation_info (uint32_t typeBits, u64 mem_size, co
 	for (u32 m=0; m<num_memPropList; m++)
 	{
 		//mem_type_required = il mem-type richiesto (sono tutti i flag tipo VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT, VK_MEMORY_PROPERTY_HOST_COHERENT_BIT ...
-		const VkMemoryPropertyFlags mem_type_required = memPropertiesList[m];
+		const VkMemoryPropertyFlags mem_type_required = memPropertiesList[m] | mask_device_local;
 
 		//cerco tra tutti i memType supportati dalla scheda video
 		for (u32 tt=0; tt<phyDevInfo.vkMemoryProperties.memoryTypeCount; tt++)
@@ -662,11 +662,6 @@ bool VulkanDevice::priv_get_allocation_info (uint32_t typeBits, u64 mem_size, co
 			const VkMemoryPropertyFlags mem_type = phyDevInfo.vkMemoryProperties.memoryTypes[tt].propertyFlags;
 			if ((mem_type & mem_type_required) != mem_type_required)
 				continue;
-
-
-			//se e' mandatorio che l'heap sia DEVICE_LOCAL...
-			// if (is_DEVICE_LOCAL_always_need && !memory_heap__is_device_local(heap_index))
-			// 	continue;
 		
 			//mi assicuro che abbia esattamente la combinazione di 
 			//  VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT, VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, VK_MEMORY_PROPERTY_HOST_CACHED_BIT
@@ -684,8 +679,8 @@ bool VulkanDevice::priv_get_allocation_info (uint32_t typeBits, u64 mem_size, co
 
 				//segno in out le informazioni di allocazione
 				out->info[n_out].sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-    			out->info[n_out].allocationSize = mem_size;
-    			out->info[n_out].memoryTypeIndex = tt;
+				out->info[n_out].allocationSize = mem_size;
+				out->info[n_out].memoryTypeIndex = tt;
 				out->mem_type[n_out] = mem_type;
 				n_out++;
 			}					
@@ -737,7 +732,7 @@ bool VulkanDevice::priv__do_allocMemory (const VulkanMemAllocInfo &memAllocInfo,
 			*out_memFlagUsed = memAllocInfo.mem_type[i];
 
 			out_handle->heap_index = heap_index;
-			out_handle->mem_allocated = pAllocateInfo->allocationSize;
+			out_handle->mem_allocated = (u32)pAllocateInfo->allocationSize;
 
 			memory_curAllocated += pAllocateInfo->allocationSize;
 			if (memory_curAllocated > memory_maxAllocated)

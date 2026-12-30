@@ -38,7 +38,7 @@ namespace gos
 				void		setA (u8 aa)										{ argb &= 0x00FFFFFF; argb |= (((u32)aa) << 24); }
 				void		setFromString (const char *s, u32 lenOfS=u32MAX);
 
-				void 		multiplyAlpha(u8 alpha_0_255)						{ const u16 cur_a = a(); setA( ColorU32::multiplyAlpha(cur_a, alpha_0_255) ); }
+				void 		multiplyAlpha(u8 alpha_0_255)						{ const u8 cur_a = a(); setA( ColorU32::multiplyAlpha(cur_a, alpha_0_255) ); }
 
 				u8			a() const											{ return (u8)((argb & 0xff000000) >> 24); }
 				u8			r() const											{ return (u8)((argb & 0x00ff0000) >> 16); }

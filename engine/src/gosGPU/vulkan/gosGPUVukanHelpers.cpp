@@ -65,7 +65,7 @@ void gos::vulkanImageUsageFlagsToString (const VkImageUsageFlags flags, char *s,
 	if ((flags & VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT) != 0)	{ sprintf_s (s2, sizeof(s2), ", USAGE_DEPTH_STENCIL"); strcat_s (s, sizeof_s, s2); }
 	if ((flags & VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT) != 0)		{ sprintf_s (s2, sizeof(s2), ", MAGE_USAGE_TRANSIENT_ATTACHMENT"); strcat_s (s, sizeof_s, s2); }
 	if ((flags & VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT) != 0)			{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_INPUT_ATTACHMENT"); strcat_s (s, sizeof_s, s2); }
-	if ((flags & VK_IMAGE_USAGE_HOST_TRANSFER_BIT) != 0)			{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_HOST_TRANSFER");	 strcat_s (s, sizeof_s, s2); }
+	//if ((flags & VK_IMAGE_USAGE_HOST_TRANSFER_BIT) != 0)			{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_HOST_TRANSFER");	 strcat_s (s, sizeof_s, s2); }
 	if ((flags & VK_IMAGE_USAGE_VIDEO_DECODE_DST_BIT_KHR) != 0)		{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_VIDEO_DECODE_DST");	 strcat_s (s, sizeof_s, s2); }
 	if ((flags & VK_IMAGE_USAGE_VIDEO_DECODE_SRC_BIT_KHR) != 0)		{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_VIDEO_DECODE_SRC");	 strcat_s (s, sizeof_s, s2); }
 	if ((flags & VK_IMAGE_USAGE_VIDEO_DECODE_DPB_BIT_KHR) != 0)		{ sprintf_s (s2, sizeof(s2), ", IMAGE_USAGE_VIDEO_DECODE_DPB");	 strcat_s (s, sizeof_s, s2); }
