@@ -103,7 +103,7 @@ namespace gos
                 //lo slot e' disponibile
                 assert (page->numElements < NUM_DATA_PER_PAGE);
 
-                const u32 n = denseList.getNElem();
+                const u32 n = denseList.get_num();
                 page->numElements++;
                 page->indicesList[offset] = n;
                 
@@ -142,7 +142,7 @@ namespace gos
 
                     //dato che ho swappato l'elemento eliminato con l'ultimo elemento del denseArray,
                     //devo aggiornare lo sparseArray per farlo puntare all'elemento swappato
-                    if (denseList.getNElem() > dataIndexInDenseArray)
+                    if (denseList.get_num() > dataIndexInDenseArray)
                     {
                         //indice del nuovo DATA che ha preso il posto del vecchio
                         const u32 swappedDataIndex = denseList(dataIndexInDenseArray).index;
@@ -171,14 +171,14 @@ namespace gos
         void        toStart (SparseSetIter *out_iter) const              { out_iter->curIndex = 0; };
         bool        next (SparseSetIter &iter, DATA **out) const
         {
-            if (iter.curIndex >= denseList.getNElem())
+            if (iter.curIndex >= denseList.get_num())
                 return false;
             *out = &denseList.getElem(iter.curIndex++).data;
             return true;
         }
         bool        next (SparseSetIter &iter, DATA **out, u32 *out_index) const
         {
-            if (iter.curIndex >= denseList.getNElem())
+            if (iter.curIndex >= denseList.get_num())
                 return false;
             *out_index = denseList.getElem(iter.curIndex).index;
             *out = &denseList.getElem(iter.curIndex++).data;
@@ -186,8 +186,8 @@ namespace gos
         }
 
 
-        u32         debug_denseList_getNumElem() const          { return denseList.getNElem(); }
-        u32         debug_pageList_getNumElem() const           { return pageList.getNElem(); }
+        u32         debug_denseList_getNumElem() const          { return denseList.get_num(); }
+        u32         debug_pageList_getNumElem() const           { return pageList.get_num(); }
 
 
     private:

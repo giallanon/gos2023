@@ -170,13 +170,13 @@ namespace gos
 		void					addBlob (const char *s, u32 len);
 		
 								//============================= query
-		u32						getNSubsection () const									{ return subSection.getNElem(); }
+		u32						getNSubsection () const									{ return subSection.get_num(); }
 		IniFileSection*			getSubsectionByIndex (u32 i) const						{ assert (i<getNSubsection()); return subSection.getElem(i); }
 		IniFileSection*			getOrCreateSubsection (const char *name);
 		IniFileSection*			getSubsection (const char* name) const;
 									// name usa la notazione "." per indicare le sottosezioni
 		
-		u32						getNIdentifier() const									{ return identifier.getNElem(); }
+		u32						getNIdentifier() const									{ return identifier.get_num(); }
 		u32						identifierExists (const char *name) const;
 		const char*				getValueByIndex (u32 index) const;
 		const char*				getIdentifierByIndex (u32 index) const;

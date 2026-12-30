@@ -29,7 +29,7 @@ void DynamicTextureArray::setup (gos::Allocator *allocator, u32 num_max_textureI
 //*************************************
 void DynamicTextureArray::unsetup()
 {
-    bitmask.unsetup(hashMap.getAllocator());
+    bitmask.unsetup(hashMap.get_allocator());
     hashMap.unsetup();
 }
 

@@ -16,7 +16,7 @@ namespace gos
 							~Module();
 
 			//============== utils
-			Allocator*		getAllocator() const 								{ return localAllocator; }
+			Allocator*		get_allocator() const 								{ return localAllocator; }
 
         public:
             gos::HandleList<GOSWinHandle, input::Window*>   windowList;

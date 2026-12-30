@@ -2,7 +2,7 @@
 #define _gosInput_h_
 #include "gosInputEnumAndDefine.h"
 #include "gosInputEvtList.h"
-#include "gosInputContext.h"
+#include "gosInputContextStack.h"
 #include "gosInputResolvedEvtList.h"
 
 namespace gos
@@ -11,7 +11,7 @@ namespace gos
 	{
 		bool			init();
 		void			deinit();
-		Allocator* 		getAllocator();
+		Allocator* 		get_allocator();
 
 		const char* 	enumToString (input::eType e);
 		const char* 	enumToString (input::eOrigin e);
@@ -20,21 +20,21 @@ namespace gos
 
 
 		/**
-		 * @brief pollEvents()
+		 * @brief poll_events()
 		 * da chiamare periodicamente, tipicamente nel main loop, per recuperare gli eventi di input
 		 */
-		void			pollEvents();
+		void			poll_events();
 
 		/**
-		 * @brief resolveEvents()
+		 * @brief resolve_events()
 		 * dopo una chiamata pollEvent, le [windows] contengono una lista degli eventi di input.
-		 * Utilizzare resolveEvents() per recuperare tale lista e tradurla in [actionID]
+		 * Utilizzare resolve_events() per recuperare tale lista e tradurla in [actionID]
 		 * Questa fn valorizza [out] che poi diventa l'interfaccia principale per il recupero delle actionID
 		 * scatenate dagli input recuperati dalla finestra
 		 * 
 		 * Gli input della finestra vengono confrontati con il [context] per produrre delle [actionID]
 		 */
-		void 			resolveEvents (const GOSWinHandle &handle, const Context *ctx, ResolvedEvtList *out);
+		void 			resolve_events (const GOSWinHandle &handle, const ContextStack *ctx_stack, ResolvedEvtList *out);
 
 
 		/************************************************************************************************************

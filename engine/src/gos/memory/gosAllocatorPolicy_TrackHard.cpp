@@ -70,7 +70,7 @@ void AllocPolicy_Track_hard::onAlloc (const void *p, size_t size, const char *de
 		hashof_filename->insertInPosition (pos, out);	}
 
 
-	hashof_allocation->insertIfNotExists (p, out);
+	hashof_allocation->insert_if_not_exists (p, out);
 }
 
 //***********************************

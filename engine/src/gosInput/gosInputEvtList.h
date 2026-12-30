@@ -8,8 +8,10 @@ namespace gos
 	{
 		class Context; //fwd
 
-		/**
-		 * @brief EvtList
+		/*******************************************************
+		 * @brief	input::EvtList
+		 * 			mantiene un elenco di eventi di input "raw".
+		 * 			Tipicamente questa lista e' popolata da una Window
 		 */
 		class EvtList
 		{
@@ -31,6 +33,7 @@ namespace gos
 
 			void	toStart (Iter &iter) const;
 			bool	next (Iter &iter, input::EventID *out) const; 
+			void	go_back_one(Iter &iter) const;
 
 		private:
 			void	priv_doAddEvent (const EventID &eventID);

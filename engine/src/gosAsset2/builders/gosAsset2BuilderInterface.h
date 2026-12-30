@@ -94,7 +94,7 @@ namespace gos
 					if (NULL != builderList[i])
 					{
 						builderList[i]->deinitOnce();
-						GOSDELETE(localAllocator, builderList[i]);
+						GOSDELETE_AND_NULL(localAllocator, builderList[i]);
 					}
 				}					
 			}			
@@ -106,7 +106,7 @@ namespace gos
 						TBUILDER *builder = GOSNEW(localAllocator, TBUILDER)();
 						if (priv_addBuilder(builder))
 							return true;
-						GOSDELETE(localAllocator, builder);
+						GOSDELETE_AND_NULL(localAllocator, builder);
 						return false;
 					}				
 

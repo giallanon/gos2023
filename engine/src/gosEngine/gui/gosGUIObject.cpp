@@ -71,6 +71,19 @@ void Object::show (bool b)
 }
 
 //*******************************************
+void Object::set_focus()
+{ 
+	if (!hasFocus())
+	{
+		Container *owner = prot_get_owner();
+		if (owner)
+			owner->child_set_focus (handle);
+		flag.set(FLAG__HAS_FOCUS);
+		this->virt_onAcquireFocus();
+	}
+}
+
+//*******************************************
 void Object::move (const Pos2D &posX, const Pos2D &posY)
 {
 	pos[0] = posX;
@@ -273,3 +286,12 @@ void Object::prot_render_quad (const gos::Rect2 &rect, const QuadStyle &style, g
 		renderer->add_quad(r, squared_tu1, squared_tv1, squared_tu0, squared_tv0, border_color);
 }
 
+
+
+void Object::virt_onAcquireFocus()						{ logger::log("GUI:: [%s].virt_onAcquireFocus\n", name); }
+void Object::virt_onLostFocus()							{ logger::log("GUI:: [%s].virt_onLostFocus\n", name); }
+void Object::virt_onMouseEnter()						{ logger::log("GUI:: [%s].virt_onMouseEnter\n", name); }
+void Object::virt_onMouseLeave()						{ logger::log("GUI:: [%s].virt_onMouseLeave\n", name); }
+// void Object::virt_onLMBPressed(Engine *eng, i16 xWC, i16 yWC)		{ logger::log("GUI:: [%s].virt_onLMBPressed\n", name); }
+void Object::virt_onLMBReleased(Engine *eng, i16 xWC, i16 yWC)		{ logger::log("GUI:: [%s].virt_onLMBReleased\n", name); }
+//void Object::virt_handle_captured_mouse (Engine *eng)	{ logger::log("GUI:: [%s].virt_handle_captured_mouse\n", name); }

@@ -74,7 +74,7 @@ bool OSFSWatcher::priv_create_inotify()
 			continue;
 		}
 
-		notify_map.insertIfNotExists (wd, folder);
+		notify_map.insert_if_not_exists (wd, folder);
 	}
 
 	return true;
@@ -119,7 +119,7 @@ u32 OSFSWatcher::internal__on_events_fired ()
 	{
 		ssize_t size = read (fd, buf, sizeof(buf));
 		if (size <= 0)
-			return event_list.getNElem();
+			return event_list.get_num();
 
 		//for (char *ptr = buf; ptr < buf + size; ptr += sizeof(struct inotify_event) + event->len)
 		u32 ct = 0;
@@ -208,28 +208,28 @@ u32 OSFSWatcher::internal__on_events_fired ()
 
 	}
 
-	return event_list.getNElem();
+	return event_list.get_num();
 }
 
 
 //************************************************
 OSFSWatcher::eWhat OSFSWatcher::event__get_what (u32 i) const
 {
-	assert (i < event_list.getNElem());
+	assert (i < event_list.get_num());
 	return event_list(i).what;
 }
 
 //************************************************
 bool OSFSWatcher::event_is_a_dir (u32 i) const
 {
-	assert (i < event_list.getNElem());
+	assert (i < event_list.get_num());
 	return event_list(i).flag.isBitSet (FLAG__IS_DIR);
 }
 
 //************************************************
 void OSFSWatcher::event__get_fullpath (u32 i, char *out__fullpath, u32 sizeof_out) const
 {
-	assert (i < event_list.getNElem());
+	assert (i < event_list.get_num());
 	const char *s = fname_list.getStringAtOffset (event_list(i).fname_offset);
 	sprintf_s (out__fullpath, sizeof_out, "%s", s);
 }
@@ -237,7 +237,7 @@ void OSFSWatcher::event__get_fullpath (u32 i, char *out__fullpath, u32 sizeof_ou
 //************************************************
 void OSFSWatcher::event__get_renamed_fullpath (u32 i, char *out__fullpath, u32 sizeof_out) const
 {
-	assert (i < event_list.getNElem());
+	assert (i < event_list.get_num());
 	assert (event_list(i).what == eWhat::renamed);
 
 	const char *s = fname_list.getStringAtOffset (event_list(i).fname_offset_renamed);

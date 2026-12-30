@@ -14,6 +14,11 @@ namespace gos
 		void			internal_on__render(gui::Renderer *renderer);
 		void 			internal_schedule_resolve(GUIHandle h);
 		void 			internal_handle_input();
+
+		bool			internal_input_is_enabled();
+		void			internal_input_enable(bool b);
+		void			internal_input_disable();
+		void			internal_input_toggle();
 		
 		Desktop* 		get_desktop();
 

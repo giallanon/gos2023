@@ -54,7 +54,7 @@ bool Builder_shader::priv_extractParams (DBContext &ctx, const UniqueUIDList *li
             return false;
         });
 
-        u32 n = list.getNElem();
+        u32 n = list.get_num();
         assert (n>0);
         sprintf_s (params.def, sizeof(params.def), "%s", list(0).getBuffer());
         for (u32 i=1; i<n; i++)

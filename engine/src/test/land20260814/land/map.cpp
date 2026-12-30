@@ -204,7 +204,7 @@ Map::~Map()
 	priv__free();
 	ccList.unsetup();
 
-	GOSDELETE(gos::getSysHeapAllocator(), localAllocator);
+	GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), localAllocator);
 	localAllocator = NULL;
 }
 
@@ -218,7 +218,7 @@ void Map::priv__free()
 		if (NULL != mapInfo[mm].chunkData)
 		{
 			mapInfo[mm].chunkData->close();
-			GOSDELETE(localAllocator, mapInfo[mm].chunkData);
+			GOSDELETE_AND_NULL(localAllocator, mapInfo[mm].chunkData);
 		}
 	}
 
@@ -653,7 +653,7 @@ void Map::priv__map_update (UpdateInfo *upd, u32 px, u32 py, f32 height__m)
 
 	u32 cx, cy;
 	priv__point_to_chunk (upd->mi, px, py, &cx, &cy);
-	upd->updated_chunk_list->insertIfNotExists (ChunkCoord(cx, cy));
+	upd->updated_chunk_list->insert_if_not_exists (ChunkCoord(cx, cy));
 
 	const u32 orig_px_left = priv__chunk_to_point (upd->mi, cx);
 	const u32 orig_py_top = priv__chunk_to_point (upd->mi, cy);
@@ -701,7 +701,7 @@ void Map::priv__map_end_update (UpdateInfo *upd, bool bPropagaPrevLOD, bool bPro
 
 	//per tutti i chunk di mi che sono stati aggiornati...
 	const FastArray<ChunkCoord> *ccList = upd->updated_chunk_list->_queryList();
-	for (u32 chunk=0; chunk<ccList->getNElem(); chunk++)
+	for (u32 chunk=0; chunk<ccList->get_num(); chunk++)
 	{
 		ChunkCoord cc = ccList->queryElem(chunk);
 
@@ -850,7 +850,7 @@ void Map::priv__map_end_update (UpdateInfo *upd, bool bPropagaPrevLOD, bool bPro
 		priv__setup_updateInfo (&prevlod_upd, mapInfo[prev_lod].resolution, &prevlod_ccList);
 		priv__map_begin_update (&prevlod_upd);
 
-		for (u32 chunk=0; chunk<ccList->getNElem(); chunk++)
+		for (u32 chunk=0; chunk<ccList->get_num(); chunk++)
 		{
 			ChunkCoord cc = ccList->queryElem(chunk);
 

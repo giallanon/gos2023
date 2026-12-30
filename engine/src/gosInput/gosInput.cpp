@@ -41,10 +41,10 @@ void input::deinit()
     {
         glfwTerminate();
 
-        GOSDELETE(localAllocator, module);
+        GOSDELETE_AND_NULL(localAllocator, module);
         module = NULL;
 
-        GOSDELETE(gos::getSysHeapAllocator(), localAllocator);
+        GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), localAllocator);
     }
 
     gos::logger::log ("finished\n");
@@ -52,9 +52,9 @@ void input::deinit()
 }
 
 //*****************************************
-gos::Allocator* input::getAllocator()
+gos::Allocator* input::get_allocator()
 {
-    return module->getAllocator();
+    return module->get_allocator();
 }
 
 //*****************************************
@@ -85,7 +85,7 @@ bool input::window_create (int w, int h, const char *title, GOSWinHandle *out_ha
 }
 
 //*****************************************
-void input::pollEvents()
+void input::poll_events()
 {
     glfwPollEvents();
 }
@@ -154,7 +154,7 @@ void input::window_destroy (GOSWinHandle &handle)
         return; 
     
     glfwDestroyWindow (win->getGLFWHandle());
-    GOSDELETE(gos::getSysHeapAllocator(), win);
+    GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), win);
     module->windowList.release (handle);
     handle.setInvalid();
 }
@@ -325,12 +325,12 @@ void input::window_toggleFullscreen(const GOSWinHandle &handle)
 }
 
 //*****************************************
-void input::resolveEvents (const GOSWinHandle &handle, const Context *ctx, ResolvedEvtList *out)
+void input::resolve_events (const GOSWinHandle &handle, const ContextStack *ctx_stack, ResolvedEvtList *out)
 {
     input::Window *win = gos_input_getWindowFromHandle (handle);
     if (NULL != win)
     {
-        win->resolveEvents_begin (ctx);
+        win->resolveEvents_begin (ctx_stack);
         out->setup (win);
     }
     else
@@ -452,7 +452,6 @@ input::EventID input::event_axleRel_makeID (input::eOrigin origin, eAxle axle, e
     eventID._data.asU16.description |= (static_cast<u32>(direction) << 6);
 
     eventID._data.asU16.value = strength;
-
     return eventID;
 }
 

@@ -112,7 +112,7 @@ void GPU::deinit()
 		//delete dei Sampler
 		{
 			auto list = samplerDescrHashMap._queryList();
-			for (u32 i=0; i<list->getNElem(); i++)
+			for (u32 i=0; i<list->get_num(); i++)
 			{
 				GPUSamplerHandle h = list->queryElem(i).value;
 				priv_samplerDelete (h);
@@ -131,7 +131,7 @@ void GPU::deinit()
 		//priv_deinitWindowSystem();
 	gos::logger::dec_indent();
 
-	GOSDELETE(gos::getSysHeapAllocator(), allocator);
+	GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), allocator);
 	allocator = NULL;
 }    
 
@@ -581,7 +581,7 @@ bool GPU::priv_swapChain_recreate ()
 	const i16 vportH = (i16)swapchain.imageExtent.height;
 
 	//aggiorno tutte le viewport che hanno una dimensione/posizione relativa
-	u32 n = viewportHandleList.getNElem();
+	u32 n = viewportHandleList.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		gos::gpu::Viewport *v;
@@ -590,7 +590,7 @@ bool GPU::priv_swapChain_recreate ()
 	}
 
 	//aggiorno tutti i RT che hanno una dimensione/posizione relativa
-	n = renderTargetHandleList.getNElem();
+	n = renderTargetHandleList.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		gos::gpu::RenderTarget *s;
@@ -606,7 +606,7 @@ bool GPU::priv_swapChain_recreate ()
 	}
 
 	//aggiorno tutti i depth buffer che hanno una dimensione/posizione relativa
-	n = depthStencilHandleList.getNElem();
+	n = depthStencilHandleList.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		gos::gpu::DepthStencil *s;

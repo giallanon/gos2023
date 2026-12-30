@@ -265,7 +265,7 @@ WHERE T1.UID=%" PRIu64 "", uid._uid);
         Builder__print_dependencies (out2, ctx, uid, 1);
         asset2::dependency_get_dependecies_list (ctx, uid, true, &listUID);
         {
-            out << "\n" << "  depends on (" << listUID.getNElem() <<"): ";
+            out << "\n" << "  depends on (" << listUID.get_num() <<"): ";
             listUID.forEach ( [&out] (u32 index, const UID uid) {
                 out << STRFMT("%016" PRIX64 "", uid._uid) << "  ";
                 return true;
@@ -280,7 +280,7 @@ WHERE T1.UID=%" PRIu64 "", uid._uid);
         Builder__print_requiredBy (out2, ctx, uid, 1);
         {
             asset2::dependency_get_requireBy_list (ctx, uid, true, &listUID);
-            out << "\n" << "  required by (" << listUID.getNElem() <<"): ";
+            out << "\n" << "  required by (" << listUID.get_num() <<"): ";
             listUID.forEach ( [&out](u32 index, const UID uid) {
                 out << STRFMT("%016" PRIX64 "", uid._uid) << "  ";
                 return true;

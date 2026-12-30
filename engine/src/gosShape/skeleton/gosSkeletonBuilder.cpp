@@ -22,7 +22,7 @@ Builder::~Builder()
 //*******************************************
 u32 Builder::priv_newBone (const char *name)
 {
-    u32 ret = boneList.getNElem();
+    u32 ret = boneList.get_num();
     assert (ret < 0xff);
 
     Bone bone;
@@ -52,7 +52,7 @@ u32 Builder::begin (const char *rootName, Bone **out_canBeNULL)
 //*******************************************
 u32 Builder::addChildTo (u32 srcBoneIndex, const char *dstBoneName, Bone **out_canBeNULL)
 {
-    assert (srcBoneIndex < boneList.getNElem());
+    assert (srcBoneIndex < boneList.get_num());
     Bone *srcBone = &boneList[srcBoneIndex];
 
     if (0xFF == srcBone->firstChildIndex)
@@ -74,7 +74,7 @@ u32 Builder::addChildTo (u32 srcBoneIndex, const char *dstBoneName, Bone **out_c
 //*******************************************
 u32 Builder::addSiblingTo (u32 srcBoneIndex, const char *dstBoneName, Bone **out_canBeNULL)
 {
-    assert (srcBoneIndex < boneList.getNElem());
+    assert (srcBoneIndex < boneList.get_num());
 
     const u32 newBoneIndex = priv_newBone (dstBoneName);
     Bone *srcBone = &boneList[srcBoneIndex];
@@ -96,7 +96,7 @@ bool Builder::end (gos::Allocator *allocatorIN, Skeleton *out)
 {
     assert (NULL == out->allocator);
 
-    const u8 num_bones = (u8)boneList.getNElem();
+    const u8 num_bones = (u8)boneList.get_num();
 
 
     const u32 sizeof_header = sizeof(u32)     //magic

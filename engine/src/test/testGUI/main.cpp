@@ -57,7 +57,7 @@ int main()
 
 			App app;
 			app.enable_asset_monitor();
-			app.run (&engine);
+			app.run (&engine, true);
         }
     }
     

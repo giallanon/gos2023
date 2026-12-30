@@ -37,7 +37,7 @@ namespace gos
 
 		u16				getDimX()	const																	{ return original_dimx; }
 		u16				getDimY()	const																	{ return original_dimy; }
-		Allocator*		getAllocator() const																{ return allocator; }
+		Allocator*		get_allocator() const																{ return allocator; }
 
 	private:
 		bool			priv_doesFitHereWithGranularity (i32 bitStart, u32 yStart, u32 dimx, u32 dimy) const;

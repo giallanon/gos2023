@@ -1,6 +1,6 @@
 #include "gosInputWindow.h"
 #include "gosInput.h"
-#include "gosInputContext.h"
+#include "gosInputContextStack.h"
 #include "../gos/gos.h"
 
 using namespace gos;
@@ -84,11 +84,20 @@ const input::EvtList* Window::priv_swapEvtList()
 }
 
 //************************************
-void Window::resolveEvents_begin (const Context *ctx)
+void Window::resolveEvents_begin (const ContextStack *ctx_stack)
 {
+	//in resolving.list ci sono tutti gli eventi "raw" ricevuti durante il frame
+	//Successive chiamate a resolveEvents_nextActionID() prendono questi eventi e li trasformano
+	//in action_id
     resolving.list = priv_swapEvtList();
     resolving.list->toStart (resolving.iter);
-    resolving.ctx = ctx;
+    resolving.ctx_stack = ctx_stack;
+}
+
+//************************************
+void Window::resolveEvents_go_back_one()
+{
+	resolving.list->go_back_one(resolving.iter);
 }
 
 //************************************
@@ -97,7 +106,7 @@ u32 Window::resolveEvents_nextActionID (i16 *out_value)
 	input::EventID eventID;
 	while (resolving.list->next (resolving.iter, &eventID))
 	{
-        //tengo traccia dello stato attuale del mouse
+        //tengo traccia dello stato globale del mouse
         if (eOrigin::mouse == input::event_getOrigin(eventID))
         {
             switch (input::event_getType(eventID))
@@ -121,14 +130,17 @@ u32 Window::resolveEvents_nextActionID (i16 *out_value)
                     sBtnEvent info;
                     input::event_toButtonEvent (eventID, &info);
                     if (eButtonStatus::pressed == info.status)
-                        resolving.mouseStatus.btnPressed[info.id] = 1;
+                        resolving.mouseStatus.internal__on_pressed(info.id, (u32)gos::getTimeSinceStart_msec());
                     else
-                        resolving.mouseStatus.btnPressed[info.id] = 0;
+                        resolving.mouseStatus.internal__on_released(info.id, (u32)gos::getTimeSinceStart_msec());
                 }
                 break;
             }
         }
 		
+		//se un bottone della KB e' stato premuto/rilasciato, memorizzo lo stato dei
+		//bottoni speciali (resolving.btnModifier) e il fatto che il btn in questione sia
+		//stato premuto o rilasciato (resolving.btnStatus)
         if (eOrigin::keyboard == input::event_getOrigin(eventID))
         {
             //tengo traccia dello stato dei modifier (SHIFT, CTRL...)
@@ -144,7 +156,7 @@ u32 Window::resolveEvents_nextActionID (i16 *out_value)
         }
 
         //risolvo rispetto al context
-        const u32 actionID = resolving.ctx->resolveEvent (eventID, out_value);
+        const u32 actionID = resolving.ctx_stack->resolve_event (eventID, out_value);
         if (0 != actionID)
             return actionID;
 	}
@@ -198,6 +210,7 @@ void GOSInputWindow_mouse_movement_callback (GLFWwindow* window, double xpos, do
         }
         win->lastMouseX = x;
 	}
+
 
 	const i32 y = (i32)ypos;
 	if (y != win->lastMouseY)

@@ -46,17 +46,23 @@ void gui::object_delete (const GUIHandle h)																	{ theGUI.object_dele
 bool gui::object_bind (gui::Object *o)																		{ return theGUI.object_bind(o); }
 gui::Object* gui::object_unbind (const GUIHandle h)															{ return theGUI.object_unbind(h); }
 
-gui::Desktop* gui::get_desktop()																				{ return theGUI.get_desktop(); }
+gui::Desktop* gui::get_desktop()																			{ return theGUI.get_desktop(); }
 
 GUIHandle gui::mouse_get_object_that_owns_me()																{ return theGUI.mouse_get_object_that_owns_me(); }
-bool gui::mouse_is_captured()																					{ return theGUI.mouse_is_captured(); }
+bool gui::mouse_is_captured()																				{ return theGUI.mouse_is_captured(); }
 bool gui::mouse_capture (GUIHandle h)																		{ return theGUI.mouse_capture(h); }
 void gui::mouse_release_capture (GUIHandle h)																{ theGUI.mouse_release_capture(h); }
 void gui::internal_schedule_resolve(GUIHandle h)															{ theGUI.schedule_resolve(h); }
-void gui::internal_handle_input()																					{ theGUI.handle_input(); }
+void gui::internal_handle_input()																			{ theGUI.handle_input(); }
+
+bool gui::internal_input_is_enabled()																		{ return theGUI.input_is_enabled(); }
+void gui::internal_input_enable(bool b)																		{ theGUI.input_enable(b); }
+void gui::internal_input_disable()																			{ theGUI.input_disable(); }
+void gui::internal_input_toggle()																			{ theGUI.input_toggle(); }
+
 
 #ifdef _DEBUG
-bool gui::debug__checkIsInToBeResolvedList (GUIHandle h)														{ return theGUI.debug__checkIsInToBeResolvedList(h); }
+bool gui::debug__checkIsInToBeResolvedList (GUIHandle h)													{ return theGUI.debug__checkIsInToBeResolvedList(h); }
 void gui::debug__save_atlas_to_TGA(const char *filename)													{ theGUI.debug__save_atlas_to_TGA(filename); }
 
 #endif

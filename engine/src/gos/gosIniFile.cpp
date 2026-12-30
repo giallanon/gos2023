@@ -12,7 +12,7 @@ IniFileArrayHelper::IniFileArrayHelper()
 //********************************************
 u32 IniFileArrayHelper::acquireNetxArrayIndex (const char *name)
 {
-	const u32 n = list.getNElem();
+	const u32 n = list.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		if (strcasecmp(name, list(i).name) == 0)
@@ -43,14 +43,14 @@ void IniFile::unsetup()
 {
 	if (NULL == allocator)
 		return;
-	GOSDELETE(allocator, root);
+	GOSDELETE_AND_NULL(allocator, root);
 	allocator = NULL;
 }
 
 //********************************************
 void IniFile::reset()
 {
-	GOSDELETE(allocator, root);
+	GOSDELETE_AND_NULL(allocator, root);
 	filename = "";
 }
 
@@ -162,7 +162,7 @@ bool IniFile::parseFromMemory (const void *buffer, u32 sizeOfBuffer)
 	if (!allocator)
 		allocator = gos::getSysHeapAllocator();
 
-	GOSDELETE(allocator, root);
+	GOSDELETE_AND_NULL(allocator, root);
 	root = GOSNEW (allocator, IniFileSection)(allocator);
 
 	string::utf8::Iter src;
@@ -588,7 +588,7 @@ char* IniFile::toJSon (Allocator *allocatorIN, u32 *out_allocatedSize) const
 		return NULL;
 	}
 
-	const u32 nSubsection = root->subSection.getNElem();
+	const u32 nSubsection = root->subSection.get_num();
 
 	BufferLinear buffer;
 	buffer.setup (allocatorIN, 2 + nSubsection);

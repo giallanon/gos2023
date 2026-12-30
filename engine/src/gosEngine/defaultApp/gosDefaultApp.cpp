@@ -10,6 +10,7 @@ DefaultApp::DefaultApp()
 	allocator = gos::getSysHeapAllocator();
 	engine = NULL;
 	gpu = NULL;
+	input_ctx_game = NULL;
 	bShowCamPos = 0;
 	bEnableAssetMonitor = false;
 	ctrl_action.zero();
@@ -24,6 +25,8 @@ DefaultApp::DefaultApp()
 //***************************************
 DefaultApp::~DefaultApp()
 {
+	GOSDELETE_AND_NULL(allocator, input_ctx_game);
+	allocator = NULL;
 }
 
 //***************************************
@@ -34,7 +37,7 @@ geom::Camera3* DefaultApp::camera__create (u32 index, f32 fov_grad, f32 near_pla
 	cam_list[index].flag.set (CameraInfo::FLAG_CREATED);
 
 	cam_list[index].cam.set_perspective_FOV_LH(gpu->swapChain_calcAspectRatio(), fov_grad, near_plane, far_plane);
-    cam_list[index].cam.pos.identity();
+	cam_list[index].cam.pos.identity();
 	cam_list[index].cam.mark_updated();
 
 	return &cam_list[index].cam;
@@ -84,28 +87,60 @@ void DefaultApp::navigation__set_mode (u8 mode_uid)
 }
 
 //***************************************
-void DefaultApp::run (gos::Engine *engineIN)
+void DefaultApp::run (gos::Engine *engineIN, bool start_with_gui_input)
 {
 	engine = engineIN;
 	gpu = engine->gpu;
 
-	//input
-	engine->inputCtx->
-		action_add ("toggle_ctrl_mode")
-		.action_add ("toggle_show_cam_pos")
-		.action_add ("speed++")
-		.action_add ("speed--");
+	//input game ctx
+	input_ctx_game = GOSNEW(allocator, input::Context)("game");
+	{
+		(*input_ctx_game)
+			.action_add ("toggle_GUI_input")
+		
+			.action_add ("move_forward")
+			.action_add ("move_backward")
+			.action_add ("strafe_left")
+			.action_add ("strafe_right")
+			.action_add ("strafe_up")
+			.action_add ("strafe_down")
+			.action_add ("rotateX")
+			.action_add ("rotateY")
+			.action_add ("zoom")
 
-	engine->inputCtx->action_bindToBtn ("toggle_ctrl_mode", input::eOrigin::keyboard, GLFW_KEY_TAB, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LSHIFT));
-	engine->inputCtx->action_bindToBtn ("toggle_show_cam_pos", input::eOrigin::keyboard, GLFW_KEY_C, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LALT));
-	engine->inputCtx->action_bindToBtn ("speed++", input::eOrigin::keyboard, GLFW_KEY_KP_ADD, input::eButtonStatus::pressed);
-	engine->inputCtx->action_bindToBtn ("speed--", input::eOrigin::keyboard, GLFW_KEY_KP_SUBTRACT, input::eButtonStatus::pressed);
+			.action_add ("toggle_ctrl_mode")
+			.action_add ("toggle_show_cam_pos")
+			.action_add ("speed++")
+			.action_add ("speed--");
+			
+		input_ctx_game->action_bind_to_btn ("toggle_GUI_input", input::eOrigin::keyboard, GLFW_KEY_TAB, input::eButtonStatus::pressed);
+		
+		input_ctx_game->action_bind_to_btn ("move_forward", input::eOrigin::keyboard, GLFW_KEY_W, input::eButtonStatus::both);
+		input_ctx_game->action_bind_to_btn ("move_backward", input::eOrigin::keyboard, GLFW_KEY_S, input::eButtonStatus::both);
+		input_ctx_game->action_bind_to_btn ("strafe_left", input::eOrigin::keyboard, GLFW_KEY_A, input::eButtonStatus::both);
+		input_ctx_game->action_bind_to_btn ("strafe_right", input::eOrigin::keyboard, GLFW_KEY_D, input::eButtonStatus::both);
+		input_ctx_game->action_bind_to_btn ("strafe_up", input::eOrigin::keyboard, GLFW_KEY_Q, input::eButtonStatus::both);
+		input_ctx_game->action_bind_to_btn ("strafe_down", input::eOrigin::keyboard, GLFW_KEY_Z, input::eButtonStatus::both);
+		input_ctx_game->action_bind_to_axleREL ("rotateX",  input::eOrigin::mouse, input::eAxle::y, input::eAxleDirection::both);
+		input_ctx_game->action_bind_to_axleREL ("rotateY",  input::eOrigin::mouse, input::eAxle::x, input::eAxleDirection::both);    
+		input_ctx_game->action_bind_to_axleREL ("zoom", input::eOrigin::mouse, input::eAxle::z, input::eAxleDirection::both);
+		
+		input_ctx_game->action_bind_to_btn ("toggle_ctrl_mode", input::eOrigin::keyboard, GLFW_KEY_TAB, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LSHIFT));
+		input_ctx_game->action_bind_to_btn ("toggle_show_cam_pos", input::eOrigin::keyboard, GLFW_KEY_C, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LALT));
+		input_ctx_game->action_bind_to_btn ("speed++", input::eOrigin::keyboard, GLFW_KEY_KP_ADD, input::eButtonStatus::pressed);
+		input_ctx_game->action_bind_to_btn ("speed--", input::eOrigin::keyboard, GLFW_KEY_KP_SUBTRACT, input::eButtonStatus::pressed);
+	}
+
+	engine->input_ctx_stack->push(input_ctx_game);
 
 	//setup camera default
 	camera__create (0, math::gradToRad(45), 0.1f, 250.0f);
 	navigation__set_mode(0);
 
-    priv_loop();
+	if (start_with_gui_input)
+		engine->GUI_input_enable();
+
+	priv_loop();
 }
 
 //**********************************
@@ -118,6 +153,10 @@ void DefaultApp::default_handle_input ()
 		{
 		default:
 			on__handle_input(ev);
+			break;
+
+		case COMPILE_TIME_STR_CRC32("toggle_GUI_input"):
+			engine->GUI_input_toggle();
 			break;
 
 		case COMPILE_TIME_STR_CRC32("toggle_ctrl_mode"):
@@ -188,7 +227,7 @@ void DefaultApp::default_handle_input ()
 				ctrl_action.clear (eCtrlAction::strafe_down);
 			break;
 			
-		case COMPILE_TIME_STR_CRC32("zoom_in"):
+		case COMPILE_TIME_STR_CRC32("zoom"):
 			if (ev.value > 0)	ctrl_action.set (eCtrlAction::zoom_in, true);
 			else ctrl_action.set (eCtrlAction::zoom_out, true);
 			break;
@@ -214,12 +253,12 @@ void DefaultApp::priv_loop ()
 	else
 		next_time_check_assetMon__msec = u64MAX;
 
-    gpu::MainLoop2 mainLoop;
-    mainLoop.setup (gpu);
+	gpu::MainLoop2 mainLoop;
+	mainLoop.setup (gpu);
 	mainLoop.stat_setPrintReportEvery (5000);
 
-    GPUCmdBufferHandle  cmdBufferHandle;
-    gpu->cmdBuffer_create (eGPUQueueFamily::gfx, &cmdBufferHandle);
+	GPUCmdBufferHandle  cmdBufferHandle;
+	gpu->cmdBuffer_create (eGPUQueueFamily::gfx, &cmdBufferHandle);
 	
 	bool bQuit = false;
 	vec3f last_cam_pos;
@@ -234,7 +273,7 @@ void DefaultApp::priv_loop ()
 		const u64 timenow_msec = gos::getTimeSinceStart_msec();
 		mainLoop.run();
 
-        //CPU jobs
+		//CPU jobs
 		mainLoop.stat_onCPUFrameBegin();
 		{
 			default_handle_input();
@@ -257,12 +296,12 @@ void DefaultApp::priv_loop ()
 			}
 
 			
-        }
+		}
 		mainLoop.stat_onCPUFrameEnd();		
 
 
 		//rendering
-        if (gpu->swapChain_wasRecreated())
+		if (gpu->swapChain_wasRecreated())
 		{
 			for (u8 i=0; i<CAMERA__NUM_MAX; i++)
 			{
@@ -271,10 +310,10 @@ void DefaultApp::priv_loop ()
 			}					
 		}
 
-        //se il job precedente e' stato presentato, posso schedularne uno nuovo
-        gpu::SwapchainImg swapchainImg;
-        if (mainLoop.gfxJob_canSubmit(&swapchainImg))
-        {
+		//se il job precedente e' stato presentato, posso schedularne uno nuovo
+		gpu::SwapchainImg swapchainImg;
+		if (mainLoop.gfxJob_canSubmit(&swapchainImg))
+		{
 			//ogni tot verifico se ho ricevuto notifiche dall'asset monitor
 			if (timenow_msec >= next_time_check_assetMon__msec)
 			{
@@ -298,7 +337,7 @@ void DefaultApp::priv_loop ()
 			mainLoop.stat_onCommandBufferEnd();
 			mainLoop.gfxJob_submitAndPresent (cmdBufferHandle, swapchainImg);
 			
-        }
+		}
 	}
 
 	if (bEnableAssetMonitor)

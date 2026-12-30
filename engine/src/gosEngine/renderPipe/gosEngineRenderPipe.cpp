@@ -29,18 +29,18 @@ void RenderPipe::priv_unsetup()
 		return;
 
 	//release dei renderer addizionali
-	u32 n = renderer_list.getNElem();
+	u32 n = renderer_list.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		renderer_list[i]->on__detach(ctx);
-		GOSDELETE(ctx.allocator, renderer_list[i]);
+		GOSDELETE_AND_NULL(ctx.allocator, renderer_list[i]);
 	}
 	renderer_list.unsetup();
 
 	if (NULL != renderer_gui)
 	{
 		renderer_gui->on__detach(ctx);
-		GOSDELETE(ctx.allocator, renderer_gui);
+		GOSDELETE_AND_NULL(ctx.allocator, renderer_gui);
 		renderer_gui = NULL;
 	}
 
@@ -229,13 +229,13 @@ void RenderPipe::renderer_remove (Renderer *r)
 	if (NULL == r)
 		return;
 
-	const u32 n = renderer_list.getNElem();
+	const u32 n = renderer_list.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		if (renderer_list(i) == r)
 		{
 			r->on__detach(ctx); 
-			GOSDELETE(ctx.allocator, renderer_list[i]);
+			GOSDELETE_AND_NULL(ctx.allocator, renderer_list[i]);
 			renderer_list.remove(i);
 			return;
 		}
@@ -244,7 +244,7 @@ void RenderPipe::renderer_remove (Renderer *r)
 	if (renderer_gui == r)
 	{
 		r->on__detach(ctx); 
-		GOSDELETE(ctx.allocator, r);
+		GOSDELETE_AND_NULL(ctx.allocator, r);
 		renderer_gui = NULL;
 	}
 }
@@ -290,7 +290,7 @@ void RenderPipe::render (gos::gpu::SwapchainImg swapchainImg, GPUCmdBufferHandle
 
 
 	//rendering
-	const u32 n = renderer_list.getNElem();
+	const u32 n = renderer_list.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		renderer_list[i]->on__render (ctx, rctx);

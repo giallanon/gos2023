@@ -107,7 +107,7 @@ u16 SimpleLineRenderer::addVtx (const gos::vec3f &p)
     v.pos = p;
     v.col = curColor;
 
-    const u32 n = vtxList.getNElem();
+    const u32 n = vtxList.get_num();
     vtxList[n] = v;
     return n;
 }
@@ -115,8 +115,8 @@ u16 SimpleLineRenderer::addVtx (const gos::vec3f &p)
 //*****************************
 void SimpleLineRenderer::line (u16 v0, u16 v1)
 {
-    assert (v0 < vtxList.getNElem());
-    assert (v1 < vtxList.getNElem());
+    assert (v0 < vtxList.get_num());
+    assert (v1 < vtxList.get_num());
     idxList.append (v0);
     idxList.append (v1);
 }
@@ -132,15 +132,15 @@ void SimpleLineRenderer::addLine (const gos::vec3f &p1, const gos::vec3f &p2)
 //*****************************
 void SimpleLineRenderer::end()
 {
-    printf ("SimpleLineRenderer() => num vertex=%d, numLine=%d\n", vtxList.getNElem(), idxList.getNElem() / 2);
+    printf ("SimpleLineRenderer() => num vertex=%d, numLine=%d\n", vtxList.get_num(), idxList.get_num() / 2);
 }
 
 //*****************************
 bool SimpleLineRenderer::recordCommandBuffer (gpu::CmdBufferWriter2 &cw, VkImageView rt, gos::gpu::StageHelper &stageHelper, gos::geom::Camera3 &cam)
 {
-    if (vtxList.getNElem() == 0)
+    if (vtxList.get_num() == 0)
         return false;
-    if (idxList.getNElem() == 0)
+    if (idxList.get_num() == 0)
         return false;
 
     if (bNeedUpdate)
@@ -148,22 +148,22 @@ bool SimpleLineRenderer::recordCommandBuffer (gpu::CmdBufferWriter2 &cw, VkImage
         bNeedUpdate = false;
 
         gpu->deleteResource (hVtxBuffer);
-        if (!gpu->vertexBuffer_create (sizeof(sVertex) * vtxList.getNElem(), eMemAccessMode::onGPU, &hVtxBuffer))
+        if (!gpu->vertexBuffer_create (sizeof(sVertex) * vtxList.get_num(), eMemAccessMode::onGPU, &hVtxBuffer))
         {
             gos::logger::err ("SimpleLineRenderer::recordCommandBuffer() => gpu->vertexBuffer_create() failed\n");
             return false;
         }
 
         gpu->deleteResource (hIdxBuffer);
-        if (!gpu->indexBuffer_create (sizeof(u16) * idxList.getNElem(), eMemAccessMode::onGPU, &hIdxBuffer))
+        if (!gpu->indexBuffer_create (sizeof(u16) * idxList.get_num(), eMemAccessMode::onGPU, &hIdxBuffer))
         {
             gos::logger::err ("SimpleLineRenderer::recordCommandBuffer() => gpu->indexBuffer_create() failed\n");
             return false;
         }
 
 		stageHelper.begin()
-			.mem_to_buffer (vtxList._queryPointer(), sizeof(sVertex) * vtxList.getNElem(), hVtxBuffer, 0)
-			.mem_to_buffer (idxList._queryPointer(), sizeof(u16) * idxList.getNElem(), hIdxBuffer, 0)
+			.mem_to_buffer (vtxList._queryPointer(), sizeof(sVertex) * vtxList.get_num(), hVtxBuffer, 0)
+			.mem_to_buffer (idxList._queryPointer(), sizeof(u16) * idxList.get_num(), hIdxBuffer, 0)
 			.submit();
     }
 
@@ -194,7 +194,7 @@ bool SimpleLineRenderer::recordCommandBuffer (gpu::CmdBufferWriter2 &cw, VkImage
         .bindDescriptorSet (hDescrSetInstance, 0)
         .bindVtxBuffer (hVtxBuffer)
         .bindIdxBufferU16 (hIdxBuffer)
-        .drawIndexed (idxList.getNElem(), 1, 0, 0, 0)
+        .drawIndexed (idxList.get_num(), 1, 0, 0, 0)
         .end_render_ctx();
 
     return true;

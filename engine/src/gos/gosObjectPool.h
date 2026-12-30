@@ -24,7 +24,7 @@ namespace gos
 		{
 			if (NULL != allocator)
 			{
-				const u32 n = pages.getNElem();
+				const u32 n = pages.get_num();
 				for (u32 i=0; i<n; i++)
 				{
 					GOSFREE(allocator, pages[i].blob);
@@ -36,7 +36,7 @@ namespace gos
 
 		OBJ*	alloc()
 		{
-			const u32 n = pages.getNElem();
+			const u32 n = pages.get_num();
 			for (u32 i=0; i<n; i++)
 			{
 				OBJ *ret = priv_allocFromPage(i);
@@ -45,12 +45,12 @@ namespace gos
 			}
 
 			priv_allocPage();
-			return priv_allocFromPage(pages.getNElem()-1);
+			return priv_allocFromPage(pages.get_num()-1);
 		}
 
 		void 	free (OBJ *obj)
 		{
-			const u32 n = pages.getNElem();
+			const u32 n = pages.get_num();
 			for (u32 i=0; i<n; i++)
 			{
 				Page *page = &pages[i];
@@ -89,7 +89,7 @@ namespace gos
 	private:
 		OBJ*	priv_allocFromPage(u32 page_index)
 		{
-			assert (page_index < pages.getNElem());
+			assert (page_index < pages.get_num());
 			Page *page = &pages[page_index];
 			if (0 == page->num_free)
 				return NULL;

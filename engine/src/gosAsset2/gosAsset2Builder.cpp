@@ -98,7 +98,7 @@ void Builder::priv_printResListElem(const sResListElem &elem) const
 //***********************************
 void Builder::priv_printResList(const ResList &list) const
 {
-	for (u32 i = 0; i < list.getNElem(); i++)
+	for (u32 i = 0; i < list.get_num(); i++)
 	{
 		priv_printResListElem(list(i));
 	}
@@ -429,7 +429,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 	{
 		if (!signature_is_still_in_use(ctx, uid))
 		{
-			listof_deleted_signature.insertIfNotExists(uid);
+			listof_deleted_signature.insert_if_not_exists(uid);
 			signature_delete(ctx, uid);
 		}
 		return true;
@@ -440,7 +440,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 	logger->log("\nList of .gosasset_d to be rebuilt:\n");
 	{
 		logger->inc_indent();
-		if (0 == listof_gosAssetd_toBeRebuilt.getNElem())
+		if (0 == listof_gosAssetd_toBeRebuilt.get_num())
 		{
 			logger->log("Nothing to do\n");
 			logger->dec_indent();
@@ -448,7 +448,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 		else
 		{
 			auto list = listof_gosAssetd_toBeRebuilt._queryList();
-			for (u32 i = 0; i < list->getNElem(); i++)
+			for (u32 i = 0; i < list->get_num(); i++)
 			{
 				const UID uid = list->queryElem(i).key;
 				const char *absFilename = list->queryElem(i).value.getBuffer();
@@ -458,7 +458,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 			logger->dec_indent();
 
 			// build
-			for (u32 i = 0; i < list->getNElem(); i++)
+			for (u32 i = 0; i < list->get_num(); i++)
 			{
 				const UID uid = list->queryElem(i).key;
 				const char *absFilename = list->queryElem(i).value.getBuffer();
@@ -480,7 +480,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 		logger->log(eTextColor::yellow, "\n============== FINAL REPORT ===========:\n");
 
 		//elimino dal DB eventuali risorse che non servono piu'
-		if (listof_possibile_resources_to_be_deleted.getNElem())
+		if (listof_possibile_resources_to_be_deleted.get_num())
 		{
 			logger->log("\nlist of removed resources:\n");
 			logger->inc_indent();
@@ -509,7 +509,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 		UniqueUIDList listof_really_updated_asset(localAllocator, 256);
 		{
 			const asset2::FastUIDList *list = listof_deleted_signature._queryList();
-			for (u32 i=0; i<list->getNElem(); i++)
+			for (u32 i=0; i<list->get_num(); i++)
 			{
 				const UID uid = list->queryElem(i);
 
@@ -522,12 +522,12 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 				{
 					//UID esiste in listof_deleted_signature ma non in listof_built_signature.
 					//vuol dire che l'ho davvero deletata
-					listof_really_deleted_signature.insertIfNotExists(uid);
+					listof_really_deleted_signature.insert_if_not_exists(uid);
 				}
 			}
 
 			list = listof_built_signature._queryList();
-			for (u32 i=0; i<list->getNElem(); i++)
+			for (u32 i=0; i<list->get_num(); i++)
 			{
 				const UID uid = list->queryElem(i);
 
@@ -540,7 +540,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 				{
 					//UID esiste in listof_built_signature ma non in listof_deleted_signature.
 					//vuol dire che l'ho davvero rebuildata
-					listof_really_built_signature.insertIfNotExists(uid);
+					listof_really_built_signature.insert_if_not_exists(uid);
 				}
 			}			
 		}
@@ -548,7 +548,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 
 		logger->log(eTextColor::green,"\nlist of deleted signature:\n");
 		logger->inc_indent();
-		if (listof_really_deleted_signature.getNElem())
+		if (listof_really_deleted_signature.get_num())
 		{
 			//ho una lista delle signature deletate per davvero.
 			//Apro il DB di backup per recuperare gli UID degli asset che sono stati deletati
@@ -566,7 +566,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 					{
 						UID uid; uid._uid = rst.getValAsU64(0);
 						logger->log ("asset [%-12s] uid:%016" PRIX64 ", rtname:%s\n", asset2::enumToString (uid.getAssetType()), uid._uid, rst.getVal(1));
-						listof_really_updated_asset.insertIfNotExists (uid);
+						listof_really_updated_asset.insert_if_not_exists (uid);
 					}
 					logger->dec_indent();	
 				}
@@ -579,7 +579,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 
 		logger->log(eTextColor::green, "\nlist of built signature:\n");
 		logger->inc_indent();
-		if (listof_really_built_signature.getNElem())
+		if (listof_really_built_signature.get_num())
 		{
 			listof_really_built_signature.forEach([bGenerateListOfUpdatedUID, logger = this->logger, &build_result_list=this->build_result_list, &ctx=ctx, &listof_really_updated_asset=listof_really_updated_asset](u32 index, const UID uid)
 			{
@@ -594,7 +594,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 				{
 					UID uid; uid._uid = rst.getValAsU64(0);
 					logger->log ("asset [%-12s] uid:%016" PRIX64 ", rtname:%s\n", asset2::enumToString (uid.getAssetType()), uid._uid, rst.getVal(1));
-					listof_really_updated_asset.insertIfNotExists (uid);
+					listof_really_updated_asset.insert_if_not_exists (uid);
 				}
 				logger->dec_indent();	
 
@@ -610,7 +610,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 		//Se e' cambiata, vuol dire che l'asset e' stato modificato.
 		//Se e' cambiata, allora sono cambiate anche tutti gli asset da cui dipende
 		asset2::UniqueUIDList	list_of_updated_asset(gos::getScrapAllocator(), 64);
-		if (list_of_touched_assets.getNElem())
+		if (list_of_touched_assets.get_num())
 		{
 			list_of_touched_assets.forEach( [&ctx, &ctx_backup, &list_of_updated_asset] (const UID assetUID, const UID signatureUID) {
 
@@ -645,7 +645,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 
 				if (bWasUpdated)
 				{
-					list_of_updated_asset.insertIfNotExists(assetUID);
+					list_of_updated_asset.insert_if_not_exists(assetUID);
 
 					//se <assetUID> e' stato aggiornato, allora anche tutti quelli che dipendono da lui sono da dichiarare aggiornati, visto
 					//che una delle loro dipendenze e' stata modificata
@@ -654,7 +654,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 					{
 						list.forEach( [&list_of_updated_asset](u32 index, const UID uid) {
 							if (uid.isAnAsset())
-								list_of_updated_asset.insertIfNotExists(uid);
+								list_of_updated_asset.insert_if_not_exists(uid);
 							return true;
 						});
 					}
@@ -684,7 +684,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 						
 						logger->log ("asset [%-12s] uid:%016" PRIX64 ", sig:%016" PRIX64 ", rtname:%s\n", asset2::enumToString (assetUID.getAssetType()), assetUID._uid, signatureUID._uid, rtname);
 						if (bGenerateListOfUpdatedUID)
-							build_result_list.insertIfNotExists(assetUID);
+							build_result_list.insert_if_not_exists(assetUID);
 					}
 				}
 
@@ -726,7 +726,7 @@ bool Builder::priv_resource_scan_DB (DBContext &ctx, HashedStringList *out_listo
 			// la risorsa e' stata eliminata
 			elem.status = eBuildStatus::DELETED;
 			if (elem.uid.isAResourceOfType(eResType::gosasset_d))
-				out_listof_deleted_gosassetd->insertIfNotExists(elem.uid);
+				out_listof_deleted_gosassetd->insert_if_not_exists(elem.uid);
 		}
 		else
 		{
@@ -739,7 +739,7 @@ bool Builder::priv_resource_scan_DB (DBContext &ctx, HashedStringList *out_listo
 
 				if (elem.uid.isAResourceOfType(eResType::gosasset_d))
 				{
-					out_listof_gosassetd_toRebuild->insertIfNotExists(elem.uid, elem.abspath);
+					out_listof_gosassetd_toRebuild->insert_if_not_exists(elem.uid, elem.abspath);
 				}
 			}
 		}
@@ -766,8 +766,8 @@ bool Builder::priv_resource_scan_DB (DBContext &ctx, HashedStringList *out_listo
 						char s[1024];
 						if (res_get_info (ctx, uid, s, sizeof(s), NULL, NULL))
 						{
-							if (out_listof_deleted_gosassetd->insertIfNotExists(uid))
-								out_listof_gosassetd_toRebuild->insertIfNotExists (uid, s);
+							if (out_listof_deleted_gosassetd->insert_if_not_exists(uid))
+								out_listof_gosassetd_toRebuild->insert_if_not_exists (uid, s);
 						}
 					}
 				}
@@ -780,9 +780,9 @@ bool Builder::priv_resource_scan_DB (DBContext &ctx, HashedStringList *out_listo
 						char s[1024];
 						if (res_get_info (ctx, uid_ini, s, sizeof(s), NULL, NULL))
 						{
-							if (out_listof_deleted_gosassetd->insertIfNotExists(uid_ini))
-								out_listof_gosassetd_toRebuild->insertIfNotExists (uid_ini, s);
-							out_listOfPossibileSignatureToBeDeleted->insertIfNotExists (signatureUID);
+							if (out_listof_deleted_gosassetd->insert_if_not_exists(uid_ini))
+								out_listof_gosassetd_toRebuild->insert_if_not_exists (uid_ini, s);
+							out_listOfPossibileSignatureToBeDeleted->insert_if_not_exists (signatureUID);
 						}
 					}
 				}
@@ -870,7 +870,7 @@ bool Builder::priv_gosassetd_scan_folder_parse(DBContext &ctx, const char *absFi
 
 	// dato che non era gia' nel DB, deve per forza essere una risorsa nuova
 	res_createUID(eResType::gosasset_d, absFilenameIN, &uid);
-	out_listof_gosassetd_toRebuild->insertIfNotExists(uid, absFilenameIN);
+	out_listof_gosassetd_toRebuild->insert_if_not_exists(uid, absFilenameIN);
 
 	// info a video
 	{
@@ -929,7 +929,7 @@ bool Builder::priv_gosassetd_build (DBContext &ctx, bool bDoCreateAssetFile, con
 
 	UniqueStringList listof_knownRTname(localAllocator, 2048);
 	UniqueUIDList listof_UID_of_known_ini_file(localAllocator, 32);
-	listof_UID_of_known_ini_file.insertIfNotExists(uid_of_iniFile);
+	listof_UID_of_known_ini_file.insert_if_not_exists(uid_of_iniFile);
 
 	// vado alla ricerca di eventuali #include
 	gos::IniFileSection *section = ini.getRoot();
@@ -1019,7 +1019,7 @@ bool Builder::priv_gosassetd_build_parseIncludeSection(DBContext &ctx, bool bDoC
 
 	// qui siamo sicuri che l'include e' stata buildata con successo.
 	// Recupero un elenco di gosasset_d da cui <uid_of_included_ini> dipende (in sostanza, tutti gli include degli include degli include..
-	in_out__listof_UID_of_known_ini_file.insertIfNotExists(uid_of_included_ini);
+	in_out__listof_UID_of_known_ini_file.insert_if_not_exists(uid_of_included_ini);
 	dependency_get_dependecies_list(ctx, uid_of_included_ini, false, &in_out__listof_UID_of_known_ini_file, [](const UID childUID)
 									{ return childUID.isAResourceOfType(eResType::gosasset_d); });
 
@@ -1186,13 +1186,13 @@ bool Builder::priv_gosassetd_buildSection (DBContext &ctx, bool bDoCreateAssetFi
 
 
 						//mi salvo il fatto che questo asset in qualche modo e' stato "considerato"
-						list_of_touched_assets.insertIfNotExists (result.assetUID, result.signatureUID);
+						list_of_touched_assets.insert_if_not_exists (result.assetUID, result.signatureUID);
 
 						// calcolo e scrivo le dipendenze runtime di questo asset
 						// Per "dipendenze runtime" intendo una lista di altri asset (e non risorse) dai quali questo asset dipende
 						if (eBuildResult::just_built == result.result)
 						{
-							out_listOfBuiltSignature->insertIfNotExists(result.signatureUID);
+							out_listOfBuiltSignature->insert_if_not_exists(result.signatureUID);
 						}
 					}
 				}

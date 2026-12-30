@@ -26,9 +26,9 @@ IniFileSection::IniFileSection (Allocator *alloc)
 //********************************************
 IniFileSection::~IniFileSection()
 {
-	u32 n = subSection.getNElem();
+	u32 n = subSection.get_num();
 	for (u32 i=0; i<n; i++)
-		GOSDELETE(allocator, subSection[i]);
+		GOSDELETE_AND_NULL(allocator, subSection[i]);
 }
 
 
@@ -37,10 +37,10 @@ IniFileSection* IniFileSection::priv_doAddaddSubsection (const char *nameIN)
 {
 	IniFileSection *ret = GOSNEW(allocator, IniFileSection)(allocator);
 	ret->name = nameIN;
-	u32 n = subSection.getNElem();
+	u32 n = subSection.get_num();
 	subSection[n] = ret;
 
-	u32 n2 = elements.getNElem();
+	u32 n2 = elements.get_num();
 	elements[n2].what = eElem::subsection;
 	elements[n2].index = n;
 
@@ -79,7 +79,7 @@ IniFileSection* IniFileSection::addSubsection (const char *nameIN)
 //********************************************
 u32 IniFileSection::priv_simpleIdentifierExists (const char *name) const
 {
-	u32 n = identifier.getNElem();
+	u32 n = identifier.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		if (identifier(i).isEqualTo (name, false))
@@ -119,7 +119,7 @@ u32 IniFileSection::identifierExists (const char *nameIN) const
 //********************************************
 IniFileSection* IniFileSection::priv_simpleSubsectionExists (const char *name) const
 {
-	u32 n = subSection.getNElem();
+	u32 n = subSection.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		if (subSection(i)->name.isEqualTo (name, false))
@@ -203,10 +203,10 @@ void IniFileSection::priv_set (const char *identifierNameIN, const char *valueIN
 	u32 i = identifierExists (identifierName);
 	if (u32MAX == i)
 	{
-		i = identifier.getNElem();
+		i = identifier.get_num();
 		identifier[i] = identifierName;
 
-		u32 n2 = elements.getNElem();
+		u32 n2 = elements.get_num();
 		elements[n2].what = eElem::identifierValue;
 		elements[n2].index = i;
 	}
@@ -266,10 +266,10 @@ void IniFileSection::addComment (const char *c, u32 len)
 	if (NULL == c || len == 0)
 		return;
 
-	u32 n = comments.getNElem();
+	u32 n = comments.get_num();
 	comments[n].set_from (c, len);
 		
-	u32 n2 = elements.getNElem();
+	u32 n2 = elements.get_num();
 	elements[n2].what = eElem::comment;
 	elements[n2].index = n;
 }
@@ -280,10 +280,10 @@ void IniFileSection::addBlob (const char *c, u32 len)
 	if (NULL == c || len == 0)
 		return;
 
-	u32 n = blob.getNElem();
+	u32 n = blob.get_num();
 	blob[n].set_from (c, len);
 		
-	u32 n2 = elements.getNElem();
+	u32 n2 = elements.get_num();
 	elements[n2].what = eElem::blob;
 	elements[n2].index = n;
 }
@@ -338,7 +338,7 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 
 				//le direttive potrebbero avere un campo __value nel qual caso la sintasi su file e':
 				// @<nomedirettiva>:<__value>
-				const u32 n = elements.getNElem();
+				const u32 n = elements.get_num();
 				for (u32 i=0; i<n; i++)
 				{
 					if (eElem::identifierValue == elements(i).what)
@@ -388,7 +388,7 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 		++tabCount;
 	}
 		
-	u32 n2 = elements.getNElem();
+	u32 n2 = elements.get_num();
 	for (u32 i2=0; i2<n2; i2++)
 	{
 		switch (elements(i2).what)
@@ -511,7 +511,7 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 //********************************************
 const char* IniFileSection::getValueByIndex (u32 index) const
 {
-	if (index < value.getNElem())
+	if (index < value.get_num())
 		return value(index).getBuffer();
 	else
 	{
@@ -523,7 +523,7 @@ const char* IniFileSection::getValueByIndex (u32 index) const
 //********************************************
 const char* IniFileSection::getIdentifierByIndex (u32 index) const
 {
-	if (index < identifier.getNElem())
+	if (index < identifier.get_num())
 		return identifier(index).getBuffer();
 	else
 	{
@@ -788,7 +788,7 @@ void IniFileSection::toJSon (BufferLinear &buffer, u32 &ct) const
 {
 	u32 totalLen = 5+name.lengthInByte();		// "name": {},
 
-	for (u32 i = 0; i < identifier.getNElem(); i++)
+	for (u32 i = 0; i < identifier.get_num(); i++)
 	{
 		totalLen += 3 + identifier(i).lengthInByte();	// "id":
 		//totalLen += 3 + value(i).lengthInByte();		// "value",
@@ -808,7 +808,7 @@ void IniFileSection::toJSon (BufferLinear &buffer, u32 &ct) const
 
 
 		//coppie "id":"value"
-		const u32 nIdentifier = identifier.getNElem();
+		const u32 nIdentifier = identifier.get_num();
 		for (u32 i = 0; i < nIdentifier; i++)
 		{
 			priv_toJSon_writeIdentifierValue (i, buffer, ct);
@@ -822,7 +822,7 @@ void IniFileSection::toJSon (BufferLinear &buffer, u32 &ct) const
 		}
 
 		//sottosezioni
-		const u32 nSubSection = subSection.getNElem();
+		const u32 nSubSection = subSection.get_num();
 		if (nSubSection)
 		{
 			c = ','; buffer.write (&c, ct, 1); ct++;

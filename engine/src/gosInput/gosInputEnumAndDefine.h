@@ -165,16 +165,59 @@ namespace gos
 
         struct MouseStatus
         {
+		public:
+			static constexpr u8 NUM_BUTTONS = 8;
+
+		public:
             i16 	x;
             i16 	y;
-            u8 		btnPressed[16];
 
-            void 	reset()							{ x=y=0; memset(btnPressed,0,sizeof(btnPressed)); }
+		public:
+            void 	reset()								{ x=y=0; memset(btn_info,0,sizeof(btn_info)); single_clicked_bitmask=0; }
+            bool 	is_pressed_LEFT() const 			{ return (btn_info[GOS_BUTTON_MOUSE_LEFT].time_pressed_msec != 0); }
+            bool 	is_pressed_RIGHT() const 			{ return (btn_info[GOS_BUTTON_MOUSE_RIGHT].time_pressed_msec != 0); }
+            bool 	is_pressed_MIDDLE() const 			{ return (btn_info[GOS_BUTTON_MOUSE_MIDDLE].time_pressed_msec != 0); }
+            bool 	is_pressed (u8 btnNum) const 		{ assert(btnNum<NUM_BUTTONS); return (btn_info[btnNum].time_pressed_msec != 0); }
 
-            bool 	isLMBPressed() const 			{ return (btnPressed[0] != 0); }
-            bool 	isRMBPressed() const 			{ return (btnPressed[1] != 0); }
-            bool 	isMMBPressed() const 			{ return (btnPressed[2] != 0); }
-            bool 	isPressed (u8 btnNum) const 	{ assert(btnNum<16); return (btnPressed[btnNum]!=0); }
+			bool	is_LEFT_CLICK() const				{ return 0 != (single_clicked_bitmask & (0x00000001 << GOS_BUTTON_MOUSE_LEFT)); }
+			bool	is_RIGHT_CLICK() const				{ return 0 != (single_clicked_bitmask & (0x00000001 << GOS_BUTTON_MOUSE_RIGHT)); }
+			bool	is_MIDDLE_CLICK() const				{ return 0 != (single_clicked_bitmask & (0x00000001 << GOS_BUTTON_MOUSE_MIDDLE)); }
+
+			void	internal__on_pressed(u8 btnNum, u32 time_now_msec)			{ assert(btnNum<NUM_BUTTONS); btn_info[btnNum].time_pressed_msec = time_now_msec; btn_info[btnNum].x = x; btn_info[btnNum].y = y; }
+			void	internal__on_released(u8 btnNum, u32 time_now_msec)
+			{
+				assert(btnNum<NUM_BUTTONS);
+				if (priv_check_if_single_click(btnNum, time_now_msec))
+					single_clicked_bitmask |= (0x00000001 << btnNum);
+				else
+					single_clicked_bitmask &= ~(0x00000001 << btnNum);
+				btn_info[btnNum].time_pressed_msec = 0; 
+			}
+
+		private:
+			struct BtnInfo
+			{
+				u32 time_pressed_msec;
+				i16	x;
+				i16	y;
+			};
+
+		private:
+			bool 	priv_check_if_single_click(u8 btnNum, u32 time_now_msec) const
+			{
+				assert(btnNum<NUM_BUTTONS);
+				const u32 time_elapsed_msec = time_now_msec - btn_info[btnNum].time_pressed_msec;
+				if (time_elapsed_msec > 0 && time_elapsed_msec < 250)
+				{
+					if (abs(btn_info[btnNum].x -x) < 10 && abs(btn_info[btnNum].y -y) < 10)
+						return true;
+				}
+				return false;
+			}
+
+		private:
+            BtnInfo	btn_info[NUM_BUTTONS];
+			u32		single_clicked_bitmask;
         };
 
 

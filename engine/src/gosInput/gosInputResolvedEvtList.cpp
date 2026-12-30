@@ -1,7 +1,7 @@
 #include "gosInputResolvedEvtList.h"
 #include "gosInput.h"
 #include "gosInputWindow.h"
-#include "gosInputContext.h"
+#include "gosInputContextStack.h"
 
 using namespace gos;
 using namespace gos::input;
@@ -16,6 +16,14 @@ ResolvedEvtList::ResolvedEvtList()
 void ResolvedEvtList::setup (Window *winIN)
 {
 	win = winIN;
+}
+
+
+//**********************************************
+void ResolvedEvtList::go_back_one_action()
+{
+	if (NULL != win)
+		win->resolveEvents_go_back_one();
 }
 
 //**********************************************

@@ -39,7 +39,7 @@ void Builder_model3d::Syntax2::priv_reset_parsed_params()
 	skeleton_signatureUID.setInvalid();
 
 	//shape info
-	for (u32 i=0; i<parsed_params.listof_shapeInfo.getNElem(); i++)
+	for (u32 i=0; i<parsed_params.listof_shapeInfo.get_num(); i++)
 	{
 		GOSFREE(localAllocator, parsed_params.listof_shapeInfo[i].my_shape_name);
 		GOSFREE(localAllocator, parsed_params.listof_shapeInfo[i].src_shape_name);
@@ -47,7 +47,7 @@ void Builder_model3d::Syntax2::priv_reset_parsed_params()
 	parsed_params.listof_shapeInfo.reset();
 
 	//mesh info
-	for (u32 i=0; i<parsed_params.listof_meshes.getNElem(); i++)
+	for (u32 i=0; i<parsed_params.listof_meshes.get_num(); i++)
 	{
 		GOSFREE(localAllocator, parsed_params.listof_meshes[i].bone_name);
 	}
@@ -327,7 +327,7 @@ bool Builder_model3d::Syntax2::build_begin (DBContext &ctx, const UniqueUIDList 
 
 	//i parametri parsati indicando uno o piu' "shape assetUID" da cui io dipendo.
 	//Verifico che questi esistano nel DB
-	for (u32 i=0; i<parsed_params.listof_shapeInfo.getNElem(); i++)
+	for (u32 i=0; i<parsed_params.listof_shapeInfo.get_num(); i++)
 	{
 		const sShapeInfo *shape_info = &parsed_params.listof_shapeInfo(i);
 
@@ -350,7 +350,7 @@ bool Builder_model3d::Syntax2::build_begin (DBContext &ctx, const UniqueUIDList 
 
 		//tutto bene, mi segno che io dipendo da questo assetUID
 		parsed_params.listof_shapeInfo[i].shape_signatureUID = signatureUID;
-		if (listof_shape_assetUID_that_I_need.insertIfNotExists(assetUID))
+		if (listof_shape_assetUID_that_I_need.insert_if_not_exists(assetUID))
 			listof_shape_signatureUID_that_I_need.append(signatureUID);
 	}
 
@@ -417,8 +417,8 @@ bool Builder_model3d::Syntax2::build_exe (DBContext &ctx, bool doCreateAnAssetFi
 	skeleton::Reader skr;
 	skr.setup (&skeleton);
 
-	FastArray<sFinalMeshInfo> listof_final_meshes (localAllocator, parsed_params.listof_meshes.getNElem());
-	for (u32 i=0; i<parsed_params.listof_meshes.getNElem(); i++)
+	FastArray<sFinalMeshInfo> listof_final_meshes (localAllocator, parsed_params.listof_meshes.get_num());
+	for (u32 i=0; i<parsed_params.listof_meshes.get_num(); i++)
 	{
 		sFinalMeshInfo fm;
 		fm.my_material_index = parsed_params.listof_meshes(i).my_material_index;
@@ -446,20 +446,20 @@ bool Builder_model3d::Syntax2::build_exe (DBContext &ctx, bool doCreateAnAssetFi
 		//Questa operazione e' necessaria perche' i parsed_params sono dinamici, la descrizione dipende da quante shape sono state definite, da quanti mesh e via dicendo
 		u32 needed = 0;
 
-		for (u32 i=0;i<parsed_params.listof_shapeInfo.getNElem(); i++)
+		for (u32 i=0;i<parsed_params.listof_shapeInfo.get_num(); i++)
 		{
 			needed += string::utf8::lengthInByte(parsed_params.listof_shapeInfo(i).my_shape_name);
 			needed += string::utf8::lengthInByte(parsed_params.listof_shapeInfo(i).src_shape_name);
 		}
 
 		needed += sizeof(u64);	//uid dello skeleton
-		needed += listof_final_meshes.getNElem() * ( 3 * sizeof(u32) ); //info sulle mesh
+		needed += listof_final_meshes.get_num() * ( 3 * sizeof(u32) ); //info sulle mesh
 
 
 		u8 *params = GOSALLOCT(u8*, gos::getScrapAllocator(), needed);
 		{
 			u32 ct = 0;
-			for (u32 i=0;i<parsed_params.listof_shapeInfo.getNElem(); i++)
+			for (u32 i=0;i<parsed_params.listof_shapeInfo.get_num(); i++)
 			{
 				u32 n = string::utf8::lengthInByte(parsed_params.listof_shapeInfo(i).my_shape_name);
 				memcpy (&params[ct], parsed_params.listof_shapeInfo(i).my_shape_name, n);
@@ -471,7 +471,7 @@ bool Builder_model3d::Syntax2::build_exe (DBContext &ctx, bool doCreateAnAssetFi
 			}
 			
 			ct += utils::bufferWriteU64 (&params[ct], skeleton_signatureUID._uid);
-			for (u32 i=0; i<listof_final_meshes.getNElem(); i++)
+			for (u32 i=0; i<listof_final_meshes.get_num(); i++)
 			{
 				ct += utils::bufferWriteU32 (&params[ct], listof_final_meshes(i).my_shape_index);
 				ct += utils::bufferWriteU32 (&params[ct], listof_final_meshes(i).my_material_index);
@@ -536,14 +536,14 @@ bool Builder_model3d::Syntax2::priv_do_create_assetFile (DBContext &ctx, UID sig
 	assetFile.skeleton_set (skeleton_signatureUID);
 
 	//shapes
-	for (u32 i=0; i<listof_shape_signatureUID_that_I_need.getNElem(); i++)
+	for (u32 i=0; i<listof_shape_signatureUID_that_I_need.get_num(); i++)
 		assetFile.shape_add (listof_shape_signatureUID_that_I_need(i), "");
 
 	//material
 	//TODO
 
 	//meshes
-	for (u32 i=0; i<listof_final_meshes.getNElem(); i++)
+	for (u32 i=0; i<listof_final_meshes.get_num(); i++)
 	{
 		//faccio il match tra "my-shape-index" e la lista delle shape concrete che ho appena salvato
 		u32 k = listof_final_meshes(i).my_shape_index;

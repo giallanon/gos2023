@@ -36,7 +36,7 @@ void ArraysImporter::priv_extractVertex (const sTupla &tupla, sVertex *out) cons
 {
 	out->reset();
 
-	const u32 n = importData.channels.getNElem();
+	const u32 n = importData.channels.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		if (importData.channels(i)->isValid())
@@ -51,7 +51,7 @@ void ArraysImporter::priv_extractVertex (const sTupla &tupla, sVertex *out) cons
 //********************************************
 u32 ArraysImporter::priv_findOrCreateVtx (const sVertex &vIN)
 {
-	/*const u32 n = finalVtxList.getNElem();
+	/*const u32 n = finalVtxList.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		if (vIN == finalVtxList(i))
@@ -67,9 +67,9 @@ u32 ArraysImporter::priv_findOrCreateVtx (const sVertex &vIN)
 	if (sortedFinalVtxList.findWithPos (vIN, &vtxIndex, &pos))
 		return vtxIndex;
 
-	const u32 n = finalVtxList.getNElem();
+	const u32 n = finalVtxList.get_num();
 	finalVtxList.append (vIN);
-	//sortedFinalVtxList.insertIfNotExists (vIN, n);
+	//sortedFinalVtxList.insert_if_not_exists (vIN, n);
 	sortedFinalVtxList.insertInPosition (pos, n);
 	return n;
 }
@@ -190,7 +190,7 @@ bool ArraysImporter::priv_endWithTuplaList (gos::Allocator *shapeAllocator, Shap
 //************************************************************
 bool ArraysImporter::priv_endWithRealIdxBuffer (gos::Allocator *shapeAllocator, Shape *out_shape)
 {
-	const u8 numElemInVtx = static_cast<u8>(importData.channels.getNElem());
+	const u8 numElemInVtx = static_cast<u8>(importData.channels.get_num());
 
 	for (u32 i=0; i<totNumOfIdxInTupleList; i++)
 	{
@@ -215,10 +215,10 @@ bool ArraysImporter::priv_endWithRealIdxBuffer (gos::Allocator *shapeAllocator, 
 bool ArraysImporter::priv_buildFinalShape (gos::Allocator *shapeAllocator, Shape *out_shape)
 {
 	out_shape->reset();
-	if (!shape::shapeAlloc (shapeAllocator, shapeVtxLayout, finalVtxList.getNElem(), finalIdxList.getNElem(), out_shape))
+	if (!shape::shapeAlloc (shapeAllocator, shapeVtxLayout, finalVtxList.get_num(), finalIdxList.get_num(), out_shape))
 	{
 		errorCode = 101;
-		gos::logger::err ("shape::ArraysImporter::priv_buildFinalShape() => error allocating shape with %d vtx and %d indices\n", finalVtxList.getNElem(), finalIdxList.getNElem());
+		gos::logger::err ("shape::ArraysImporter::priv_buildFinalShape() => error allocating shape with %d vtx and %d indices\n", finalVtxList.get_num(), finalIdxList.get_num());
 		return false;
 	}
 
@@ -229,7 +229,7 @@ bool ArraysImporter::priv_buildFinalShape (gos::Allocator *shapeAllocator, Shape
 	VtxArrayWriter writer;
 	writer.setup (out_shape);
 
-	for (u32 i=0; i<importData.channels.getNElem(); i++)
+	for (u32 i=0; i<importData.channels.get_num(); i++)
 	{
 		const DataArrayInterface *da = importData.channels(i);
 		switch (da->getFormat())

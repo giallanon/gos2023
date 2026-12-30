@@ -26,7 +26,7 @@ namespace gos
 			virtual			~DefaultApp();
 
 			void			enable_asset_monitor()									{ bEnableAssetMonitor = true; }
-			void			run (gos::Engine *engine);
+			void			run (gos::Engine *engine, bool start_with_gui_input=false);
 
 		protected:
 			static constexpr u8	NAV_MODE__DEFAULT_CAMERA = 0;
@@ -53,6 +53,7 @@ namespace gos
 			gos::Engine		*engine;
 			gos::GPU		*gpu;
 
+			gos::input::Context	*input_ctx_game;
 			CtrlAction		ctrl_action;
 			CtrlFreeMove	ctrl_default_cam;
 

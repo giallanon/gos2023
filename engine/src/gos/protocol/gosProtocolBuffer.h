@@ -72,7 +72,7 @@ namespace gos
 
         u32				getTotalSizeAllocated() const																			{ return allocatedSize; }
         u8*				_getPointer (u32 pos) const																				{ assert(pos<allocatedSize); return &mem[pos]; }
-        gos::Allocator*	getAllocator() const                                                                                { return allocator; }
+        gos::Allocator*	get_allocator() const                                                                                { return allocator; }
 
     private:
         void			priv_freeCurBuffer ();

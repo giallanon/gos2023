@@ -217,7 +217,7 @@ bool glTFImporter::priv_parseBufferView (const gos::IniFileSection *sec)
 	if (u32MAX == byteOffset || u32MAX == byteLength)
 		return false;
 
-	const u32 n = bufferViewList.getNElem();
+	const u32 n = bufferViewList.get_num();
 	bufferViewList[n].p = &bin[byteOffset];
 	bufferViewList[n].len = byteLength;
 	return true;
@@ -235,10 +235,10 @@ bool glTFImporter::priv_parseAccessor (const gos::IniFileSection *sec)
 
 	if (u32MAX == bufferView || u32MAX == count)
 		return false;
-	if (bufferView >= bufferViewList.getNElem())
+	if (bufferView >= bufferViewList.get_num())
 		return false;
 
-	const u32 n = accessorsList.getNElem();
+	const u32 n = accessorsList.get_num();
 	accessorsList[n].pData = &bufferViewList(bufferView).p[byteOffset];
 	accessorsList[n].fmt = sAccessors::parseComponentType(componentType);
 	accessorsList[n].count = count;
@@ -305,7 +305,7 @@ void glTFImporter::priv_parseMeshAttributes (const gos::IniFileSection *sec, Ava
 //********************************************
 bool glTFImporter::priv_parseMesh (const gos::IniFileSection *sec)
 {
-	const u32 meshNum = meshesList.getNElem();
+	const u32 meshNum = meshesList.get_num();
 	meshesList[meshNum].begin (shapesInMesh);
 
 
@@ -387,7 +387,7 @@ bool glTFImporter::priv_parseMesh (const gos::IniFileSection *sec)
 
 			//preparo l'importer
 			shape::ArraysImporter imp;
-			imp.beginUsingFaceList (shapeOut.vtxLayot, faceList._queryTypedPointer(), faceList.getNElem(), numElemPerTupla);
+			imp.beginUsingFaceList (shapeOut.vtxLayot, faceList._queryTypedPointer(), faceList.get_num(), numElemPerTupla);
 #endif
 
 
@@ -428,7 +428,7 @@ bool glTFImporter::priv_parseMesh (const gos::IniFileSection *sec)
 		shapeOut.shapeList->append(myShape);
 
 		//registro la primitiva nella mesh
-		meshesList[meshNum].addShapeIndex (shapeOut.shapeList->getNElem() -1);
+		meshesList[meshNum].addShapeIndex (shapeOut.shapeList->get_num() -1);
 
 
 
@@ -454,7 +454,7 @@ bool glTFImporter::priv_parseMesh (const gos::IniFileSection *sec)
 //********************************************
 bool glTFImporter::priv_parseNodes (const gos::IniFileSection *sec)
 {
-	const u32 n = nodesList.getNElem();
+	const u32 n = nodesList.get_num();
 	nodesList[n].reset();
 	nodesList[n].meshIndex = sec->getOrDefaultAsU32 ("mesh", u32MAX);
 
@@ -853,7 +853,7 @@ bool glTFImporter::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 		}
 
 		//glTF e' right handed, devo convertire tutto
-		for (u32 i=0; i<out_shapeList.getNElem(); i++)
+		for (u32 i=0; i<out_shapeList.get_num(); i++)
 		{
 			gos::Shape *myShape = &out_shapeList[i];
 			shape::shapeRightHandedToLeftHanded (myShape);
@@ -901,7 +901,7 @@ bool glTFImporter::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 
 
 	/*glTF e' right handed, devo convertire tutto
-	for (u32 i=0; i<out_shapeList.getNElem(); i++)
+	for (u32 i=0; i<out_shapeList.get_num(); i++)
 	{
 		gos::Shape *myShape = &out_shapeList[i];
 		shape::shapeRightHandedToLeftHanded (myShape);
@@ -929,7 +929,7 @@ void glTFImporter::priv_printStatistics() const
 	logger::log (eTextColor::green, "glTFImporter::printStatistics()\n");
 	logger::inc_indent();
 
-	const u32 numShapes = shapeOut.shapeList->getNElem();
+	const u32 numShapes = shapeOut.shapeList->get_num();
 	logger::log ("num shapes: %d\n", numShapes);
 
 	u32 totNumVtx = 0;

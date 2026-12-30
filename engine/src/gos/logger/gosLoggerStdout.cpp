@@ -251,7 +251,7 @@ LoggerStdout::LogToFile::LogToFile(const char *fullFolderPathAndNameIN, bool bCl
     bool bCreateNew = true;
     gos::FastArray<u64> elenco (gos::getScrapAllocator(), 20);
     priv_getLogFileList (elenco);
-    if (elenco.getNElem())
+    if (elenco.get_num())
     {
         elenco.bubbleSort(LoggerStdout_sortFn_discendente);
 
@@ -435,13 +435,13 @@ void LoggerStdout::LogToFile::priv_clearLogFolder()
         
 
     //se sono troppi, ne butto via un po'
-    if (elenco.getNElem() > MAX_NUM_LOGFILE_IN_FOLDER)
+    if (elenco.get_num() > MAX_NUM_LOGFILE_IN_FOLDER)
     {
         //sorto dal piu' piccolo al piu' grande
         elenco.bubbleSort(LoggerStdout_sortFn_ascendente);
         
         //elimino i file
-        const u32 numFileToDelete = elenco.getNElem() - MAX_NUM_LOGFILE_IN_FOLDER;
+        const u32 numFileToDelete = elenco.get_num() - MAX_NUM_LOGFILE_IN_FOLDER;
         for (u32 i = 0; i < numFileToDelete; i++)
         {
             char s[1024];

@@ -45,7 +45,7 @@ namespace gos
 		bool 			appendStr (const char *s, u32 *in_out_offset, bool bCangrow=true);
 
 		u32				getTotalSizeAllocated() const																			{ return totalAvailableBufferSpace; }
-		Allocator*	    getAllocator() const																					{ return allocator; }
+		Allocator*	    get_allocator() const																					{ return allocator; }
 
 		void*			getBufferAtOffset (u32 offset, u32 nBytesRequested) const;
 							/* ritorna il pt al buffer a partire da offset. Si assicura che offset + nBytesRequested stia tutto all'interno di un singolo blocco

@@ -26,7 +26,7 @@ namespace gos
 #ifdef _DEBUG
         //[bPlacementNew] e' piu' che altro per questioni di debug e serve ad indicare se la alloc si sta
         //utilzzando per instanziare una classe (true) oppure se e' una plain malloc (false).
-        //Cosi' facendo, durante la dealloc() posso accertarmi che le cose allocate con GOSNEW siano deallocate con GOSDELETE e tutto il resto
+        //Cosi' facendo, durante la dealloc() posso accertarmi che le cose allocate con GOSNEW siano deallocate con GOSDELETE_AND_NULL e tutto il resto
         //invece con GOSFREE
         static constexpr u8	DEBUG_HEADER_SIZE = 8;
 
@@ -64,7 +64,7 @@ namespace gos
                                 //const u32 *p32 = reinterpret_cast<const u32*>(p8);
                                 //u32 debug_lineNumber = p32[0];		//linea di codice dove e' avvenuta l'allocazione
 
-                                //se e' stato allocato con GOSNEW, deve essere liberato con GOSDELETE:
+                                //se e' stato allocato con GOSNEW, deve essere liberato con GOSDELETE_AND_NULL:
                                 //Se allocato con GOSALLOC, deve essere liberato con GOSFREE
                                 if (bPlacementNew)			
                                     assert (p8[4] == 0x01);

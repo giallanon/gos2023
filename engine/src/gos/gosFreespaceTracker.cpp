@@ -68,7 +68,7 @@ void FreespaceTracker::priv_tryMerge (u32 iEntry)
 	}
 
 	//posso fare il merge con il successivo?
-	if (iEntry < freerangeList.getNElem()-1)
+	if (iEntry < freerangeList.get_num()-1)
 	{
 		const u32 e = freerangeList(iEntry).startingBlock + freerangeList(iEntry).numBlock;
 		if (freerangeList(iEntry+1).startingBlock == e)
@@ -89,7 +89,7 @@ bool FreespaceTracker::alloc (u32 sizeInByte, bool bFindBest, AllocInfo *out)
     if (nSlotToAlloc * sizeof_block < sizeInByte)
         nSlotToAlloc++;
 
-    const u32 n = freerangeList.getNElem();
+    const u32 n = freerangeList.get_num();
     u32 iBest = u32MAX;
     if (bFindBest)
 	{
@@ -169,7 +169,7 @@ u32 FreespaceTracker::priv__free (AllocInfo &info)
 
 	assert (lastBlock <= num_max_blocks);
 
-    const u32 n = freerangeList.getNElem();
+    const u32 n = freerangeList.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		if (freerangeList(i).startingBlock == lastBlock)
@@ -226,7 +226,7 @@ void FreespaceTracker::DEBUG_sanityCheck() const
 	//coerenza delle entry
 	u32 totFree = 0;
 	u32 prevEnd = 0;
-	for (u32 i=0; i<freerangeList.getNElem(); i++)
+	for (u32 i=0; i<freerangeList.get_num(); i++)
 	{
 		assert (freerangeList(i).startingBlock >= prevEnd);
 		assert (freerangeList(i).numBlock > 0);
@@ -238,7 +238,7 @@ void FreespaceTracker::DEBUG_sanityCheck() const
 	assert (totFree <= num_max_blocks);
 
 	//compattezza delle entry
-	for (u32 i=1; i<freerangeList.getNElem(); i++)
+	for (u32 i=1; i<freerangeList.get_num(); i++)
 	{
 		const u32 end = freerangeList(i-1).startingBlock + freerangeList(i-1).numBlock;
 		assert ( freerangeList(i).startingBlock >= end );

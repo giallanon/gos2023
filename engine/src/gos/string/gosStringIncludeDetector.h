@@ -25,7 +25,7 @@ namespace gos
             u32		parse (const char *bufferSRC, u32 sizeof_buffer)                            { string::utf8::Iter src; src.setup (bufferSRC, 0, sizeof_buffer); return parse (src); }
             u32		parse (string::utf8::Iter &src);
 
-            u32 	getNumResults() const												        { return list.getNElem(); }
+            u32 	getNumResults() const												        { return list.get_num(); }
 
                     /**
                      * @param   out_startAtByte indica l'offset all'interno del buffer analizzato al quale inizia <file-name>

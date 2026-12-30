@@ -26,7 +26,7 @@ void VulkanExample6::virtual_explain()
 //************************************
 void VulkanExample6::virtual_onCleanup() 
 {
-    for (u32 i=0; i<shapeList.getNElem(); i++)
+    for (u32 i=0; i<shapeList.get_num(); i++)
     {
         shape::shapeFree (gos::getSysHeapAllocator(), &shapeList[i]);
     }
@@ -89,7 +89,7 @@ bool VulkanExample6::priv_loadModel()
     {
         u32 vtxBufferSize = 0;
         u32 idxBufferSize = 0;
-        for (u32 i=0; i<shapeList.getNElem(); i++)
+        for (u32 i=0; i<shapeList.get_num(); i++)
         {
             const gos::Shape *myShape = &shapeList(i);
 
@@ -188,7 +188,7 @@ bool VulkanExample6::createVertexIndexStageBuffer()
     u32 totNumVtx = 0;
     u32 totNumIdx = 0;
 
-    for (u32 i=0; i<shapeList.getNElem(); i++)
+    for (u32 i=0; i<shapeList.get_num(); i++)
     {
         const gos::Shape *myShape = &shapeList(i);
         totNumVtx += myShape->numVtx;
@@ -272,7 +272,7 @@ bool VulkanExample6::priv_recordCommandBuffer_v2 (gos::gpu::CmdBufferWriter2 &cw
     //draw
     u32 firstIndex = 0;
     u32 firstVtx = 0;
-    for (u32 i=0; i<shapeList.getNElem(); i++)
+    for (u32 i=0; i<shapeList.get_num(); i++)
     {
         const gos::Shape *myShape = &shapeList(i);
 

@@ -18,13 +18,13 @@ void MonitorClient::priv_free()
 {
 	if (NULL != protocol)
 	{
-		GOSDELETE(localAllocator, protocol);
+		GOSDELETE_AND_NULL(localAllocator, protocol);
 		protocol = NULL;
 	}
 
 	if (NULL != channel)
 	{
-		GOSDELETE(localAllocator, channel);
+		GOSDELETE_AND_NULL(localAllocator, channel);
 		channel = NULL;
 	}	
 }

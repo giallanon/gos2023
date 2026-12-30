@@ -16,7 +16,7 @@ bool IncludeDetector::getResultByIndex (u32 index, u32 *out_startAtByte, u32 *ou
 {
     assert (NULL != out_startAtByte);
     assert (NULL != out_len);
-    if (index < list.getNElem())
+    if (index < list.get_num())
     {
         *out_startAtByte = list(index).startAt;
         *out_len = list(index).len;
@@ -32,7 +32,7 @@ bool IncludeDetector::getResultAsString (const u8 *bufferSRC, u32 index, char *o
     assert (NULL != out);
     assert (sizeof_out > 1);
 
-    if (index < list.getNElem())
+    if (index < list.get_num())
     {
         u32 len = list(index).len;
         if (len >= sizeof_out-1)
@@ -52,7 +52,7 @@ bool IncludeDetector::getResultAsString (const char *bufferSRC, u32 index, char 
     assert (NULL != out);
     assert (sizeof_out > 1);
 
-    if (index < list.getNElem())
+    if (index < list.get_num())
     {
         u32 len = list(index).len;
         if (len >= sizeof_out-1)
@@ -106,5 +106,5 @@ u32 IncludeDetector::parse (gos::string::utf8::Iter &srcIN)
         }
     }
 
-    return list.getNElem();
+    return list.get_num();
 }

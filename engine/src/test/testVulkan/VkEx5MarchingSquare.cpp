@@ -104,7 +104,7 @@ u16 VkEx5MarchingSquare::VtxHelper2::priv_vtxAddIfNeeded (u16 wx, u16 wy, VkEx5M
     u16 ret = existingVtx[offset];
     if (0xFFFF == ret)
     {
-        ret = vtxList.getNElem();
+        ret = vtxList.get_num();
         vtxList.append (v);
         existingVtx[offset] = ret;
     }
@@ -144,7 +144,7 @@ u8 VkEx5MarchingSquare::priv_computeSquareMask (const Map &map, u32 x, u32 y) co
 //*******************************************************
 void VkEx5MarchingSquare::priv_moveEdge (gos::FastArray<sEdge> *from, gos::FastArray<sEdge> *to, u32 i) const
 {
-    assert (i <from->getNElem());
+    assert (i <from->get_num());
     to->append (from->queryElem(i));
     from->removeAndSwapWithLast(i);
 }
@@ -152,7 +152,7 @@ void VkEx5MarchingSquare::priv_moveEdge (gos::FastArray<sEdge> *from, gos::FastA
 //*******************************************************
 u32 VkEx5MarchingSquare::priv_findEdgeWithVtx (const gos::FastArray<sEdge> *list, const sEdge *edge) const
 {
-    for (u32 i=0; i<list->getNElem(); i++)
+    for (u32 i=0; i<list->get_num(); i++)
     {
         if (list->queryElem(i).i0 == edge->i1)
             return i;
@@ -258,11 +258,11 @@ void VkEx5MarchingSquare::algo2 (const Map &map, SimpleLineRenderer &line)
     }
 
     //cerco di separare le linee
-    FastArray<sEdge> aLine (gos::getSysHeapAllocator(), helper.edgeList.getNElem());
+    FastArray<sEdge> aLine (gos::getSysHeapAllocator(), helper.edgeList.get_num());
 
     FastArray<sEdge> *listSRC = &helper.edgeList;
     FastArray<sEdge> *listDST = &aLine;
-    while (listSRC->getNElem())
+    while (listSRC->get_num())
     {
         //prendo la prima edge di listSRC e la sposto in listDST
         listDST->reset();
@@ -271,7 +271,7 @@ void VkEx5MarchingSquare::algo2 (const Map &map, SimpleLineRenderer &line)
         while (1)
         {
             //cerco un edge che inizi dove finisce la precedente edge che ho aggiunto a listDST
-            const sEdge *edge = &listDST->queryElem( listDST->getNElem() - 1);
+            const sEdge *edge = &listDST->queryElem( listDST->get_num() - 1);
         
             u32 nextEdge = priv_findEdgeWithVtx (listSRC, edge);
             if (u32MAX == nextEdge)
@@ -289,7 +289,7 @@ void VkEx5MarchingSquare::algo2 (const Map &map, SimpleLineRenderer &line)
 //*******************************************************
 void VkEx5MarchingSquare::priv_renderLine (SimpleLineRenderer &line, gos::FastArray<sEdge> &edgeList) const
 {
-    for (u32 i=0; i<edgeList.getNElem(); i++)
+    for (u32 i=0; i<edgeList.get_num(); i++)
         line.line (edgeList(i).i0, edgeList(i).i1);
 }
 
@@ -297,7 +297,7 @@ void VkEx5MarchingSquare::priv_renderLine (SimpleLineRenderer &line, gos::FastAr
 void VkEx5MarchingSquare::priv_coloredLine (SimpleLineRenderer &line, const VtxHelper2 &helper, gos::FastArray<sEdge> &edgeList) const
 {
     u32 v0 = edgeList(0).i0;
-    for (u32 i=0; i<edgeList.getNElem(); i++)
+    for (u32 i=0; i<edgeList.get_num(); i++)
     {
         const u32 v1 = edgeList(i).i1;        
         line.addLine (helper.vtxList(v0), helper.vtxList(v1));
@@ -320,7 +320,7 @@ vec3f VulkanExample5_MarchingSquare_getVtx (i32 index, const vec3f *list, u32 nE
 //*******************************************************
 void VkEx5MarchingSquare::priv_smoothLine (SimpleLineRenderer &line, const VtxHelper2 &helper, gos::FastArray<sEdge> &edgeList) const
 {
-    if (edgeList.getNElem() < 4)
+    if (edgeList.get_num() < 4)
     {
         priv_coloredLine (line, helper, edgeList);
         return;
@@ -337,10 +337,10 @@ void VkEx5MarchingSquare::priv_smoothLine (SimpleLineRenderer &line, const VtxHe
 
 
     //lista dei vtx della linea
-    const u32 N_MAX_POINTS = edgeList.getNElem()+4;
+    const u32 N_MAX_POINTS = edgeList.get_num()+4;
     vec3f *pointIN = GOSALLOCT(vec3f*, gos::getScrapAllocator(), sizeof(vec3f) * N_MAX_POINTS);
     u32 nPoint = 0;
-    for (u32 i=0; i<edgeList.getNElem(); i++)
+    for (u32 i=0; i<edgeList.get_num(); i++)
         pointIN[nPoint++] = helper.vtxList( edgeList(i).i0 );
 //    pointIN[nPoint++] = helper.vtxList( edgeList(0).i0 );
 
@@ -390,7 +390,7 @@ void VkEx5MarchingSquare::priv_smoothLine (SimpleLineRenderer &line, const VtxHe
         }
     }
 
-    printf ("NUM POINT in:%d, out: %d, NUM edge: %d\n\n", nPoint, nPointOUT, edgeList.getNElem());
+    printf ("NUM POINT in:%d, out: %d, NUM edge: %d\n\n", nPoint, nPointOUT, edgeList.get_num());
 
 
     //disegno

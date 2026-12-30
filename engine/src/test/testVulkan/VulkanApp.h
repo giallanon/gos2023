@@ -28,6 +28,7 @@ public:
 
 protected:
     gos::GPU                *gpu;
+	gos::input::ContextStack input_ctx_stack;
     gos::input::Context     inputCtx;
     bool                    bQuitApp;
 	gos::CtrlAction			ctrl_action;

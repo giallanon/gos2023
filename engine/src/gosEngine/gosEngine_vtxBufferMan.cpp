@@ -21,11 +21,11 @@ void VtxBufferMan::setup (gos::Allocator *allocatorIN, GPU *gpuIN)
 //**************************************** 
 void VtxBufferMan::unsetup ()
 {
-	const u32 n = list.getNElem();
+	const u32 n = list.get_num();
 	for (u32 i = 0; i < n; i++)
 	{
 		gpu->deleteResource (list[i].handle);
-		GOSDELETE(allocator, list[i].tracker);
+		GOSDELETE_AND_NULL(allocator, list[i].tracker);
 	}
 	list.unsetup();
 
@@ -39,7 +39,7 @@ bool VtxBufferMan::reserve (u32 sizeInByte, u32 *out_offset, u32 *out_size, GPUV
 	gos::FreespaceTracker::AllocInfo info;
 	u32 choosenIndex = u32MAX;
 
-	const u32 n = list.getNElem();
+	const u32 n = list.get_num();
 	for (u32 i = 0; i < n; i++)
 	{
 		if (list[i].tracker->alloc (sizeInByte, true, &info))
@@ -72,7 +72,7 @@ bool VtxBufferMan::reserve (u32 sizeInByte, u32 *out_offset, u32 *out_size, GPUV
 //**************************************** 
 void VtxBufferMan::release (GPUVtxBufferHandle handle, u32 offset, u32 size)
 {
-	const u32 n = list.getNElem();
+	const u32 n = list.get_num();
 	for (u32 i = 0; i < n; i++)
 	{
 		if (list(i).handle == handle)

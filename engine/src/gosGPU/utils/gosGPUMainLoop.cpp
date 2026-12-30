@@ -214,7 +214,7 @@ bool ComputeJob::hasFinished()
 void MainLoop2::run ()
 {
     //chiedo una immagine alla swapchain, ne accumulo fino a 2
-    if (acquiredList.getNElem() < 2)
+    if (acquiredList.get_num() < 2)
     {
         if (acquire.tryAcquire ())
             acquiredList.push (acquire.acquiredImg);
@@ -241,7 +241,7 @@ void MainLoop2::run ()
 
 bool MainLoop2::gfxJob_canSubmit (SwapchainImg *out)
 {
-    if (gfxJobFinished && acquiredList.getNElem() > 0)
+    if (gfxJobFinished && acquiredList.get_num() > 0)
     {
         acquiredList.pop (out);
         return true;

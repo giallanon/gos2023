@@ -8,7 +8,7 @@ namespace gos
 	namespace input
 	{
 		struct Window; //fwd
-		class Context; //fwd
+		class ContextStack; //fwd
 
 		/**
 		 * @brief ResolvedEvtList
@@ -19,6 +19,7 @@ namespace gos
 										ResolvedEvtList();
 			
 			u32							nextActionID (i16 *out_value);
+			void						go_back_one_action();
 
 			const MouseStatus&			getMouseStatus() const;
 			const sButtonModifier&		getBtnModifier() const;
@@ -31,7 +32,7 @@ namespace gos
 			Window 						*win;
 
 
-		friend void resolveEvents (const GOSWinHandle &handle, const Context *ctx, ResolvedEvtList *out);
+		friend void resolve_events (const GOSWinHandle &handle, const ContextStack *ctx_stack, ResolvedEvtList *out);
 		};
 		
 	} //namespace input

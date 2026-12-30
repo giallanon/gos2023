@@ -152,7 +152,7 @@ u32 Map::MapQTree::calc_visibility (gos::geom::Camera3 *cam, QTreeCoordList *out
 	for (u8 lod=1; lod<num_lod; lod++)
 	{
 		ccList2->reset();
-		const u32 nChunk = ccList1->getNElem();
+		const u32 nChunk = ccList1->get_num();
 		for (u32 i=0; i<nChunk; i++)
 		{
 			QTreeCoord cc = ccList1->queryElem(i);
@@ -201,6 +201,6 @@ u32 Map::MapQTree::calc_visibility (gos::geom::Camera3 *cam, QTreeCoordList *out
 	
 
 
-	return out->getNElem();
+	return out->get_num();
 }
 

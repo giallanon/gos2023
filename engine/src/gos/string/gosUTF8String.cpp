@@ -190,7 +190,7 @@ u32 UTF8String::explode (const UTF8Char &cTofind, Array<UTF8String> &out) const
 	if (lengthInByte() == 0)
 		return 0;
 
-	u32 nStartElem = out.getNElem();
+	u32 nStartElem = out.get_num();
 	u32 nFound = 0;
 	u32 iStartByte = 0;
 	

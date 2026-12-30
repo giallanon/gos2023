@@ -18,7 +18,7 @@ void fs::SpecialPathResolver::unsetup()
     if (NULL == allocator)
         return;
 
-    const u32 n= listString.getNElem();
+    const u32 n= listString.get_num();
     for (u32 i=0; i<n; i++)
     {
         GOSFREE(allocator, listString[i].alias);    
@@ -55,7 +55,7 @@ bool fs::SpecialPathResolver::addAlias (const char *alias, const char *realPathN
     }
 
 
-    const u32 n = listString.getNElem();
+    const u32 n = listString.get_num();
     listString[n].alias = string::utf8::allocStr (gos::getSysHeapAllocator(), &alias[1]);
     listString[n].realPathNoSlash = string::utf8::allocStr (gos::getSysHeapAllocator(), realPathNoSlash);
 
@@ -66,7 +66,7 @@ bool fs::SpecialPathResolver::addAlias (const char *alias, const char *realPathN
 //*********************************************
 u32 fs::SpecialPathResolver::priv_findAliasIndex (const char *alias) const
 {
-    const u32 n= listString.getNElem();
+    const u32 n= listString.get_num();
     for (u32 i=0; i<n; i++)
     {
         if (string::utf8::areEqual (listString(i).alias, alias, true))

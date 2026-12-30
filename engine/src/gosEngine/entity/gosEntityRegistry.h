@@ -77,7 +77,7 @@ namespace gos
 
                 //se il componente e' associato ad una lista che ne traccia l'update...
                 if (NULL != updatedListArray[index])
-                    updatedListArray[index]->insertIfNotExists(ent);
+                    updatedListArray[index]->insert_if_not_exists(ent);
 
                 using CompSparseSet = ComponentList<TCOMPONENT>;
                 CompSparseSet *list = (CompSparseSet*)sparseSetList[index];
@@ -112,7 +112,7 @@ namespace gos
 
                 //se il componente e' associato ad una lista che ne traccia l'update...
                 if (triggerUpdatedEntityList && NULL != updatedListArray[index])
-                    updatedListArray[index]->insertIfNotExists(ent);
+                    updatedListArray[index]->insert_if_not_exists(ent);
 
 
                 using CompSparseSet = ComponentList<TCOMPONENT>;

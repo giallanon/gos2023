@@ -28,11 +28,11 @@ void Renderer_line3d::priv_unsetup()
         return;
 	}
 
-	u32 n = ctx_list.getNElem();
+	u32 n = ctx_list.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		ctx_list[i].ctx->unsetup();
-		GOSDELETE(localAllocator, ctx_list[i].ctx);
+		GOSDELETE_AND_NULL(localAllocator, ctx_list[i].ctx);
 	}
 	ctx_list.unsetup();
 
@@ -191,7 +191,7 @@ Renderer_line3d::Ctx* Renderer_line3d::ctx__create_new (const char *name, u16 es
 	Renderer_line3d::Ctx *ctx = GOSNEW(localAllocator, Renderer_line3d::Ctx)();
 	ctx->setup (localAllocator, estimated_num_vtx);
 
-	const u32 n = ctx_list.getNElem();
+	const u32 n = ctx_list.get_num();
 	ctx_list[n].ctx = ctx;
 	sprintf_s (ctx_list[n].name, sizeof(ctx_list[n].name), "%s", name);
 	return ctx;
@@ -205,14 +205,14 @@ void Renderer_line3d::ctx__delete (const char *name)
 		return;
 
 	ctx_list[n].ctx->unsetup();
-	GOSDELETE(localAllocator, ctx_list[n].ctx);
+	GOSDELETE_AND_NULL(localAllocator, ctx_list[n].ctx);
 	ctx_list.removeAndSwapWithLast(n);
 }
 
 //********************************************* 
 u32 Renderer_line3d::priv_ctx__get (const char *name) const
 {
-	const u32 n = ctx_list.getNElem();
+	const u32 n = ctx_list.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		if (string::utf8::areEqual (name, ctx_list(i).name, true))
@@ -236,7 +236,7 @@ Renderer_line3d::Ctx* Renderer_line3d::ctx__get (const char *name)
 //********************************************* 
 void Renderer_line3d::on__render (const RPIPE::Context &ctx, gos::gpu::RenderCtx &rctx)
 {
-	const u32 n = ctx_list.getNElem();
+	const u32 n = ctx_list.get_num();
 	if (0 == n)
 	{
 		return;
@@ -355,7 +355,7 @@ void Renderer_line3d::priv_appendToCommandBuffer (const Ctx *ctx)
 
     //copio tutti i vtx di questo ctx in SBO
     const u32 first_vtx_index = num_vtx_in_buffer;
-    const u32 num_vtx = ctx->vtxList.getNElem();
+    const u32 num_vtx = ctx->vtxList.get_num();
     if (0 == num_vtx)
         return;
     else
@@ -371,7 +371,7 @@ void Renderer_line3d::priv_appendToCommandBuffer (const Ctx *ctx)
     //parse del program di ctx
     //u32 *pt_segment_buffer = static_cast<u32*>(sbo_segment.mapped.host_pt);
     
-    const u32 n = ctx->program.getNElem();
+    const u32 n = ctx->program.get_num();
     u32 i = 0;
     while (i < n)
     {

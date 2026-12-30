@@ -7,7 +7,7 @@ namespace gos
 {
 	namespace input
 	{
-		class Context; //fwd
+		class ContextStack; //fwd
 
 		/**************************************************
 		 * Window
@@ -18,7 +18,7 @@ namespace gos
 							Window (GLFWwindow *glfwHandle);
 							~Window();
 
-			void 					resolveEvents_begin (const Context *ctx);
+			void 			resolveEvents_begin (const ContextStack *ctx_stack);
 			
 			/* @brief	resolveEvents_nextActionID
 			 *			Ritorna 0 oppure un "action id" relativo al <ctx> passato a resolveEvents_begin()
@@ -31,6 +31,7 @@ namespace gos
 			 *			che actionID si riferisca ad un bottone o ad un asse
 			 */
 			u32 					resolveEvents_nextActionID (i16 *out_value);
+			void					resolveEvents_go_back_one();
 			const MouseStatus&		resolveEvents_getMouse() const																{ return resolving.mouseStatus; }
 			const sButtonModifier&	resolveEvents_getBtnModifier() const														{ return resolving.btnModifier; }
 			eButtonStatus			resolveEvents_getBtnStatus() const															{ return resolving.btnStatus; }
@@ -70,12 +71,12 @@ namespace gos
 		private:
 			struct sResolving
 			{
-				const EvtList 	*list;
-				EvtList::Iter 	iter;
-				const Context 	*ctx;
-				MouseStatus		mouseStatus;
-				sButtonModifier	btnModifier;
-				eButtonStatus	btnStatus;
+				const EvtList 		*list;
+				EvtList::Iter 		iter;
+				const ContextStack 	*ctx_stack;
+				MouseStatus			mouseStatus;
+				sButtonModifier		btnModifier;
+				eButtonStatus		btnStatus;
 			};
 
 		private:

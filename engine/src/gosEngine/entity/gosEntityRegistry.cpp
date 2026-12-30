@@ -37,16 +37,16 @@ void Registry::priv_free()
         if (NULL != sparseSetList[i])
         {
             IComponentList *list = reinterpret_cast<IComponentList*>(sparseSetList[i]);
-            GOSDELETE(allocator, list);
+            GOSDELETE_AND_NULL(allocator, list);
         }
 
         if (NULL != updatedListArray[i])
         {
-            GOSDELETE(allocator, updatedListArray[i]);
+            GOSDELETE_AND_NULL(allocator, updatedListArray[i]);
         }
     }
 
-    GOSDELETE(gos::getSysHeapAllocator(), allocator);
+    GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), allocator);
     allocator = NULL;
 }
 

@@ -70,7 +70,7 @@ void thread::internal_deinit()
 	gosThreadGlob.threadHandleList.unsetup();
     gos::thread::mutex_destroy (gosThreadGlob.cs);
 
-    GOSDELETE(gos::getSysHeapAllocator(), gosThreadGlob.allocator);
+    GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), gosThreadGlob.allocator);
     gosThreadGlob.allocator = NULL;
 }
 
@@ -191,7 +191,7 @@ void thread::deleteMsgQ (HThreadMsgR &handleR, UNUSED_PARAM(HThreadMsgW &handleW
 				thread::deleteMsg (msg);
 
 			s->fifo->unsetup();
-			GOSDELETE( gosThreadGlob.allocator, s->fifo );
+			GOSDELETE_AND_NULL( gosThreadGlob.allocator, s->fifo );
 		}
 		MUTEX_UNLOCK(s->cs);
 		

@@ -301,13 +301,13 @@ bool Builder_model3d::Syntax1::build_exe (DBContext &ctx, bool doCreateAnAssetFi
 						assetFile.skeleton_set (skeleton_assetUID);
 
 					//shapes
-					for (u32 i = 0; i < listof_shape_assetUID.getNElem(); i++)
+					for (u32 i = 0; i < listof_shape_assetUID.get_num(); i++)
 					{
 						assetFile.shape_add (listof_shape_assetUID(i), buildCtx.imported.shapeNameList[i]);
 					}
 
 					//material
-					for (u32 i = 0; i < listof_material_assetUID.getNElem(); i++)
+					for (u32 i = 0; i < listof_material_assetUID.get_num(); i++)
 					{
 						assetFile.material_add (listof_material_assetUID(i), buildCtx.imported.materialNameList[i]);
 					}

@@ -209,7 +209,7 @@ void Renderer::begin()
 //********************************
 void Renderer::add (const land::QTreeCoordList &list)
 {
-	const u32 N = list.getNElem();
+	const u32 N = list.get_num();
 	if (N > NUM_MAX_CHUNK_INSTANCE)
 	{
 		DBGBREAK;

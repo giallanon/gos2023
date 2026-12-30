@@ -32,7 +32,7 @@ void Builder::priv_free()
 		textureData = NULL;
 	}
 
-	for (u32 i=0; i<texList.getNElem(); i++)
+	for (u32 i=0; i<texList.get_num(); i++)
 	{
 		GOSFREE(gos::getScrapAllocator(), texList(i).textureData);
 	}
@@ -196,7 +196,7 @@ Builder& Builder::endTexture2D()
 {
 	if (!anyError())
 	{
-		const u32 n = texList.getNElem();
+		const u32 n = texList.get_num();
 		texList[n].texHeader = texHeader;
 		texList[n].textureData = textureData;
 		textureData = NULL;
@@ -260,7 +260,7 @@ bool Builder::end()
 	}
 
 	u32 sizeToAlloc = sizeof(image::sImageHeader);
-	for (u32 i=0; i<texList.getNElem(); i++)
+	for (u32 i=0; i<texList.get_num(); i++)
 	{
 		sizeToAlloc += sizeof(image::sTextureHeader);
 		sizeToAlloc += texList(i).texHeader.sizeInByteOfTextureData;
@@ -279,13 +279,13 @@ bool Builder::end()
 	image::sImageHeader *header = reinterpret_cast<image::sImageHeader*>(p);
 	memset (header, 0, sizeof(image::sImageHeader));
 	header->signature = GOSIMAGE__IMAGE_SIGNATURE;
-	header->numTexture = static_cast<u8>(texList.getNElem());
+	header->numTexture = static_cast<u8>(texList.get_num());
 	header->totalSizeOfImage = sizeToAlloc;
 
 
 	//textures
 	u32 offset = sizeof(image::sImageHeader);
-	for (u32 i=0; i<texList.getNElem(); i++)
+	for (u32 i=0; i<texList.get_num(); i++)
 	{
 		memcpy (&p[offset], &texList(i).texHeader, sizeof(image::sTextureHeader));
 		offset += sizeof(image::sTextureHeader);

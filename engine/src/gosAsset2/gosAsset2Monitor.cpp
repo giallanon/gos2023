@@ -46,7 +46,7 @@ void Monitor::priv_unsetup_server()
 		return;
 	server->close();
 
-	GOSDELETE(localAllocator, server);
+	GOSDELETE_AND_NULL(localAllocator, server);
 	server = NULL;
 }
 
@@ -212,14 +212,14 @@ void Monitor::priv_build (const char *path_to_DB)
 
 		//elenco degli assetUID che sono stati influenzati dalla build
 		const asset2::UniqueUIDList *list = b.get_list_of_updated_assetUID();
-		if (0 == list->getNElem())
+		if (0 == list->get_num())
 		{
 			logger::log ("No asset has been updated\n");
 		}
 		else
 		{
 			const gos::FastArray<asset2::UID> *the_list = list->_queryList();
-			for (u32 i=0; i<the_list->getNElem(); i++)
+			for (u32 i=0; i<the_list->get_num(); i++)
 			{
 				asset2::UID uid = the_list->queryElem(i);
 				logger::log ("Sending notification for asset UID %016" PRIX64 "\n", uid._uid);

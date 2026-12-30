@@ -409,7 +409,7 @@ void Importer_glb::priv_free()
 	shapeNameList.reset();
 	materialNameList.reset();
 	materialList.reset();
-	for (u32 i=0; i<imageList.getNElem(); i++)
+	for (u32 i=0; i<imageList.get_num(); i++)
 		GOSFREE(localAllocator, imageList(i).uri);
 	imageList.reset();
 	uniqueTextureList.reset();
@@ -428,7 +428,7 @@ bool Importer_glb::priv_parseBufferView (const gos::IniFileSection *sec, u32 sta
 	if (u32MAX == byteOffset || u32MAX == byteLength)
 		return false;
 
-	const u32 n = bufferViewList.getNElem();
+	const u32 n = bufferViewList.get_num();
 	bufferViewList[n].p = &bin[byteOffset];
 	bufferViewList[n].len = byteLength;
 	bufferViewList[n].abs_offset_in_glb_file = start_of_bin_in_glb_file + byteOffset;
@@ -447,10 +447,10 @@ bool Importer_glb::priv_parseAccessor (const gos::IniFileSection *sec)
 
 	if (u32MAX == bufferView || u32MAX == count)
 		return false;
-	if (bufferView >= bufferViewList.getNElem())
+	if (bufferView >= bufferViewList.get_num())
 		return false;
 
-	const u32 n = accessorsList.getNElem();
+	const u32 n = accessorsList.get_num();
 	accessorsList[n].pData = &bufferViewList(bufferView).p[byteOffset];
 	accessorsList[n].fmt = sAccessors::parseComponentType(componentType);
 	accessorsList[n].count = count;
@@ -517,7 +517,7 @@ void Importer_glb::priv_parseMeshAttributes (const gos::IniFileSection *sec, Ava
 //********************************************
 bool Importer_glb::priv_parseMesh (const gos::IniFileSection *sec, const VtxLayout &shape_desired_layout, gos::Allocator *shape_allocator)
 {
-	const u32 meshNum = meshesList.getNElem();
+	const u32 meshNum = meshesList.get_num();
 	meshesList[meshNum].begin (shapesInMesh);
 
 
@@ -615,7 +615,7 @@ bool Importer_glb::priv_parseMesh (const gos::IniFileSection *sec, const VtxLayo
 
 			//preparo l'importer
 			shape::ArraysImporter imp;
-			imp.beginUsingFaceList (shape_desired_layout, faceList._queryTypedPointer(), faceList.getNElem(), numElemPerTupla);
+			imp.beginUsingFaceList (shape_desired_layout, faceList._queryTypedPointer(), faceList.get_num(), numElemPerTupla);
 #endif
 
 
@@ -667,7 +667,7 @@ bool Importer_glb::priv_parseMesh (const gos::IniFileSection *sec, const VtxLayo
 		const u32 material_index = prim->getOrDefaultAsU32 ("material", 0);
 
 		//registro la primitiva nella mesh
-		meshesList[meshNum].addShape (shapeList.getNElem() -1, material_index);
+		meshesList[meshNum].addShape (shapeList.get_num() -1, material_index);
 	}
 
 	return true;
@@ -676,7 +676,7 @@ bool Importer_glb::priv_parseMesh (const gos::IniFileSection *sec, const VtxLayo
 //********************************************
 bool Importer_glb::priv_parseImages (const gos::IniFileSection *sec)
 {
-	const u32 imageNum = imageList.getNElem();
+	const u32 imageNum = imageList.get_num();
 	imageList[imageNum].uri = NULL;
 
 	if (!sec->get("name", imageList[imageNum].img_name, sizeof(imageList[imageNum].img_name)))
@@ -703,7 +703,7 @@ bool Importer_glb::priv_parseImages (const gos::IniFileSection *sec)
 	else
 	{
 		//L'immagine e' dentro al file glb
-		assert (bufferView_index < bufferViewList.getNElem());
+		assert (bufferView_index < bufferViewList.get_num());
 		imageList[imageNum].size_in_glb_file = bufferViewList(bufferView_index).len;
 		imageList[imageNum].offset_in_glb_file = bufferViewList(bufferView_index).abs_offset_in_glb_file;
 	}
@@ -721,9 +721,9 @@ bool Importer_glb::priv_parseTextures (const gos::IniFileSection *sec)
 	tex_info.image_index = image_index;
 	tex_info.flag = 0;
 
-	const u32 texture_index = proxyTextureList.getNElem();
+	const u32 texture_index = proxyTextureList.get_num();
 
-	const u32 N = uniqueTextureList.getNElem();
+	const u32 N = uniqueTextureList.get_num();
 	for (u32 i=0; i<N; i++)
 	{
 		if (uniqueTextureList(i).image_index == tex_info.image_index)
@@ -743,7 +743,7 @@ bool Importer_glb::priv_parseTextures (const gos::IniFileSection *sec)
 //********************************************
 bool Importer_glb::priv_parseNodes (const gos::IniFileSection *sec)
 {
-	const u32 n = nodesList.getNElem();
+	const u32 n = nodesList.get_num();
 	nodesList[n].reset();
 	nodesList[n].meshIndex = sec->getOrDefaultAsU32 ("mesh", u32MAX);
 
@@ -883,7 +883,7 @@ bool Importer_glb::priv_parseScene (const gos::IniFileSection *sec, Bone *me)
 //********************************************
 bool Importer_glb::priv_parseMaterial (const gos::IniFileSection *sec)
 {
-	const u32 material_num = materialList.getNElem();
+	const u32 material_num = materialList.get_num();
 
 	char name[256];
 	if (!sec->get("name", name, sizeof(name)))
@@ -1012,7 +1012,7 @@ void Importer_glb::priv_build_mesh_list (Bone *me, const gos::Skeleton *sk, gos:
 				const u16 shape_index = (u16)meshesList(ii).getShapeIndex(i);
 				const u16 material_index = (u16)meshesList(ii).getMaterialIndex(i);
 				
-				const u32 mesh_num = out_list->getNElem();
+				const u32 mesh_num = out_list->get_num();
 				(*out_list)[mesh_num].shape_index = shape_index;
 				(*out_list)[mesh_num].bone_index = bone_index;
 				(*out_list)[mesh_num].shape_instance_index = 0;
@@ -1206,7 +1206,7 @@ bool Importer_glb::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 		}
 
 		//glTF e' right handed, devo convertire tutto
-		for (u32 i=0; i<shapeList.getNElem(); i++)
+		for (u32 i=0; i<shapeList.get_num(); i++)
 		{
 			gos::Shape *myShape = &shapeList[i];
 			shape::shapeRightHandedToLeftHanded (myShape);
@@ -1313,7 +1313,7 @@ bool Importer_glb::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 
 	//copio le images in out_result
 	{
-		const u32 num_images = imageList.getNElem();
+		const u32 num_images = imageList.get_num();
 		if (num_images)
 		{
 			out_results->num_images = num_images;
@@ -1333,7 +1333,7 @@ bool Importer_glb::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 
 	//copio le textures in out_result
 	{
-		const u32 num_textures = uniqueTextureList.getNElem();
+		const u32 num_textures = uniqueTextureList.get_num();
 		out_results->num_textures = num_textures;
 		if (num_textures)
 		{
@@ -1353,8 +1353,8 @@ bool Importer_glb::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 
 	//copio le shape in out_result
 	{
-		const u32 num_shape = shapeList.getNElem();
-		const u32 num_material = materialList.getNElem();
+		const u32 num_shape = shapeList.get_num();
+		const u32 num_material = materialList.get_num();
 		if (num_shape)
 		{
 			out_results->numShapes = num_shape;
@@ -1392,7 +1392,7 @@ bool Importer_glb::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 			gos::FastArray<Result::sMesh> mesh_list (gos::getScrapAllocator(), num_shape*2);
 			priv_build_mesh_list (&rootBone, &out_results->skeleton, &mesh_list, out_results->allocator);
 
-			const u32 num_mesh = mesh_list.getNElem();
+			const u32 num_mesh = mesh_list.get_num();
 			out_results->num_mesh = num_mesh;
 			out_results->mesh_list = GOSALLOCT(Result::sMesh*, out_results->allocator, sizeof(Result::sMesh) * num_mesh);
 			for (u32 i=0; i<num_mesh; i++)
@@ -1483,7 +1483,7 @@ void Importer_glb::priv_printStatistics() const
 	logger::log (eTextColor::green, "Importer_glb::printStatistics()\n");
 	logger::inc_indent();
 
-	const u32 numShapes = shapeList.getNElem();
+	const u32 numShapes = shapeList.get_num();
 	logger::log ("num shapes: %d\n", numShapes);
 
 	u32 totNumVtx = 0;
@@ -1520,7 +1520,7 @@ void Importer_glb::priv_printSkeleton_rec(const Bone *bone) const
 	while (NULL != bone)
 	{
 		const u32 nodeIndex = bone->nodeIndex;
-		assert (nodeIndex < nodesList.getNElem());
+		assert (nodeIndex < nodesList.get_num());
 		logger::log ("name: %s", nodesList(nodeIndex).name);
 
 		const u32 meshIndex = nodesList(nodeIndex).meshIndex;

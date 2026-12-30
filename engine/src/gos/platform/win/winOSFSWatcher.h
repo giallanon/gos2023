@@ -37,11 +37,11 @@ namespace platform
 
 
 		//usate da winOSWaitableGrp
-		u32		internal__waitgrp_get_num_handle() const					{ return handle_list.getNElem(); }
+		u32		internal__waitgrp_get_num_handle() const					{ return handle_list.get_num(); }
 		HANDLE	internal__waitgrp_handle_by_index (u32 i) const				{ return handle_list(i); }
 		bool	internal__waitgrp_is_one_of_mine (const HANDLE h) const 
 				{
-					for (u32 i = 0; i < handle_list.getNElem(); i++) 
+					for (u32 i = 0; i < handle_list.get_num(); i++) 
 					{
 						if (handle_list(i) == h) return true;
 					}

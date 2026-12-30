@@ -56,7 +56,7 @@ void AssetFile_model3D::skeleton_set (UID assetUID)
 u32 AssetFile_model3D::shape_add (UID assetUID, const char *shape_name)
 {
 	assert(assetUID.isAnAssetOfType(eAssetType::shape));
-	const u32 n = listof_shape.getNElem();
+	const u32 n = listof_shape.get_num();
 	for (u32 i = 0; i < n; i++)
 	{
 		if (listof_shape(i) == assetUID)
@@ -72,7 +72,7 @@ u32 AssetFile_model3D::shape_add (UID assetUID, const char *shape_name)
 u32 AssetFile_model3D::material_add (UID assetUID, const char *material_name)
 {
 	assert(assetUID.isAnAssetOfType(eAssetType::materialPBR));
-	const u32 n = listof_material.getNElem();
+	const u32 n = listof_material.get_num();
 	for (u32 i = 0; i < n; i++)
 	{
 		if (listof_material(i) == assetUID)
@@ -87,7 +87,7 @@ u32 AssetFile_model3D::material_add (UID assetUID, const char *material_name)
 //************************************
 bool AssetFile_model3D::mesh_add (u32 shape_index, u32 bone_index, u32 material_index, const char *mesh_name)
 {
-	if (shape_index >= listof_shape.getNElem())
+	if (shape_index >= listof_shape.get_num())
 		return false;
 
 	sMeshInfo m { 
@@ -117,34 +117,34 @@ bool AssetFile_model3D::save (const char *filenameDST)
 	buffer.writeU32 (GOS_MAGIC__ASSET_MODEL3D);
 
 	//num shape
-	buffer.writeU32 (listof_shape.getNElem());
+	buffer.writeU32 (listof_shape.get_num());
 	
 	//num materiali
-	buffer.writeU32 (listof_material.getNElem());
+	buffer.writeU32 (listof_material.get_num());
 
 	//num meshes
-	buffer.writeU32 (listof_mesh.getNElem());
+	buffer.writeU32 (listof_mesh.get_num());
 
 	//skeleton assetUID
 	assert (skeleton_assetUID.isAnAssetOfType(eAssetType::skeleton));
 	buffer.writeU64 (skeleton_assetUID._uid);
 
 	//shape assetUID
-	for (u32 i=0; i<listof_shape.getNElem(); i++)
+	for (u32 i=0; i<listof_shape.get_num(); i++)
 	{
 		assert (listof_shape(i).isAnAssetOfType(eAssetType::shape));
 		buffer.writeU64 (listof_shape(i)._uid);
 	}
 
 	//materiali assetUID
-	for (u32 i=0; i<listof_material.getNElem(); i++)
+	for (u32 i=0; i<listof_material.get_num(); i++)
 	{
 		assert (listof_material(i).isAnAssetOfType(eAssetType::materialPBR));
 		buffer.writeU64 (listof_material(i)._uid);
 	}
 
 	//meshes e relative info
-	for (u32 i=0; i<listof_mesh.getNElem(); i++)
+	for (u32 i=0; i<listof_mesh.get_num(); i++)
 	{
 		//shape index
 		buffer.writeU32 (listof_mesh(i).shape_index);

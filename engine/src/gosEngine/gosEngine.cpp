@@ -16,7 +16,8 @@ Engine::Engine()
 {
 	allocator = NULL;
 	gpu = NULL;
-	inputCtx = NULL;
+	input_ctx_stack = NULL;
+	input_ctx_global = NULL;
 	bQuitEngine = false;
 	asset_logger = NULL;
 	frame_num = 0;
@@ -70,20 +71,19 @@ void Engine::unsetup()
 	GOSWinHandle mainWin = gpu->getWindow();
 	
 	gpu->deinit();
-	GOSDELETE(gos::getSysHeapAllocator(), gpu);
-	gpu = NULL;
+	GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), gpu);
 
-	GOSDELETE(gos::getSysHeapAllocator(), inputCtx);
-	inputCtx = NULL;
+	//input
+	GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), input_ctx_global);
+	GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), input_ctx_stack);
 
 	gos::input::window_destroy (mainWin);
 	gos::input::deinit();
 
-	GOSDELETE(allocator, asset_logger);
+	GOSDELETE_AND_NULL(allocator, asset_logger);
 
 	//engine allocator
-	GOSDELETE(gos::getSysHeapAllocator(), allocator);
-	allocator = NULL;
+	GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), allocator);
 }
 
 //******************************** 
@@ -200,55 +200,9 @@ bool Engine::setup (const InitParam &init_param)
 	}
 
 
-	//creo l'input context di default
-	inputCtx = GOSNEW(gos::getSysHeapAllocator(), input::Context)("global");
-	{
-		
-		inputCtx->action_add ("app_terminate")
-			.action_add ("toggle_fullscreen")
-			.action_add ("toggle_vsync")
-			.action_add ("show_all_actions")
-
-			.action_add ("toggle_mouse_mode")
-			.action_add ("mouse_move_x")
-			.action_add ("mouse_move_y")
-
-			.action_add ("move_forward")
-			.action_add ("move_backward")
-			.action_add ("strafe_left")
-			.action_add ("strafe_right")
-			.action_add ("strafe_up")
-			.action_add ("strafe_down")
-			.action_add ("rotateX")
-			.action_add ("rotateY")
-			.action_add ("zoom_in")
-			.action_add ("zoom_out");
-			
-
-
-		inputCtx->action_bindToBtn ("app_terminate", input::eOrigin::keyboard, GLFW_KEY_Q, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LCTRL));
-		inputCtx->action_bindToBtn ("app_terminate", input::eOrigin::window, GOS_BUTTON_WINDOW_CLOSE, input::eButtonStatus::pressed);
-		inputCtx->action_bindToBtn ("toggle_fullscreen", input::eOrigin::keyboard, GLFW_KEY_ENTER, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LALT));
-		inputCtx->action_bindToBtn ("toggle_vsync", input::eOrigin::keyboard, GLFW_KEY_BACKSPACE, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LALT));
-		inputCtx->action_bindToBtn ("show_all_actions", input::eOrigin::keyboard, GLFW_KEY_F1, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LCTRL, input::eButtonModifier::LSHIFT));
-		
-		inputCtx->action_bindToBtn ("toggle_mouse_mode", input::eOrigin::keyboard, GLFW_KEY_TAB, input::eButtonStatus::pressed);
-		inputCtx->action_bindToBtn ("move_forward", input::eOrigin::keyboard, GLFW_KEY_W, input::eButtonStatus::both);
-		inputCtx->action_bindToBtn ("move_backward", input::eOrigin::keyboard, GLFW_KEY_S, input::eButtonStatus::both);
-		inputCtx->action_bindToBtn ("strafe_left", input::eOrigin::keyboard, GLFW_KEY_A, input::eButtonStatus::both);
-		inputCtx->action_bindToBtn ("strafe_right", input::eOrigin::keyboard, GLFW_KEY_D, input::eButtonStatus::both);
-		inputCtx->action_bindToBtn ("strafe_up", input::eOrigin::keyboard, GLFW_KEY_Q, input::eButtonStatus::both);
-		inputCtx->action_bindToBtn ("strafe_down", input::eOrigin::keyboard, GLFW_KEY_Z, input::eButtonStatus::both);
-
-		inputCtx->action_bindToAxleABS ("mouse_move_x", input::eOrigin::mouse, input::eAxle::x);
-		inputCtx->action_bindToAxleABS ("mouse_move_y", input::eOrigin::mouse, input::eAxle::y);
-		inputCtx->action_bindToAxleREL ("rotateX",  input::eOrigin::mouse, input::eAxle::y, input::eAxleDirection::both);
-		inputCtx->action_bindToAxleREL ("rotateY",  input::eOrigin::mouse, input::eAxle::x, input::eAxleDirection::both);    
-		inputCtx->action_bindToAxleREL ("zoom_in", input::eOrigin::mouse, input::eAxle::z, input::eAxleDirection::both);
-		inputCtx->action_bindToAxleREL ("zoom_out", input::eOrigin::mouse, input::eAxle::z, input::eAxleDirection::both);
-
-	}
-
+	//input
+	priv_setup_input_ctx();
+	mouse_set_mode(input::eMouseMode::relative);
 
 	
 	//resource manager
@@ -284,6 +238,30 @@ bool Engine::setup (const InitParam &init_param)
 	}
 
 	return true;
+}
+
+//******************************** 
+void Engine::priv_setup_input_ctx()
+{
+	//global ctx
+	input_ctx_global = GOSNEW(gos::getSysHeapAllocator(), input::Context)("global");
+	{
+		(*input_ctx_global)
+			.action_add ("app_terminate")
+			.action_add ("toggle_fullscreen")
+			.action_add ("toggle_vsync")
+			.action_add ("show_all_actions");
+
+		input_ctx_global->action_bind_to_btn ("app_terminate", input::eOrigin::keyboard, GLFW_KEY_Q, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LCTRL));
+		input_ctx_global->action_bind_to_btn ("app_terminate", input::eOrigin::window, GOS_BUTTON_WINDOW_CLOSE, input::eButtonStatus::pressed);
+		input_ctx_global->action_bind_to_btn ("toggle_fullscreen", input::eOrigin::keyboard, GLFW_KEY_ENTER, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LALT));
+		input_ctx_global->action_bind_to_btn ("toggle_vsync", input::eOrigin::keyboard, GLFW_KEY_BACKSPACE, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LALT));
+		input_ctx_global->action_bind_to_btn ("show_all_actions", input::eOrigin::keyboard, GLFW_KEY_F1, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LCTRL, input::eButtonModifier::LSHIFT));
+	}
+
+	//ctx stack
+	input_ctx_stack = GOSNEW(gos::getSysHeapAllocator(), input::ContextStack)();
+	input_ctx_stack->set_global_context (input_ctx_global);
 }
 
 //******************************** 
@@ -340,11 +318,9 @@ bool Engine::update()
 	res2__flushLoaderThreadMsg();
 
 	//input
-	gos::input::pollEvents();
-	input::resolveEvents (gpu->getWindow(), inputCtx, &evtList);
-
-	if (input::eMouseMode::absolute == mouse_get_mode())
-		gui::internal_handle_input();
+	gos::input::poll_events();
+	input::resolve_events (gpu->getWindow(), input_ctx_stack, &evtList);
+	gui::internal_handle_input();
 	return true;
 }
 
@@ -359,6 +335,11 @@ void Engine::mouse_set_mode (input::eMouseMode mode)
 {
 	input::window_setMouseMode (gpu->getWindow(), mode);
 }
+
+//******************************** 
+void Engine::GUI_input_toggle()					{ gui::internal_input_toggle(); }
+void Engine::GUI_input_enable(bool b)			{ gui::internal_input_enable(b); }
+bool Engine::GUI_input_is_enabled() const		{ return gui::internal_input_is_enabled(); }
 
 //******************************** 
 const input::MouseStatus* Engine::inputEvent_getMouseStatus() const
@@ -379,6 +360,12 @@ input::eButtonStatus Engine::inputEvent_getBtnStatus() const
 }
 
 //******************************** 
+void Engine::inputEvent_go_back_one_event()
+{
+	evtList.go_back_one_action();
+}
+
+//******************************** 
 bool Engine::inputEvent_getNext (InputEvent *out)
 {
 	while (1)
@@ -387,6 +374,7 @@ bool Engine::inputEvent_getNext (InputEvent *out)
 		if (0 == out->actionID)
 			return false;
 
+		//handle delle azioni globali definite nel input_ctx_global
 		switch (out->actionID)
 		{
 		default:
@@ -394,7 +382,7 @@ bool Engine::inputEvent_getNext (InputEvent *out)
 			break;
 
 		case COMPILE_TIME_STR_CRC32("show_all_actions"):
-			inputCtx->logAllMappedInput();
+			input_ctx_stack->log_all_mapped_input();
 			break;
 
 		case COMPILE_TIME_STR_CRC32("app_terminate"):
@@ -407,11 +395,6 @@ bool Engine::inputEvent_getNext (InputEvent *out)
 
 		case COMPILE_TIME_STR_CRC32("toggle_vsync"):
 			this->toggleVSync();
-			break;
-
-		case COMPILE_TIME_STR_CRC32("toggle_mouse_mode"):
-			logger::log (eTextColor::white, "engine:: toggle mouse mode\n");
-			input::window_toggleMouseMode(gpu->getWindow());
 			break;
 		}
 	}

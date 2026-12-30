@@ -41,7 +41,7 @@ Renderer_line3d::Ctx& Renderer_line3d::Ctx::clear()
 //********************************************* 
 u16 Renderer_line3d::Ctx::vtx_add (const vec3f &p)
 {
-	const u32 ret = vtxList.getNElem();
+	const u32 ret = vtxList.get_num();
 	vtxList[ret] = p;
 	return (u16)ret;
 }
@@ -92,7 +92,7 @@ Renderer_line3d::Ctx& Renderer_line3d::Ctx::enable_depth_write(bool b)
 Renderer_line3d::Ctx& Renderer_line3d::Ctx::line_begin()
 {
 	assert (u32MAX == line_started_at);
-	line_started_at = program.getNElem();
+	line_started_at = program.get_num();
 	program[line_started_at] = (u16)eCMD::line_def;
 	program[line_started_at+1] = 0;		//num vtx in questa linea: lo fillo in line_end()
 
@@ -111,7 +111,7 @@ Renderer_line3d::Ctx& Renderer_line3d::Ctx::line_add_vtx (u16 vtx_index)
 Renderer_line3d::Ctx& Renderer_line3d::Ctx::line_end()
 {
 	assert (u32MAX != line_started_at);
-	const u16 num_vtx = (u16) (program.getNElem() - line_started_at - 2);
+	const u16 num_vtx = (u16) (program.get_num() - line_started_at - 2);
 	program[line_started_at+1] = num_vtx;
 	line_started_at = u32MAX;
 	return *this;

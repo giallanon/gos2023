@@ -16,7 +16,7 @@ OSFSWatcher::OSFSWatcher()
 //**********************************
 void OSFSWatcher::priv_close()
 {
-	for (u32 i=0; i<handle_list.getNElem(); i++)
+	for (u32 i=0; i<handle_list.get_num(); i++)
 	{
 		::FindCloseChangeNotification (handle_list(i));
 	}
@@ -72,7 +72,7 @@ u32 OSFSWatcher::wait (u32 timeout_msecIN)
 {
 	num_event = 0;
 
-	const DWORD num_handle = (DWORD)handle_list.getNElem();
+	const DWORD num_handle = (DWORD)handle_list.get_num();
 	const HANDLE *handle_array = handle_list._queryTypedPointer();
 	DWORD timeout_msec = (DWORD)timeout_msecIN;
 	if (u32MAX == timeout_msecIN)
@@ -111,7 +111,7 @@ u32 OSFSWatcher::wait (u32 timeout_msecIN)
 //************************************************
 void OSFSWatcher::internal__waitgrp_on_event_signaled (const HANDLE h)
 {
-	for (u32 i = 0; i < handle_list.getNElem(); i++) 
+	for (u32 i = 0; i < handle_list.get_num(); i++) 
 	{
 		if (handle_list(i) == h)
 		{

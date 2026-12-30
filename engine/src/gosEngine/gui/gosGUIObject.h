@@ -23,9 +23,9 @@ namespace gos
 
 			void			enable (bool b=true);
 			void			disable ()											{ enable(false); }
+			virtual void	set_focus();
 			virtual void	show (bool b = true);
 			void			hide ()												{ show(false); }
-
 			virtual void	move (const Pos2D &posX, const Pos2D &posY);
 			virtual void	moveX (const Pos2D &pos);
 			virtual void	moveY (const Pos2D &pos);
@@ -42,19 +42,19 @@ namespace gos
 			bool			hasFocus() const									{ return flag.isBitSet(FLAG__HAS_FOCUS); }
 			bool			hasMouseOver() const								{ return flag.isBitSet(FLAG__HAS_MOUSEOVER); }
 			bool			isInputDisabled() const								{ return flag.isBitSet(FLAG__DISABLE_USER_INPUT); }
-			bool			isPressed () const									{ return flag.isBitSet(FLAG__IS_PRESSED); }
+			bool			is_pressed () const									{ return flag.isBitSet(FLAG__IS_PRESSED); }
 
 			const Rect2&	getRectLocalCoord () const							{ return resolvedRectLocalCoord; }
 
 			//======================= eventi
 			virtual	void	virt_onRender (u64 timenow_msec, i16 screenX, i16 screenY, gui::Renderer *renderer, gui::Glob *glob, u8 owner_alfa255)		{ }
-			virtual	void	virt_onAcquireFocus()								{ }
-			virtual	void	virt_onLostFocus()									{ }
-			virtual	void	virt_onMouseEnter()									{ }
-			virtual	void	virt_onMouseLeave()									{ }
-			virtual	void	virt_onLMBPressed(i16 xWC, i16 yWC)					{ }
-			virtual	void	virt_onLMBReleased(i16 xWC, i16 yWC)				{ }
-			virtual	void	virt_handle_captured_mouse ()						{ }			
+			virtual	void	virt_onAcquireFocus();//								{ }
+			virtual	void	virt_onLostFocus();//									{ }
+			virtual	void	virt_onMouseEnter()	;//								{ }
+			virtual	void	virt_onMouseLeave()	;//								{ }
+			virtual	void	virt_onLMBPressed(Engine *eng, i16 xWC, i16 yWC)					{ }
+			virtual	void	virt_onLMBReleased(Engine *eng, i16 xWC, i16 yWC);//					{ }
+			virtual	void	virt_handle_captured_mouse (Engine *eng)							{ }			
 		public:
 			GUIHandle		handle;
 
@@ -108,7 +108,7 @@ namespace gos
 							TObject *o = GOSNEW(gui::get_allocator(), TObject)(this->handle, posX, posY, dimX, dimY, nome);
 							if (!priv_add_object(o))
 							{
-								GOSDELETE(gui::get_allocator(), o);
+								GOSDELETE_AND_NULL(gui::get_allocator(), o);
 								return NULL;
 							}
 							o->show(bVisible);
@@ -124,7 +124,7 @@ namespace gos
 							TContainer *o = GOSNEW(gui::get_allocator(), TContainer)(this->handle, posX, posY, dimX, dimY, preallocNumChild, nome);
 							if (!priv_add_object(o))
 							{
-								GOSDELETE(gui::get_allocator(), o);
+								GOSDELETE_AND_NULL(gui::get_allocator(), o);
 								return NULL;
 							}
 							o->show(bVisible);
@@ -139,19 +139,21 @@ namespace gos
 			void		resize (const Dim2D &dx, const Dim2D &dy);
 			void		resizeX (const Dim2D &d);
 			void		resizeY (const Dim2D &d);
+			void		set_focus();
 
 			//=============== child handlers =============================
 			void		child_enable (const GUIHandle hChild, bool b);
 			void		child_show (const GUIHandle hChild, bool b);
 			void		child_moved  (const GUIHandle hChild)									{ priv_schedule_resolve_child_rect(); }
 			void		child_resized  (const GUIHandle hChild)									{ priv_schedule_resolve_child_rect(); }
-			u32			child_get_num() const													{ return childList.getNElem(); }
+			void 		child_set_focus(const GUIHandle hChild);
+			u32			child_get_num() const													{ return childList.get_num(); }
 			Object*		child_get_by_name (const char *name) const;
 
 
 			//=============== varie
 			void 		internal_resolve_child_rect();
-			void		internal_handle_input (i16 parentXWC, i16 parentYWC);
+			void		internal_handle_input (Engine *eng, i16 parentXWC, i16 parentYWC);
 			void		internal_handle_render (u64 timenow_msec, i16 screenX, i16 screenY, gui::Renderer *renderer, gui::Glob *glob, u8 owner_alfa255);
 
 		protected:
@@ -159,15 +161,20 @@ namespace gos
 			Object*		prot_child_from_handle (const GUIHandle hChild, bool includeObjWithDisabledInput, u32 *out_index=NULL) const;
 			Object*		prot_active_child_from_handle (const GUIHandle hChild, bool includeObjWithDisabledInput, u32 *out_index=NULL) const;
 			Object*		prot_active_child_from_localXY (i16 xLC, i16 yLC, bool includeObjWithDisabledInput) const;
+			void		prot_handleMouseEnter (Engine *eng, i16 parentXWC, i16 parentYWC);
+			void		prot_handleMouseLeave (Engine *eng, i16 parentXWC, i16 parentYWC);
 			
 		private:
 			bool		priv_add_object (Object *o);
 			void 		priv_schedule_resolve_child_rect ();
+			void 		priv_handleOnLostFocus();
 
 		private:
 			FastArray<GUIHandle>	childList;
 			FastArray<GUIHandle>	activeChildList;	//quelli visibili e enabled
 			FastArray<GUIHandle>	toBeRenderedChild;
+			GUIHandle				hChildConFocus;
+			GUIHandle				hChildColMouse;			
 		};
 		
 

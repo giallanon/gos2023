@@ -26,6 +26,8 @@ gosInput.cpp
 gosInput.h
 gosInputContext.cpp
 gosInputContext.h
+gosInputContextStack.cpp
+gosInputContextStack.h
 gosInputEnumAndDefine.h
 gosInputEvtList.cpp
 gosInputEvtList.h

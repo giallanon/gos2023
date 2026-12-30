@@ -77,7 +77,7 @@ bool Atlas::image_get (u32 key, Rect2 *out) const
 	assert (NULL != out);
 	assert (key >= FIRST_IMAGE_KEY);
 	const u32 index = key - FIRST_IMAGE_KEY;
-	if (index >= image_list.getNElem())
+	if (index >= image_list.get_num())
 	{
 		DBGBREAK;
 		out->x = out->y = out->dimx = out->dimy = 0;

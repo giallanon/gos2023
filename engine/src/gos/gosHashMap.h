@@ -93,9 +93,9 @@ namespace gos
          * 
          * @return  true se ha inserito, false se key esisteva gia' e quindi non ha inserito
          */
-        bool    insertIfNotExists (const TKEY &key, const TVALUE &value)
+        bool    insert_if_not_exists (const TKEY &key, const TVALUE &value)
                 {
-                    if (list.getNElem() == 0)
+                    if (list.get_num() == 0)
                     {
                         list[0].key = key;
                         list[0].value = value;
@@ -104,13 +104,13 @@ namespace gos
 
                     sSearchRange s;
                     s.start = 0;
-                    s.end_incluso = list.getNElem() - 1;
+                    s.end_incluso = list.get_num() - 1;
 
                     u32 index;
                     if (priv_binarySearch (s, key, &index))
                         return false;
 
-                    if (index < list.getNElem())
+                    if (index < list.get_num())
                         list.shiftaAvanti (index, 1);
                     
                     list[index].key = key;
@@ -126,7 +126,7 @@ namespace gos
          */                
         bool    insertOrReplaceValue (const TKEY &key, const TVALUE &new_value)
                 {
-                    if (list.getNElem() == 0)
+                    if (list.get_num() == 0)
                     {
                         list[0].key = key;
                         list[0].value = new_value;
@@ -135,7 +135,7 @@ namespace gos
 
                     sSearchRange s;
                     s.start = 0;
-                    s.end_incluso = list.getNElem() - 1;
+                    s.end_incluso = list.get_num() - 1;
 
                     u32 index;
                     if (priv_binarySearch (s, key, &index))
@@ -144,7 +144,7 @@ namespace gos
                         return false;
                     }
 
-                    if (index < list.getNElem())
+                    if (index < list.get_num())
                         list.shiftaAvanti (index, 1);
                     
                     list[index].key = key;
@@ -158,7 +158,7 @@ namespace gos
         void    insertInPosition (const Position &pos, const TVALUE &value)
                 {
                     assert (pos._index != u32MAX);
-                    if (pos._index < list.getNElem())
+                    if (pos._index < list.get_num())
                         list.shiftaAvanti (pos._index , 1);
                     
                     list[pos._index ].key = pos._key;
@@ -172,12 +172,12 @@ namespace gos
          */
         bool    remove (const TKEY &key)
                 {
-                    if (list.getNElem() == 0)
+                    if (list.get_num() == 0)
                         return false;
 
                     sSearchRange s;
                     s.start = 0;
-                    s.end_incluso = list.getNElem() - 1;
+                    s.end_incluso = list.get_num() - 1;
 
                     u32 index;
                     if (!priv_binarySearch (s, key, &index))
@@ -195,12 +195,12 @@ namespace gos
          */
         bool    exists (const TKEY &key) const
                 {
-                    if (list.getNElem() == 0)
+                    if (list.get_num() == 0)
                         return false;
 
                     sSearchRange s;
                     s.start = 0;
-                    s.end_incluso = list.getNElem() - 1;
+                    s.end_incluso = list.get_num() - 1;
 
                     u32 index;
                     return priv_binarySearch (s, key, &index);
@@ -214,12 +214,12 @@ namespace gos
          */
         bool    find (const TKEY &key, TVALUE *out_value) const
                 {
-                    if (list.getNElem() == 0)
+                    if (list.get_num() == 0)
                         return false;
 
                     sSearchRange s;
                     s.start = 0;
-                    s.end_incluso = list.getNElem() - 1;
+                    s.end_incluso = list.get_num() - 1;
 
                     u32 index;
                     if (!priv_binarySearch (s, key, &index))
@@ -240,12 +240,12 @@ namespace gos
          */
         TVALUE* get_pointer (const TKEY &key)
                 {
-                    if (list.getNElem() == 0)
+                    if (list.get_num() == 0)
                         return NULL;
 
                     sSearchRange s;
                     s.start = 0;
-                    s.end_incluso = list.getNElem() - 1;
+                    s.end_incluso = list.get_num() - 1;
 
                     u32 index;
                     if (!priv_binarySearch (s, key, &index))
@@ -256,12 +256,12 @@ namespace gos
 
         const TVALUE* query_pointer (const TKEY &key) const
                 {
-                    if (list.getNElem() == 0)
+                    if (list.get_num() == 0)
                         return NULL;
 
                     sSearchRange s;
                     s.start = 0;
-                    s.end_incluso = list.getNElem() - 1;
+                    s.end_incluso = list.get_num() - 1;
 
                     u32 index;
                     if (!priv_binarySearch (s, key, &index))
@@ -280,7 +280,7 @@ namespace gos
          */
         bool    findPosition (const TKEY &key, Position *out_position) const
                 {
-                    if (list.getNElem() == 0)
+                    if (list.get_num() == 0)
                     {
                         out_position->_key = key;
                         out_position->_index = 0;
@@ -289,7 +289,7 @@ namespace gos
 
                     sSearchRange s;
                     s.start = 0;
-                    s.end_incluso = list.getNElem() - 1;
+                    s.end_incluso = list.get_num() - 1;
 
                     if (priv_binarySearch (s, key, &out_position->_index))
                         return true;
@@ -320,8 +320,8 @@ namespace gos
 
         void        replaceValueAtPost (const Position &pos, const TVALUE &new_value)       { list[pos._index].value = new_value; }
         TVALUE*     getValueAtPos (const Position &pos) const                               { return &list.getElem(pos._index).value; }
-        Allocator*  getAllocator() const                                                    { return list.getAllocator(); }
-        u32         getNElem() const                                                        { return list.getNElem(); }
+        Allocator*  get_allocator() const                                                    { return list.get_allocator(); }
+        u32         get_num() const                                                        { return list.get_num(); }
 
         /**
          * @brief   ritorna l'array lineare nel quale sono memorizzati i dati
@@ -339,7 +339,7 @@ namespace gos
                 template<typename LAMBDA>                        
         void    forEach (LAMBDA&& evalParamFn) const
                 {
-                    const u32 n = list.getNElem();
+                    const u32 n = list.get_num();
                     for (u32 index=0; index<n; index++)
                     {
                         if (false == evalParamFn(list(index).key, list(index).value) )

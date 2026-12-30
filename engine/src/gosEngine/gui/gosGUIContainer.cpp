@@ -10,6 +10,8 @@ using namespace gos::gui;
 Container::Container(GUIHandle hOwnerIN, const Pos2D &posX, const Pos2D &posY, const Dim2D &dimX, const Dim2D &dimY, u32 preallocNumChild, const char *nomeIN) :
 	Object (hOwnerIN, posX, posY, dimX, dimY, nomeIN)
 {
+	hChildConFocus.setInvalid();
+	hChildColMouse.setInvalid();
 	childList.setup (gui::get_allocator(), preallocNumChild);
 	activeChildList.setup (gui::get_allocator(), preallocNumChild);
 	toBeRenderedChild.setup (gui::get_allocator(), preallocNumChild);
@@ -22,7 +24,7 @@ Container::~Container()
 {
 	flag.set (FLAG__IS_IN_DESTRUCTOR);
 
-	const u32 n = childList.getNElem();
+	const u32 n = childList.get_num();
 	for (u32 i=0; i<n; i++)
 		gui::object_delete (childList[i]);
 }
@@ -31,7 +33,7 @@ Container::~Container()
 bool Container::priv_add_object (Object *o)
 {
 	//verfico che nome sia univoco
-	u32 n = childList.getNElem();
+	u32 n = childList.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		Object *o2 = gui::object_get_from_handle (childList(i));
@@ -142,11 +144,32 @@ void Container::resizeY (const Dim2D &d)
 	}
 }
 
+//*******************************************
+void Container::set_focus()
+{ 
+	if (hChildConFocus.isValid())
+	{
+		Object *o = object_get_from_handle(hChildConFocus);
+		if (NULL != o)
+		{
+			if (o->isContainer())
+				(dynamic_cast<Container*>(o))->priv_handleOnLostFocus();
+			else
+			{
+				o->flag.clear(FLAG__HAS_FOCUS);
+				o->virt_onLostFocus();
+			}
+		}
+		hChildConFocus.setInvalid();
+	}
+
+	Object::set_focus();
+}
 
 //************************************
 Object* Container::prot_child_from_handle (const GUIHandle hChild, bool includeObjWithDisabledInput, u32 *out_index) const
 {
-	const u32 n=childList.getNElem();
+	const u32 n=childList.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		if (childList(i) == hChild)
@@ -174,7 +197,7 @@ Object* Container::prot_child_from_handle (const GUIHandle hChild, bool includeO
 //************************************
 Object* Container::prot_active_child_from_handle (const GUIHandle hChild, bool includeObjWithDisabledInput, u32 *out_index) const
 {
-	const u32 n=activeChildList.getNElem();
+	const u32 n=activeChildList.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		if (activeChildList(i) == hChild)
@@ -202,7 +225,7 @@ Object* Container::prot_active_child_from_handle (const GUIHandle hChild, bool i
 //************************************
 Object* Container::prot_active_child_from_localXY (i16 xLC, i16 yLC, bool includeObjWithDisabledInput) const
 {
-	const u32 n=activeChildList.getNElem();
+	const u32 n=activeChildList.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		Object *o = object_get_from_handle(activeChildList(i));
@@ -218,10 +241,11 @@ Object* Container::prot_active_child_from_localXY (i16 xLC, i16 yLC, bool includ
 	}
 	return NULL;
 }
+
 //**************************************************
 Object* Container::child_get_by_name (const char *name) const
 {
-	const u32 n = childList.getNElem();
+	const u32 n = childList.get_num();
 	for (u32 i = 0; i < n; i++)
 	{
 		Object *o = gui::object_get_from_handle(childList(i));
@@ -293,8 +317,111 @@ void Container::child_show (const GUIHandle hChild, bool b)
 		if (o->isVisible())
 		{
 			o->flag.clear(FLAG__IS_VISIBLE);
+
+			if (hChildConFocus == hChild)
+			{
+				GUIHandle h;
+				h.setInvalid();
+				child_set_focus (h);
+			}
+
+			if (hChildColMouse == hChild)
+				hChildColMouse.setInvalid();
+
 			activeChildList.findAndRemove (hChild);
 			toBeRenderedChild.findAndRemove (hChild);
+		}
+	}
+}
+
+//************************************
+void Container::prot_handleMouseEnter (Engine *eng, i16 parentXWC, i16 parentYWC)
+{
+	flag.set (FLAG__HAS_MOUSEOVER);
+	this->virt_onMouseEnter();
+	internal_handle_input (eng, parentXWC, parentYWC);
+}
+
+//************************************
+void Container::prot_handleMouseLeave (Engine *eng, i16 parentXWC, i16 parentYWC)
+{
+	if (hChildColMouse.isInvalid())
+	{
+		Object *o = object_get_from_handle(hChildColMouse);
+		if (NULL != o)
+		{
+			const i16 xWC = this->resolvedRectLocalCoord.x + parentXWC;
+			const i16 yWC = this->resolvedRectLocalCoord.y + parentYWC;
+			if (o->isContainer())
+				(dynamic_cast<Container*>(o))->prot_handleMouseLeave (eng, xWC, yWC);
+			else
+			{
+				o->flag.clear (FLAG__HAS_MOUSEOVER);
+				o->flag.clear (FLAG__IS_PRESSED);
+				o->virt_onMouseLeave();
+			}
+		}
+	}
+	flag.clear (FLAG__HAS_MOUSEOVER);
+	flag.clear (FLAG__IS_PRESSED);
+	this->virt_onMouseLeave();
+}
+
+//************************************
+void Container::priv_handleOnLostFocus()
+{
+	Object *o = prot_active_child_from_handle (hChildConFocus, true);
+	if (o)
+	{
+		o->flag.clear (FLAG__HAS_FOCUS);
+		if (o->isContainer())
+			static_cast<Container*>(o)->priv_handleOnLostFocus ();
+		o->virt_onLostFocus();
+	}
+	hChildConFocus.setInvalid();
+
+	if (hasFocus())
+	{
+		this->flag.clear(FLAG__HAS_FOCUS);
+		this->virt_onLostFocus();
+	}
+}
+
+//************************************
+void Container::child_set_focus (const GUIHandle hChild)
+{
+	set_focus();
+	if (hChildConFocus == hChild)
+		return;
+
+	if (hChildConFocus.isValid())
+	{
+		Object *old = prot_child_from_handle(hChildConFocus, true);
+		if (old)
+		{
+			old->flag.clear (FLAG__HAS_FOCUS);
+			if (old->isContainer())
+				static_cast<Container*>(old)->priv_handleOnLostFocus();
+			old->virt_onLostFocus();
+		}
+		hChildConFocus.setInvalid();
+	}
+
+	if (hChild.isValid())
+	{
+		u32 index;
+		Object *o = prot_active_child_from_handle (hChild, true, &index);
+		if (o)
+		{
+			//lo metto in cima all'eleno dei child attivi in modo che sia il primo a riceve l'input
+			activeChildList.move (index, 0);
+
+			//lo metto in fondo alla render list in modo che sia l'ultimo ad essere renderizzato
+			index = toBeRenderedChild.simpleSearch (hChild);
+			assert (index != u32MAX);
+			toBeRenderedChild.move (index, toBeRenderedChild.get_num()-1);
+
+			hChildConFocus = hChild;
 		}
 	}
 }
@@ -331,7 +458,7 @@ void Container::internal_resolve_child_rect()
 	i16	maxX = 0;
 	i16	maxY = 0;
 
-	const u32 n = toBeRenderedChild.getNElem();
+	const u32 n = toBeRenderedChild.get_num();
 	for (u32 i=0; i<n; i++)
 	{
 		Object *o = gui::object_get_from_handle(toBeRenderedChild(i));
@@ -414,99 +541,35 @@ void Container::internal_resolve_child_rect()
 }
 
 //************************************
-void Container::internal_handle_input (i16 parentXWC, i16 parentYWC)
+void Container::internal_handle_input (Engine *eng, i16 parentXWC, i16 parentYWC)
 {
-	/*const i16 xWC = this->resolvedRectLocalCoord.x + parentXWC;
+	const i16 xWC = this->resolvedRectLocalCoord.x + parentXWC;
 	const i16 yWC = this->resolvedRectLocalCoord.y + parentYWC;
 	
-	i16 xChildLC = ctrl.getMouseX() - xWC;
-	i16 yChildLC = ctrl.getMouseY() - yWC;
-	while (1)
+	Engine::InputEvent ev;
+	while (eng->inputEvent_getNext(&ev))
 	{
-		bool bDoConsumeEvent = true;
-		const gui::eInputEvent ev = ctrl.getEvent();
-		switch (ev)
+		switch (ev.actionID)
 		{
-		case gui::eInputEvent::none:
-			return;
-
-		case gui::eInputEvent::LMB_CLICK:
-			if (hChildColMouse.isValid())
-			{
-				//ho cliccato su un mio figlio
-				Object *o = gui::getObjectFromHandle(hChildColMouse);
-				if (NULL != o)
-				{
-					if (o->isContainer())
-					{
-						(dynamic_cast<Container*>(o))->handleInput (ctrl, xWC, yWC);
-						bDoConsumeEvent = false;
-					}
-					else
-						o->setFocus();
-				}
-			}
-			else
-			{
-				//ho cliccato su me stesso
-				setFocus();
-			}
+		default:
 			break;
 
-		case gui::eInputEvent::LMB_PRESSED:
-			if (hChildColMouse.isValid())
-			{
-				Object *o = gui::getObjectFromHandle(hChildColMouse);
-				if (NULL != o)
-				{
-					if (o->isContainer())
-					{
-						(dynamic_cast<Container*>(o))->handleInput (ctrl, xWC, yWC);
-						bDoConsumeEvent = false;
-					}
-					else
-					{
-						prot_flagUnset (FLAG__IS_PRESSED, true);
-						o->prot_flagSet (FLAG__IS_PRESSED, true);
-						o->virt_onLMBPressed(ctrl.getMouseX(), ctrl.getMouseY());
-					}
-				}
-			}
-			else
-			{
-				prot_flagSet (FLAG__IS_PRESSED, true);
-				virt_onLMBPressed(ctrl.getMouseX(), ctrl.getMouseY());
-			}
-			break;
+		// case COMPILE_TIME_STR_CRC32("mouse_move_x_REL"):
+		// case COMPILE_TIME_STR_CRC32("mouse_move_y_REL"):
+		// case COMPILE_TIME_STR_CRC32("mouse_wheel"):
+		// case COMPILE_TIME_STR_CRC32("mouse_right_pressed"):
+		// case COMPILE_TIME_STR_CRC32("mouse_right_released"):
+		// case COMPILE_TIME_STR_CRC32("mouse_middle_pressed"):
+		// case COMPILE_TIME_STR_CRC32("mouse_middle_released"):
+		// 	break;
 
-		case gui::eInputEvent::LMB_RELEASED:
-			if (hChildColMouse.isValid())
+		case COMPILE_TIME_STR_CRC32("mouse_move_x_ABS"):
+		case COMPILE_TIME_STR_CRC32("mouse_move_y_ABS"):
 			{
-				Object *o = gui::getObjectFromHandle(hChildColMouse);
-				if (NULL != o)
-				{
-					if (o->isContainer())
-					{
-						(dynamic_cast<Container*>(o))->handleInput (ctrl, xWC, yWC);
-						bDoConsumeEvent = false;
-					}
-					else
-					{
-						prot_flagUnset (FLAG__IS_PRESSED, true);
-						o->prot_flagUnset (FLAG__IS_PRESSED, true);
-						o->virt_onLMBReleased(ctrl.getMouseX(), ctrl.getMouseY());
-					}
-				}
-			}
-			else
-			{
-				prot_flagUnset (FLAG__IS_PRESSED, true);
-				virt_onLMBReleased(ctrl.getMouseX(), ctrl.getMouseY());
-			}
-			break;
+				//coordinate locali al mio rect
+				const i16 xChildLC = eng->inputEvent_getMouseStatus()->x - xWC;
+				const i16 yChildLC = eng->inputEvent_getMouseStatus()->y - xWC;
 
-		case gui::eInputEvent::MOUSE_MOVE:
-			{
 				Object *oColMouse = prot_active_child_from_localXY (xChildLC, yChildLC, false);
 
 				//vediamo se il child che aveva il mouse l'ha perso
@@ -519,8 +582,8 @@ void Container::internal_handle_input (i16 parentXWC, i16 parentYWC)
 						//Se il child in questione e' un container, gli passo il controllo
 						if (o->isContainer())
 						{
-							(dynamic_cast<Container*>(o))->handleInput (xWC, yWC);
-							bDoConsumeEvent = false;
+							eng->inputEvent_go_back_one_event();
+							(dynamic_cast<Container*>(o))->internal_handle_input (eng, xWC, yWC);
 						}
 					}
 					else
@@ -528,7 +591,7 @@ void Container::internal_handle_input (i16 parentXWC, i16 parentYWC)
 						//il child che aveva il mouse l'ha perso
 						hChildColMouse.setInvalid();
 						if (o->isContainer())
-							(dynamic_cast<Container*>(o))->prot_handleMouseLeave (ctrl, xWC, yWC);
+							(dynamic_cast<Container*>(o))->prot_handleMouseLeave (eng, xWC, yWC);
 						else
 						{
 							o->flag.clear (FLAG__HAS_MOUSEOVER);
@@ -550,8 +613,8 @@ void Container::internal_handle_input (i16 parentXWC, i16 parentYWC)
 						hChildColMouse = oColMouse->handle;
 						if (oColMouse->isContainer())
 						{
-							(dynamic_cast<Container*>(oColMouse))->prot_handleMouseEnter (ctrl, xWC, yWC);
-							bDoConsumeEvent = false;
+							eng->inputEvent_go_back_one_event();
+							(dynamic_cast<Container*>(oColMouse))->prot_handleMouseEnter (eng, xWC, yWC);
 						}
 						else
 						{
@@ -559,16 +622,82 @@ void Container::internal_handle_input (i16 parentXWC, i16 parentYWC)
 							oColMouse->virt_onMouseEnter();
 						}
 					}
+				}				
+			}
+			break;
+
+		case COMPILE_TIME_STR_CRC32("mouse_left_pressed"):
+			if (hChildColMouse.isValid())
+			{
+				Object *o = object_get_from_handle(hChildColMouse);
+				if (NULL != o)
+				{
+					if (o->isContainer())
+					{
+						eng->inputEvent_go_back_one_event();
+						(dynamic_cast<Container*>(o))->internal_handle_input (eng, xWC, yWC);
+					}
+					else
+					{
+						const u16 mouseX = eng->inputEvent_getMouseStatus()->x;
+						const u16 mouseY = eng->inputEvent_getMouseStatus()->y;
+						flag.clear (FLAG__IS_PRESSED);
+						o->flag.set (FLAG__IS_PRESSED);
+						o->virt_onLMBPressed(eng, mouseX, mouseY);
+					}
+				}
+			}
+			else
+			{
+				const u16 mouseX = eng->inputEvent_getMouseStatus()->x;
+				const u16 mouseY = eng->inputEvent_getMouseStatus()->y;
+				flag.set (FLAG__IS_PRESSED);
+				virt_onLMBPressed (eng, mouseX, mouseY);
+			}
+			break;
+
+		case COMPILE_TIME_STR_CRC32("mouse_left_released"):
+			{
+				//essendo che il tasto e' stato release, potrebbe essere scattato un CLICK
+				const bool clicked = eng->inputEvent_getMouseStatus()->is_LEFT_CLICK();
+				if (hChildColMouse.isValid())
+				{
+					Object *o = gui::object_get_from_handle(hChildColMouse);
+					if (NULL != o)
+					{
+						if (o->isContainer())
+						{
+							eng->inputEvent_go_back_one_event();
+							(dynamic_cast<Container*>(o))->internal_handle_input (eng, xWC, yWC);
+						}
+						else
+						{
+							if (clicked)
+								o->set_focus();
+
+							const u16 mouseX = eng->inputEvent_getMouseStatus()->x;
+							const u16 mouseY = eng->inputEvent_getMouseStatus()->y;
+							flag.clear (FLAG__IS_PRESSED);
+							o->flag.clear (FLAG__IS_PRESSED);
+							o->virt_onLMBReleased(eng, mouseX, mouseY);
+						}
+					}
+				}
+				else
+				{
+					if (clicked)
+						set_focus();
+
+					const u16 mouseX = eng->inputEvent_getMouseStatus()->x;
+					const u16 mouseY = eng->inputEvent_getMouseStatus()->y;
+					flag.clear (FLAG__IS_PRESSED);
+					virt_onLMBReleased(eng, mouseX, mouseY);
 				}
 			}
 			break;
+
 		}
-
-		if (bDoConsumeEvent)
-			ctrl.consumeEvent();
-
 	}
-			*/
 }
 
 //************************************
@@ -592,7 +721,7 @@ void Container::internal_handle_render (u64 timenow_msec, i16 screenX, i16 scree
 		const i16 childScreenX = rContentAreaSC.x;
 		const i16 childScreenY = rContentAreaSC.y;
 
-		const u32 n = toBeRenderedChild.getNElem();
+		const u32 n = toBeRenderedChild.get_num();
 		for (u32 i=0; i<n; i++)
 		{
 			Object *o = gui::object_get_from_handle (toBeRenderedChild(i));

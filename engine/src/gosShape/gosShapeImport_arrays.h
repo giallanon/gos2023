@@ -244,10 +244,10 @@ namespace gos
 
 				void 	reset()
 						{
-							const u32 n = channels.getNElem();
+							const u32 n = channels.get_num();
 							for (u32 i=0; i<n; i++)
 							{
-								GOSDELETE(gos::getScrapAllocator(), channels[i]);
+								GOSDELETE_AND_NULL(gos::getScrapAllocator(), channels[i]);
 							}
 							channels.reset();
 						}
@@ -286,7 +286,7 @@ namespace gos
 
 						const u32 offset = dataArray->getOffsetInVtx();
 						const T	*source = dataArray->list;
-						for (u32 i=0; i<finalVtxList.getNElem(); i++)
+						for (u32 i=0; i<finalVtxList.get_num(); i++)
 						{
 							//const u32 idx = finalVtxList(i).idx[offset];
 							const u32 idx = finalVtxList(i).get(offset);

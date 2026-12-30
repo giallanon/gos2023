@@ -133,7 +133,7 @@ namespace gos
 						Bone *deleteMe = b;
 						b = b->nextSibling;
 						deleteMe->deleteAllChildren (allocator);
-						GOSDELETE(allocator, deleteMe);
+						GOSDELETE_AND_NULL(allocator, deleteMe);
 					}
 					firstChild = NULL;
 				}
@@ -154,7 +154,7 @@ namespace gos
 				//per glTF, una mesh e' una collezione di primitive.
 				//Per me, la cosa si traduce in una collezione di shape
 
-				void 	begin (gos::FastArray<u16> &globalBufferIN)		{ numShapes = 0; offsettInGlobalBuffer = globalBufferIN.getNElem(); globalBuffer = &globalBufferIN; }
+				void 	begin (gos::FastArray<u16> &globalBufferIN)		{ numShapes = 0; offsettInGlobalBuffer = globalBufferIN.get_num(); globalBuffer = &globalBufferIN; }
 				void 	addShapeIndex (u16 idx)							{ numShapes++; globalBuffer->append(idx); }
 				u32 	getNumShapes() const 							{ return numShapes; }
 				u16 	getShapeIndex (u32 shapeNum) const				{ return globalBuffer->queryElem (offsettInGlobalBuffer+shapeNum); }

@@ -113,7 +113,7 @@ namespace gos
 		
 		void                client_sendClose (const HSokServerClient hClient);
 			   
-        u32                 client_getNumConnected() const                              { return clientList.getNElem(); }
+        u32                 client_getNumConnected() const                              { return clientList.get_num(); }
         HSokServerClient    client_getByIndex (u32 i) const                             { return clientList(i); }
 
     private:

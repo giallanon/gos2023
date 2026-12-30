@@ -27,7 +27,7 @@ namespace platform
 		
 		u32		wait (u32 timeout_msec);
 
-		u32		event__get_num () const							{ return event_list.getNElem(); }
+		u32		event__get_num () const							{ return event_list.get_num(); }
 		eWhat	event__get_what  (u32 i) const;
 		void	event__get_fullpath (u32 i, char *out__fullpath, u32 sizeof_out) const;
 		void	event__get_renamed_fullpath (u32 i, char *out__fullpath, u32 sizeof_out) const;

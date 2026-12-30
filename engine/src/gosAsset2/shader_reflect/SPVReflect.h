@@ -37,7 +37,7 @@ namespace gos
         void    printInfo (gos::UTF8String &out) const;
 
         //================= query
-        u32         vtxdecl_getNumElem() const { return vtxDeclList.getNElem(); }
+        u32         vtxdecl_getNumElem() const { return vtxDeclList.get_num(); }
         void        vtxdecl_getElemByIndex (u32 index, u8 *out_bindingLocation, u32 *out_offset, eDataFormat *out_fmt) const { assert (index < vtxdecl_getNumElem()); *out_bindingLocation = vtxDeclList(index).bindingLocation; *out_offset = vtxDeclList(index).offsetInBuffer; *out_fmt = vtxDeclList(index).fmt; }
 
         const u8*   pushconst_getDataBlobDef() const { return pushConstant_dataBlobDef; }
@@ -101,7 +101,7 @@ namespace gos
 
             void    sort()
             {
-                u32 n = list.getNElem();
+                u32 n = list.get_num();
                 if (0 == n)
                     return;
 
@@ -122,13 +122,13 @@ namespace gos
                     }
                 }
 
-                for (u32 i = 1; i < list.getNElem(); i++)
+                for (u32 i = 1; i < list.get_num(); i++)
                 {
                     list[i].offsetInBuffer = list(i-1).offsetInBuffer + gos::dataformat::getSize(list(i-1).fmt);
                 }
             }
 
-            u32		getNElem()	const { return list.getNElem(); }
+            u32		get_num()	const { return list.get_num(); }
             const VtxDeclElem&  operator() (u32 i)	const { return list(i); }
 
 
@@ -158,7 +158,7 @@ namespace gos
 
                     if (NULL != thisNode->figlio)
                         deleteTree (thisNode->figlio);
-                    GOSDELETE(localAllocator, thisNode);
+                    GOSDELETE_AND_NULL(localAllocator, thisNode);
                 }
             }
 
@@ -260,7 +260,7 @@ namespace gos
 
             void    reset()
             {
-                for (u32 i = 0; i < list.getNElem(); i++)
+                for (u32 i = 0; i < list.get_num(); i++)
                 {
                     if (NULL != list(i).root)
                     {
@@ -279,7 +279,7 @@ namespace gos
 
             u32     addIfNotExists (DescrSetElem &elem)
             {
-                for (u32 i = 0; i < list.getNElem(); i++)
+                for (u32 i = 0; i < list.get_num(); i++)
                 {
                     if (list(i).set == elem.set && list(i).binding == elem.binding)
                     {
@@ -299,7 +299,7 @@ namespace gos
 
             void    sort()
             {
-                u32 n = list.getNElem();
+                u32 n = list.get_num();
                 if (0 == n)
                     return;
 
@@ -336,7 +336,7 @@ namespace gos
                 }
             }
 
-            u32		                            getNElem()	const                   { return list.getNElem(); }
+            u32		                            get_num()	const                   { return list.get_num(); }
             const DescrSetElem&		            operator() (u32 i)	const           { return list(i); }
             DescrSetElem&		                operator[] (u32 i)                  { return list[i]; }
             eGPUDescriptrorSetOptionBitmask     getOptions (u32 i) const            { return dsOptionList(i); }

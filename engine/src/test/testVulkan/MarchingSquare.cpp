@@ -147,8 +147,8 @@ void MarchingSquare::run (gos::Allocator  *allocator, const VkEx5MarchingSquare:
                     continue;
 
                 priv_perimetro_begin (linea, ct, listaPerimetri);
-                if (linea.getNElem() > numMaxQuadPerPerimetro)
-                    numMaxQuadPerPerimetro = linea.getNElem();
+                if (linea.get_num() > numMaxQuadPerPerimetro)
+                    numMaxQuadPerPerimetro = linea.get_num();
             }
         }
 
@@ -160,7 +160,7 @@ void MarchingSquare::run (gos::Allocator  *allocator, const VkEx5MarchingSquare:
     //di indici ad un quad di <quadList>
     //Per ogni perimetro, creo una lista di vertici a formare una linea
     {
-        numInfo = listaPerimetri.getNElem();
+        numInfo = listaPerimetri.get_num();
         infoList = GOSALLOCT(sInfo*, localAllocator, sizeof(sInfo) * numInfo);
 
         FastArray<gos::vec2f>   tempVtxList (gos::getScrapAllocator(), numMaxQuadPerPerimetro);
@@ -181,7 +181,7 @@ void MarchingSquare::run (gos::Allocator  *allocator, const VkEx5MarchingSquare:
             priv_perimetro_makeVtxList (&listaPerimetri(i), tempVtxList);
             priv_perimetro_smooth (tempVtxList, tempVtxList2, listaPerimetri(i).bSiChiudeSuSeStesso, tempSegmentNormList);
 
-            const u32 nVtx = infoList[i].numVtx = tempVtxList2.getNElem();
+            const u32 nVtx = infoList[i].numVtx = tempVtxList2.get_num();
             infoList[i].vtxList = GOSALLOCT(sVertex2*, localAllocator, sizeof(sVertex2) * nVtx);
             memcpy (infoList[i].vtxList, tempVtxList2._queryPointer(), sizeof(sVertex2) * nVtx);
         }
@@ -207,7 +207,7 @@ void MarchingSquare::run (gos::Allocator  *allocator, const VkEx5MarchingSquare:
     quadList.unsetup();
     
     //free dei perimetri
-    for (u32 i=0; i<listaPerimetri.getNElem(); i++)
+    for (u32 i=0; i<listaPerimetri.get_num(); i++)
     {
         GOSFREE(gos::getScrapAllocator(), listaPerimetri[i].quadIndexList);
         GOSFREE(gos::getScrapAllocator(), listaPerimetri[i].quadTypeList);
@@ -247,7 +247,7 @@ bool MarchingSquare::priv_perimetro_createTemp (LineaList &linea, u32 ct, const 
 
 
     //inserisco il quad <ct> nell'elenco
-    const u32 n = linea.getNElem();
+    const u32 n = linea.get_num();
     linea[n].quadIndex = ct;
     linea[n].quadType = quad->quadType;
     linea[n].x = quad->x;
@@ -351,10 +351,10 @@ bool MarchingSquare::priv_perimetro_createTemp (LineaList &linea, u32 ct, const 
 //*******************************************************
 void MarchingSquare::priv_perimetro_store (gos::FastArray<sPerimetro> &listaPerimetri, const LineaList &linea, bool bSiChiudeSuSeStesso) const
 {
-    const u32 numQuad = linea.getNElem();
+    const u32 numQuad = linea.get_num();
     assert (numQuad != 0);
 
-    const u32 n = listaPerimetri.getNElem();
+    const u32 n = listaPerimetri.get_num();
     listaPerimetri[n].numQuad = numQuad;
     listaPerimetri[n].bSiChiudeSuSeStesso = bSiChiudeSuSeStesso;
     listaPerimetri[n].quadIndexList = GOSALLOCT(u32*, gos::getScrapAllocator(), sizeof(u32) * numQuad);
@@ -486,7 +486,7 @@ void MarchingSquare::priv_perimetro_makeVtxList (const sPerimetro *p, gos::FastA
 //*******************************************************
 gos::vec2f MarchingSquare::priv_perimetro_getVtx (const gos::FastArray<gos::vec2f> &vtxList, bool bLineaChiusa, i32 index) const
 {
-    const i32 n = static_cast<i32>(vtxList.getNElem());
+    const i32 n = static_cast<i32>(vtxList.get_num());
     if (bLineaChiusa)
     {
         if (index < 0)
@@ -510,7 +510,7 @@ void MarchingSquare::priv_perimetro_smooth (const gos::FastArray<gos::vec2f> &sr
 {
     dst.reset();
 
-    const i32 numSrcVtx = static_cast<i32>(src.getNElem());
+    const i32 numSrcVtx = static_cast<i32>(src.get_num());
     u32 nPointOUT = 0;
     if (numSrcVtx < 4)
     {
@@ -625,8 +625,8 @@ void MarchingSquare::buildMesh (f32 spessore, VertexList3 &out_vtxList, gos::Fas
             firstVtxSRC += SMOOTH_LEVEL;
         }
 
-        /*printf ("out_vtxList:n=%d, out_idxList:n=%d\n", out_vtxList.getNElem(), out_idxList.getNElem());
-        for (u32 i2=0; i2<out_idxList.getNElem();)
+        /*printf ("out_vtxList:n=%d, out_idxList:n=%d\n", out_vtxList.get_num(), out_idxList.get_num());
+        for (u32 i2=0; i2<out_idxList.get_num();)
         {
             const u16 idx1 = out_idxList(i2++);
             const u16 idx2 = out_idxList(i2++);
@@ -699,9 +699,9 @@ void MarchingSquare::priv_mesh_addTris (gos::FastArray<u16> &out_idxList, u32 fi
     assert (firstVtx + idx1 <= 0xffff);
     assert (firstVtx + idx2 <= 0xffff);
 
-    assert (firstVtx + idx0 < out_vtxList.getNElem());
-    assert (firstVtx + idx1 < out_vtxList.getNElem());
-    assert (firstVtx + idx2 < out_vtxList.getNElem());
+    assert (firstVtx + idx0 < out_vtxList.get_num());
+    assert (firstVtx + idx1 < out_vtxList.get_num());
+    assert (firstVtx + idx2 < out_vtxList.get_num());
 
     out_idxList.append (static_cast<u16>(firstVtx + idx0));
     out_idxList.append (static_cast<u16>(firstVtx + idx1));
@@ -711,7 +711,7 @@ void MarchingSquare::priv_mesh_addTris (gos::FastArray<u16> &out_idxList, u32 fi
 //*******************************************************
 void MarchingSquare::priv_mesh_buildSingleQuad (f32 spessore, const sInfo *info, const sQuad &quad, u32 firstVtxSRC, VertexList3 &out_vtxList, gos::FastArray<u16> &out_idxList) const
 {
-    const u32 firstVtx = out_vtxList.getNElem();
+    const u32 firstVtx = out_vtxList.get_num();
 
     //copio i primi (SMOOTH_LEVEL+1) vtx di SRC in DST
     sVertex3 vtx1;
@@ -981,7 +981,7 @@ void MarchingSquare::priv_mesh_addSpessore (f32 SPESSORE, u32 firstVtx, VertexLi
 {
     //static constexpr f32 SPESSORE = 1.5f;
     
-    u32 i1 = out_vtxList.getNElem() - firstVtx;
+    u32 i1 = out_vtxList.get_num() - firstVtx;
     sVertex3 vtx1;
     for (u32 i=0; i<SMOOTH_LEVEL+1; i++)
     {

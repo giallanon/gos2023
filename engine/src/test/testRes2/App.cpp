@@ -26,7 +26,7 @@ void App::on__unsetup()
 	engine->release (model2_handle);
 	engine->release (model3_handle);
 
-	for (u32 i=0; i<mi_handle_list.getNElem(); i++)
+	for (u32 i=0; i<mi_handle_list.get_num(); i++)
 	{
 		ModelInstH h = mi_handle_list(i);
 		engine->release(h);
@@ -264,7 +264,7 @@ void App::test3_render()
 	renderer_PIPE3->begin();
 	{
 		//GOS_PROFILE_BEGIN(render_pipe_add);
-		const u32 N = mi_handle_list.getNElem();
+		const u32 N = mi_handle_list.get_num();
 		for (u32 i=0; i<N; i++)
 		{
 			renderer_PIPE3->add (mi_handle_list(i));
@@ -296,7 +296,7 @@ void App::test4_render()
 	renderer_PIPE3->begin();
 	{
 		//GOS_PROFILE_BEGIN(render_pipe_add);
-		const u32 N = mi_handle_list.getNElem();
+		const u32 N = mi_handle_list.get_num();
 		for (u32 i=0; i<N; i++)
 		{
 			renderer_PIPE3->add (mi_handle_list(i));

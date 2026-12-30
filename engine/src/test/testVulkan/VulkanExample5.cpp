@@ -101,20 +101,20 @@ bool VulkanExample5::virtual_onInit ()
 
     //input binding
     inputCtx.action_add ("LMB");
-    inputCtx.action_bindToBtn ("LMB", input::eOrigin::mouse, GOS_BUTTON_MOUSE_LEFT, input::eButtonStatus::pressed);
+    inputCtx.action_bind_to_btn ("LMB", input::eOrigin::mouse, GOS_BUTTON_MOUSE_LEFT, input::eButtonStatus::pressed);
 
     inputCtx.action_add ("RMB");
-    inputCtx.action_bindToBtn ("RMB", input::eOrigin::mouse, GOS_BUTTON_MOUSE_RIGHT, input::eButtonStatus::pressed);
+    inputCtx.action_bind_to_btn ("RMB", input::eOrigin::mouse, GOS_BUTTON_MOUSE_RIGHT, input::eButtonStatus::pressed);
 
     inputCtx.action_add ("run.marching.square");
-    inputCtx.action_bindToBtn ("run.marching.square", input::eOrigin::keyboard, GLFW_KEY_ENTER, input::eButtonStatus::pressed);
+    inputCtx.action_bind_to_btn ("run.marching.square", input::eOrigin::keyboard, GLFW_KEY_ENTER, input::eButtonStatus::pressed);
 
     inputCtx.action_add ("mouse_move");
-    inputCtx.action_bindToAxleABS ("mouse_move",  input::eOrigin::mouse, input::eAxle::y);
-    inputCtx.action_bindToAxleABS ("mouse_move",  input::eOrigin::mouse, input::eAxle::x);
+    inputCtx.action_bind_to_axleABS ("mouse_move",  input::eOrigin::mouse, input::eAxle::y);
+    inputCtx.action_bind_to_axleABS ("mouse_move",  input::eOrigin::mouse, input::eAxle::x);
 
     inputCtx.action_add ("inc_dec_ScaleXZ");
-    inputCtx.action_bindToAxleREL ("inc_dec_ScaleXZ",  input::eOrigin::mouse, input::eAxle::z, input::eAxleDirection::both);
+    inputCtx.action_bind_to_axleREL ("inc_dec_ScaleXZ",  input::eOrigin::mouse, input::eAxle::z, input::eAxleDirection::both);
 
 
     //creo una sfera
@@ -299,9 +299,9 @@ void VulkanExample5::virtual_onInputEvent (u32 actionID, i16 value, const gos::i
     case COMPILE_TIME_STR_CRC32("mouse_move"):
     case COMPILE_TIME_STR_CRC32("LMB"):
     case COMPILE_TIME_STR_CRC32("RMB"):
-        if (mouseStatus.isLMBPressed())
+        if (mouseStatus.is_pressed_LEFT())
             priv_setSphere_ON_OFF (mouseStatus.x, mouseStatus.y, true);
-        else if (mouseStatus.isRMBPressed())
+        else if (mouseStatus.is_pressed_RIGHT())
             priv_setSphere_ON_OFF (mouseStatus.x, mouseStatus.y, false);
         break;
 
@@ -395,8 +395,8 @@ void VulkanExample5::priv_runMarchingSquare()
 
         priv_freeMSQ2();
 
-        gpuMSQ2.numVtx = vtxList.getNElem();
-        gpuMSQ2.numIdx = idxList.getNElem();
+        gpuMSQ2.numVtx = vtxList.get_num();
+        gpuMSQ2.numIdx = idxList.get_num();
         if (gpuMSQ2.numIdx > 0)
         {
             const gos::vec3f origin (world_x1, 0, world_z1);

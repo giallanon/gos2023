@@ -80,7 +80,7 @@ void ServerTCP::close()
 
     //free dei client ancora connessi
     logger->log ("free of client list\n");
-    while (clientList.getNElem())
+    while (clientList.get_num())
     {
         HSokServerClient h = clientList(0);
         client_sendClose(h);
@@ -235,12 +235,12 @@ void ServerTCP::priv_onClientDeath (HSokServerClient hClient, sRecord *r)
 #ifdef GOS_SERVERCTP__VERBOSE
     logger->log("deleting protocol\n");
 #endif    
-    GOSDELETE(allocator, r->protocol);
+    GOSDELETE_AND_NULL(allocator, r->protocol);
 
 #ifdef GOS_SERVERCTP__VERBOSE
     logger->log("deleting channel\n");
 #endif    
-	GOSDELETE(allocator, r->ch);
+	GOSDELETE_AND_NULL(allocator, r->ch);
 
 #ifdef GOS_SERVERCTP__VERBOSE
     logger->log("dealloc handle\n");
@@ -359,7 +359,7 @@ bool ServerTCP::priv_checkIncomingConnection2 (HSokServerClient *out_clientHandl
     {
         logger->log("ProtocolServer::priv_checkIncomingConnection() => timeout waiting for handshake. Closing connection to the client\n");
 		ch->close();
-		GOSDELETE(allocator, ch);
+		GOSDELETE_AND_NULL(allocator, ch);
         return false;
     }
 
@@ -389,7 +389,7 @@ bool ServerTCP::priv_checkIncomingConnection2 (HSokServerClient *out_clientHandl
         //errore
         logger->log ("ProtocolServer::priv_checkIncomingConnection() => client handsake is invalid, closing connection\n");
 		ch->close();
-		GOSDELETE(allocator, ch);
+		GOSDELETE_AND_NULL(allocator, ch);
         return false;
     }
 
@@ -399,9 +399,9 @@ bool ServerTCP::priv_checkIncomingConnection2 (HSokServerClient *out_clientHandl
 	if (!protocol->handshake_serverAnswer(ch, logger))
 	{
 		logger->log("ProtocolServer::priv_checkIncomingConnection() =>  client handsake failed, closing connection\n");
-		GOSDELETE(allocator, protocol);
+		GOSDELETE_AND_NULL(allocator, protocol);
 		ch->close();
-		GOSDELETE(allocator, ch);
+		GOSDELETE_AND_NULL(allocator, ch);
 		return false;
 	}
 
@@ -414,10 +414,10 @@ bool ServerTCP::priv_checkIncomingConnection2 (HSokServerClient *out_clientHandl
         logger->log ("ProtocolServer::priv_checkIncomingConnection() => connection was accepted but we have no more free handle, closing client socket\n");
 		
 		protocol->close(ch);
-		GOSDELETE(allocator, protocol);
+		GOSDELETE_AND_NULL(allocator, protocol);
 		
 		ch->close();
-		GOSDELETE(allocator, ch);
+		GOSDELETE_AND_NULL(allocator, ch);
 		return false;
 	}
 	

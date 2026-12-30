@@ -209,7 +209,7 @@ bool SPVReflect::endParseFromMemory()
 
 
     //creo blobDef per i descriptor
-    for (u32 i=0; i<descrSetList.getNElem(); i++)
+    for (u32 i=0; i<descrSetList.get_num(); i++)
     {
         switch (descrSetList(i).vulkanDescrType)
         {
@@ -1003,7 +1003,7 @@ bool SPVReflect::priv_parse_descriptors (SpvReflectShaderModule *module)
 
     descrSetList.sort();
 
-    for (u32 i=0; i<descrSetList.getNElem(); i++)
+    for (u32 i=0; i<descrSetList.get_num(); i++)
     {
         priv_nodeTree_adjustArrayOffset (descrSetList[i].root);
         priv_nodeTree_adjustPaddedSize (descrSetList[i].root);
@@ -1014,11 +1014,11 @@ bool SPVReflect::priv_parse_descriptors (SpvReflectShaderModule *module)
 //***************************************************
 u32 SPVReflect::descrset_getNumSet() const
 {
-    if (0 == descrSetList.getNElem())
+    if (0 == descrSetList.get_num())
         return 0;
 
     u32 ret = descrSetList(0).set;
-    for (u32 i = 1; i < descrSetList.getNElem(); i++)
+    for (u32 i = 1; i < descrSetList.get_num(); i++)
     {
         if (descrSetList(i).set > ret)
             ret = descrSetList(i).set;
@@ -1030,7 +1030,7 @@ u32 SPVReflect::descrset_getNumSet() const
 u32 SPVReflect::descrset_getNumElemPerSet (u32 set) const
 {
     u32 ret = 0;
-    for (u32 i = 0; i < descrSetList.getNElem(); i++)
+    for (u32 i = 0; i < descrSetList.get_num(); i++)
     {
         if (descrSetList(i).set == set)
             ret++;
@@ -1041,7 +1041,7 @@ u32 SPVReflect::descrset_getNumElemPerSet (u32 set) const
 //***************************************************
 eGPUDescriptrorSetOptionBitmask SPVReflect::descrset_getOptionsPerSet(u32 set) const
 {
-    for (u32 i = 0; i < descrSetList.getNElem(); i++)
+    for (u32 i = 0; i < descrSetList.get_num(); i++)
     {
         if (descrSetList(i).set == set)
             return descrSetList.getOptions(set);
@@ -1052,7 +1052,7 @@ eGPUDescriptrorSetOptionBitmask SPVReflect::descrset_getOptionsPerSet(u32 set) c
 //***************************************************
 void SPVReflect::descrset_getElemByIndex  (u32 set, u8 index, u8 *out_binding, eGPUDescriptrorType *out_type, u32 *out_arraySize, eGPUDescriptrorUsageBitmask *out_usage) const
 {
-    for (u32 i = 0; i < descrSetList.getNElem(); i++)
+    for (u32 i = 0; i < descrSetList.get_num(); i++)
     {
         if (descrSetList(i).set == set)
         {
@@ -1061,7 +1061,7 @@ void SPVReflect::descrset_getElemByIndex  (u32 set, u8 index, u8 *out_binding, e
                 i++;
             }
 
-            assert (i < descrSetList.getNElem());
+            assert (i < descrSetList.get_num());
             assert (descrSetList(i).set == set);
 
             priv_descrset_getElemInfo (i, out_binding, out_type, out_arraySize, out_usage);
@@ -1112,11 +1112,11 @@ void SPVReflect::printInfo (gos::UTF8String &out) const
         << "= VERTEX DECLARATION                           =\n"
         << "================================================\n";
     {
-        if (0 == vtxDeclList.getNElem())
+        if (0 == vtxDeclList.get_num())
             out << "no info!\n";
         else
         {
-            for (u32 i=0; i<vtxDeclList.getNElem(); i++)
+            for (u32 i=0; i<vtxDeclList.get_num(); i++)
             {
                 out << utils::enumToString (vtxDeclList(i).fmt);
                 out.fillRowUntilColumn (8);
@@ -1166,11 +1166,11 @@ void SPVReflect::printInfo (gos::UTF8String &out) const
         << "= DESCRIPTOR SETs                              =\n"
         << "================================================\n";
 
-    if (0 == descrSetList.getNElem())
+    if (0 == descrSetList.get_num())
         out << "no info!\n";
     else
     {
-        for (u32 i=0; i<descrSetList.getNElem(); i++)
+        for (u32 i=0; i<descrSetList.get_num(); i++)
         {
             u8 binding;
             eGPUDescriptrorType vktype;

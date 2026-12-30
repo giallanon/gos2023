@@ -380,10 +380,10 @@ namespace gos
             void    deleteAll()                     
                     { 
                         timeToCheckIfPurgeIsNeeded_msec=u64MAX; 
-                        for (u32 i=0; i<list.getNElem(); i++)
+                        for (u32 i=0; i<list.get_num(); i++)
                         { 
                             TempBuilder *b = list[i];
-                            GOSDELETE(gos::getScrapAllocator(), b); 
+                            GOSDELETE_AND_NULL(gos::getScrapAllocator(), b); 
                         } 
                         list.reset();
                     }

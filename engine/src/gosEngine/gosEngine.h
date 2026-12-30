@@ -57,8 +57,9 @@ namespace gos
 		};
 
 	public:
-		gos::GPU                *gpu;
-		gos::input::Context     *inputCtx;
+		gos::GPU                	*gpu;
+		gos::input::ContextStack	*input_ctx_stack;
+		gos::input::Context     	*input_ctx_global;
 
 	public:
 							Engine();
@@ -84,13 +85,25 @@ namespace gos
 		 *			che actionID si riferisca ad un bottone o ad un asse
 		 */		
 		bool                            inputEvent_getNext (InputEvent *out);
+		void							inputEvent_go_back_one_event();
 		const input::MouseStatus*       inputEvent_getMouseStatus() const;
 		const input::sButtonModifier*   inputEvent_getBtnModifier() const;
 		input::eButtonStatus			inputEvent_getBtnStatus() const;
 
+		/* @brief	mouse_mode
+		 *			Se mouse mode == ABSOLUTE, allora il cursore di default viene mostrato e gli eventi di input relativi agli assi x,y
+		 *			del mouse sono considerati assoluti (e muovono il puntatore del mouse).
+		 *			Se mouse mode == RELATIVE, il cursore e' nascosto, gli input sono relativi e il puntatore non viene mosso */		 
 		input::eMouseMode   mouse_get_mode() const;
 		void			    mouse_set_mode (input::eMouseMode mode);
-		
+
+
+		/* @brief	GUI_input...
+		 *			Se abilitato, viene automaticamente attivato l'input_ctx relativo alla GUI*/
+		void 		GUI_input_toggle();
+		void 		GUI_input_enable(bool b=true);
+		void 		GUI_input_disable()												{ GUI_input_enable(false); }
+		bool 		GUI_input_is_enabled() const;
 
 		//============================= rendering
 					template<class ERENDERER>
@@ -195,6 +208,7 @@ namespace gos
 
 
 	private:
+		void			priv_setup_input_ctx();
 		bool			priv_setup_renderPipe();
 
 		void			priv_modelinst_applyTransform_ric (const gos::Bone *model_listof_bones, gos::Bone *listof_bones, u32 boneIndex, const mat4x4f &parent_matW) const;
@@ -222,6 +236,7 @@ namespace gos
 		TextureH					handle_texture_bianca;
 		engine::RenderPipe			renderPipe;
 		gui::Renderer				*gui_renderer;
+		
 
 	//============= res 2 =============
 	private:
@@ -330,7 +345,7 @@ namespace gos
 								
 							//asset e' ready di default visto che dipendde unicamente dai suoi figli
 							res2::change_state (&asset->base, res2::eStatus::ready, "created");
-							res2_known_assetUID_HashMap.insertIfNotExists (assetUID, hh);	
+							res2_known_assetUID_HashMap.insert_if_not_exists (assetUID, hh);	
 
 							asset_logger->inc_indent();
 							{
@@ -434,7 +449,7 @@ namespace gos
 							
 							res->base.UID = signatureUID;
 							res2::change_state (&res->base, res2::eStatus::unloaded, "created");
-							res2_known_signatureUID_HashMap.insertIfNotExists (signatureUID, hh);
+							res2_known_signatureUID_HashMap.insert_if_not_exists (signatureUID, hh);
 							return res;
 						}		
 	

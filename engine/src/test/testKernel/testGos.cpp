@@ -1082,7 +1082,7 @@ namespace test12_hash_map
     bool isMapSorted (const gos::FastHashMap<u32, u32> &map)
     {
         auto *list = map._queryList();
-        for (u32 i = 1; i < list->getNElem(); i++)
+        for (u32 i = 1; i < list->get_num(); i++)
         {
             if (list->queryElem(i-1).key >= list->queryElem(i).key)
                 return false;
@@ -1093,7 +1093,7 @@ namespace test12_hash_map
          template<class T>
     bool isSorted (const gos::FastArray<T> &list)
     {
-        const u32 n = list.getNElem();
+        const u32 n = list.get_num();
         
         for (u32 i = 1; i < n; i++)
         {
@@ -1122,27 +1122,27 @@ namespace test12_hash_map
         }
 
         u64 timer_started_usec = gos::getTimeSinceStart_usec();
-        for (u32 i = 0; i < numeri.getNElem(); i++)
+        for (u32 i = 0; i < numeri.get_num(); i++)
         {
             const u32 r = numeri(i);
-            map.insertIfNotExists(r, r);
+            map.insert_if_not_exists(r, r);
         }
         printf ("time elapsed (map): %" PRIu64 "us\n", gos::getTimeSinceStart_usec() - timer_started_usec);
 
         timer_started_usec = gos::getTimeSinceStart_usec();
-        for (u32 i = 0; i < numeri.getNElem(); i++)
+        for (u32 i = 0; i < numeri.get_num(); i++)
         {
             const u32 r = numeri(i);
-            sortedList.insertIfNotExists(r);
+            sortedList.insert_if_not_exists(r);
         }
         printf ("time elapsed (list): %" PRIu64 "us\n", gos::getTimeSinceStart_usec() - timer_started_usec);
 
         TEST_ASSERT (true == isMapSorted(map));
         TEST_ASSERT (true == isSorted<u32>(*sortedList._queryList()));
-        TEST_ASSERT (map.getNElem() == sortedList.getNElem());
+        TEST_ASSERT (map.get_num() == sortedList.get_num());
 
 
-        for (u32 i = 0; i < numeri.getNElem(); i++)
+        for (u32 i = 0; i < numeri.get_num(); i++)
         {
             const u32 r = numeri(i);
             map.remove(r);
@@ -1150,19 +1150,19 @@ namespace test12_hash_map
 
             TEST_ASSERT (true == isMapSorted(map));
             TEST_ASSERT (true == isSorted<u32>(*sortedList._queryList()));
-            TEST_ASSERT (map.getNElem() == sortedList.getNElem());
+            TEST_ASSERT (map.get_num() == sortedList.get_num());
         }
-        TEST_ASSERT(map.getNElem() == 0);
-        TEST_ASSERT(sortedList.getNElem() == 0);
+        TEST_ASSERT(map.get_num() == 0);
+        TEST_ASSERT(sortedList.get_num() == 0);
 
 
         map.reset();
-        map.insertIfNotExists (1, 1);
-        map.insertIfNotExists (2, 1);
-        map.insertIfNotExists (4, 1);
-        map.insertIfNotExists (5, 1);
-        map.insertIfNotExists (8, 1);
-        map.insertIfNotExists (6, 1);
+        map.insert_if_not_exists (1, 1);
+        map.insert_if_not_exists (2, 1);
+        map.insert_if_not_exists (4, 1);
+        map.insert_if_not_exists (5, 1);
+        map.insert_if_not_exists (8, 1);
+        map.insert_if_not_exists (6, 1);
         TEST_ASSERT (true == isMapSorted(map));
 
         return 0;

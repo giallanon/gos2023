@@ -43,9 +43,9 @@ void Scene::query (geom::Camera3 &cam, ent::UniqueList *out_list, bool bClearLis
     if (bClearList)
         out_list->reset();
 
-    for (u32 i=0; i<entityList.getNElem(); i++)
+    for (u32 i=0; i<entityList.get_num(); i++)
     {
-        out_list->insertIfNotExists(entityList(i));
+        out_list->insert_if_not_exists(entityList(i));
     }
 }
 

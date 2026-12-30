@@ -845,7 +845,7 @@ bool asset2::dependency_get_requireBy_list (DBContext &ctx, const asset2::UID &u
     {
         UID childUID;
         childUID._uid = rst.getValAsU64(0);
-        out->insertIfNotExists (childUID);
+        out->insert_if_not_exists (childUID);
 
         if (!dependency_get_requireBy_list (ctx, childUID, false, out))
             return false;

@@ -46,7 +46,7 @@ namespace gos
 						/* append funziona come write solo che aggiorna [in_out_offset] */
 						
 		u32				getTotalSizeAllocated() const																			{ return allocatedSize; }
-		Allocator*	    getAllocator() const																					{ return allocator; }
+		Allocator*	    get_allocator() const																					{ return allocator; }
 
 
 		bool			copyFrom (const BufferLinear &src, u32 srcOffset, u32 nBytesToCopy, u32 dstOffset, bool bCangrow=true);

@@ -99,7 +99,7 @@ namespace gos
 							UID childUID;
 							childUID._uid = rst.getValAsU64(0);
 							if (filterFn(childUID))
-								out->insertIfNotExists (childUID);
+								out->insert_if_not_exists (childUID);
 						}
 
 						rst.rewind();

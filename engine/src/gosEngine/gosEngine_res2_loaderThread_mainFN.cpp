@@ -222,7 +222,7 @@ void LoaderThread::run (void *paramsIN)
 
 
 		//richieste pendenti di load
-		while (pending_msgList.getNElem() && num_load_request_pending < TOO_MANY_LOAD_PENDING)
+		while (pending_msgList.get_num() && num_load_request_pending < TOO_MANY_LOAD_PENDING)
 		{
 			thread::sMsg msg;
 			pending_msgList.pop(&msg);
@@ -267,12 +267,12 @@ void LoaderThread::run (void *paramsIN)
     {
         if (NULL != res_loaderList[i])
         {
-            GOSDELETE(localAllocator, res_loaderList[i]);
+            GOSDELETE_AND_NULL(localAllocator, res_loaderList[i]);
             res_loaderList[i] = NULL;
         }
     }
 
     //free dell'allocator
-    GOSDELETE(gos::getSysHeapAllocator(), localAllocator);
+    GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), localAllocator);
 }
 

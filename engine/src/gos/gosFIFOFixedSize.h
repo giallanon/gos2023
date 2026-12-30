@@ -20,7 +20,7 @@ namespace gos
 
 		void				reset()									{ iPush = iPop = 0; numElem = 0; }
 
-		bool				isEmpty() const							{ return (numElem == 0); }
+		bool				is_empty() const							{ return (numElem == 0); }
 
 		void				push (const T &val)
 							{
@@ -37,7 +37,7 @@ namespace gos
 								}
 								else
 								{
-									assert (isEmpty() || (!isEmpty() && iPush != iPop) );
+									assert (is_empty() || (!is_empty() && iPush != iPop) );
 									blob[iPush++] = val;
 									if (iPush == N)
 										iPush = 0;
@@ -55,7 +55,7 @@ namespace gos
 		bool				pop (T *out_val)
 							{
 								assert (NULL != out_val);
-								if (isEmpty())
+								if (is_empty())
 									return false;
 								*out_val = blob[iPop++];
 								if (N == iPop)
@@ -67,13 +67,13 @@ namespace gos
 
 		bool				top (T *out_val) const
 							{
-								if (isEmpty())
+								if (is_empty())
 									return false;
 								*out_val = blob[iPop];
 								return true;
 							}
 
-		u32 				getNElem() const 						{ return numElem; }							
+		u32 				get_num() const 						{ return numElem; }							
 
 	private:
 		u16					iPush;	//indice dove viene inserito il push

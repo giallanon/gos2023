@@ -142,7 +142,7 @@ namespace gos
 						template<typename LAMBDA>
 		void			bubbleSort (LAMBDA&& cmpFn)
 						{
-							u32 n = getNElem();
+							u32 n = get_num();
 							if (n < 2)
 								return;
 
@@ -169,7 +169,7 @@ namespace gos
 /*						
 		void			bubbleSort (BubblesortFn cmpFn)
 						{
-							u32 n = getNElem();
+							u32 n = get_num();
 							if (n < 2)
 								return;
 
@@ -195,9 +195,9 @@ namespace gos
 						}
 */
 						//===================== query
-		u32				getNElem()	const										{ return nElem; }
+		u32				get_num()	const										{ return nElem; }
 		u32				getNAllocatedElem() const								{ assert (nallocati*sizeof(T) <= memBlock.getTotalSizeAllocated()); return nallocati; }
-		Allocator*		getAllocator() const									{ return memBlock.getAllocator(); }
+		Allocator*		get_allocator() const									{ return memBlock.get_allocator(); }
 
 				
 

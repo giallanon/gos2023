@@ -17,11 +17,16 @@ namespace gos
 		class Glob
 		{
 		public:
-							Glob()							{ allocator = NULL; }
-							~Glob()							{ unsetup(); }
+							Glob()													{ allocator = NULL; }
+							~Glob()													{ unsetup(); }
 
 			bool			setup(Allocator *allocator, u16 atlas_dim, gos::Engine *engine);
 			void 			unsetup();
+
+			bool			input_is_enabled() const								{ return is_input_enabled; }
+			void			input_enable(bool b=true);
+			void			input_disable()										 	{ input_enable(false); }
+			void 			input_toggle();
 
 			FontFamily*		font_family_create (const char *family_name, const char *filename_regular_font);
 			FontFamily*		font_family_get_by_name (const char *family_name);
@@ -68,12 +73,16 @@ namespace gos
 		private:
 			void 			priv_handle_resolve();
 			u32 			priv_add_white_image_to_atlas();
+			void 			priv_setup_input();
 			
 		private:
 			Allocator				*allocator;
 			gos::Engine				*eng;
 			Atlas					atlas;
 			u32						atlas_last_time_updated;
+			input::Context     		*input_ctx;
+			bool					is_input_enabled;
+
 			FastArray<FontFamily*>	font_family;
 			FastArray<Font>			font_list;
 			TextureH				handle_texture_atlas;
