@@ -29,14 +29,8 @@ namespace gos
 			u16	atlas_height;
 			
 			i16	char_x0;	//posizionamento del char rispetto alla baseline
-			i16	char_y0;
-			i16	char_x1;
 			i16	char_y1;
-
 			i16	advance_width;
-			i16	advance_height;
-			i16 left_side_bearing;
-			i16 top_side_bearing;
 		};		
 
 		struct Font

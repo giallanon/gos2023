@@ -160,7 +160,8 @@ u32 Atlas::character_get_or_alloc (UTF8Char c, FontData *font, u32 font_size, Ch
 	//recupera la bitmap del char
 	if (!font->get_char_bitmap (c, font_size, temp_char_buffer, TEMP_CHAR_BUFFER__DIMX, TEMP_CHAR_BUFFER__DIMY, out))
 	{
-		return u32MAX;
+		return character_get_or_alloc('?', font, font_size, out);
+		//return u32MAX;
 	}
 
 	//riservo spazio nell'atlas e ci copio il char

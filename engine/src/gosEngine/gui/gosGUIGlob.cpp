@@ -16,13 +16,11 @@ bool Glob::setup (Allocator *allocatorIN, u16 atlas_dim, gos::Engine *engine)
 	font_family.setup (allocator, 8);
 	font_list.setup (allocator, 8);
 	
-	stageHelper.setup(engine->gpu, atlas_dim * atlas_dim * 4);
-
 	//texture 8bit solo channel R in cui ci metto solo l'alpha channel
 	TexChannelSwizzle swizzle;
 	swizzle.r = swizzle.g = swizzle.b = eTexChannelSwizzle::ONE;
 	swizzle.a = eTexChannelSwizzle::RED;
-	eng->texture2D_create (atlas_dim, atlas_dim, 1, eImageFormat::U8_R, eMemAccessMode::shared_cpuW, NULL, &handle_texture_atlas, stageHelper, swizzle);
+	eng->texture2D_create (atlas_dim, atlas_dim, 1, eImageFormat::U8_R, eMemAccessMode::onGPU, NULL, &handle_texture_atlas, swizzle);
 
 	handleList.setup(allocator);
 	childThatNeedAResolve.setup (allocator, 128);
@@ -54,7 +52,6 @@ void Glob::unsetup()
 
 	object_delete (desktop->handle);
 	
-	stageHelper.unsetup();
 	eng->release(handle_texture_atlas);
 
 	atlas.unsetup();
@@ -292,20 +289,30 @@ void Glob::debug__save_atlas_to_TGA(const char *filename)
 #endif
 
 //***********************************************************
-void Glob::text_render__single_line (FontData *fd, u8 font_size, const char *str, RCharList *out, gos::BBox2 *out_bbox)
+void Glob::text_render__single_line (FontData *fd, u8 font_size, const char *strIN, RCharList *out, gos::BBox2 *out_bbox)
 {
 	assert (NULL != out_bbox);
 	out_bbox->set(0,0,0,0);
 
+	
+	const u8 SIZE_OF_A_SPACE = fd->get_size_of_a_space(font_size);
 	i16 pen_x = 0;
 	i16 pen_y = 0;	//baseline
 	
 
+	UTF8Char cur_char;
+	string::utf8::Iter iter;
+	iter.setup(strIN);
+
 	u32 prev_glyph_index = u32MAX;
-	u32 i=0;
-	while (str[i])
+	while (!(cur_char = iter.getCurChar()).isEOF())
 	{
-		const char cur_char = str[i++];
+		iter.advanceOneChar();
+		if (cur_char == ' ')
+		{
+			pen_x += SIZE_OF_A_SPACE;
+			continue;
+		}
 
 		CharInfo ci;
 		character_get (cur_char, fd, font_size, &ci);
@@ -517,12 +524,8 @@ void Glob::on__render(gui::Renderer *renderer)
 {
 	if (atlas_last_time_updated != atlas.get_last_time_updated())
 	{
-		atlas_last_time_updated = atlas.get_last_time_updated();
-		const TextureData *tex_data;
-		eng->get(handle_texture_atlas, &tex_data);
-		stageHelper.begin();
-		stageHelper.rawDataToTexture (atlas.get_alpha_buffer()->_bufferA, tex_data->texHandle, 0);
-		stageHelper.submit();
+		if (eng->texture2D_update_mipmap (handle_texture_atlas, atlas.get_alpha_buffer()->_bufferA, 0))
+			atlas_last_time_updated = atlas.get_last_time_updated();
 
 #ifdef _DEBUG
 		debug__save_atlas_to_TGA("@w/gui_atlas.tga");

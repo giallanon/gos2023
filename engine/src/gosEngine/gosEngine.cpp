@@ -53,7 +53,7 @@ void Engine::unsetup()
 	//manager vari
 	vtxBufferMan.unsetup();
 	idxBufferMan.unsetup();
-	stageHelper.unsetup();
+	localStageHelper.unsetup();
 
 	//res2 unsetup
 	{
@@ -117,7 +117,7 @@ bool Engine::setup (const InitParam &init_param)
 	engAllocator->setup (1024 * 1024 * 128); //128MB
 	this->allocator = engAllocator;
 
-	stageHelper.setup (gpu, 8192*8192);
+	localStageHelper.setup (gpu, 8192*8192);
 
 	//asset
 	{
@@ -295,15 +295,12 @@ bool Engine::priv_setup_renderPipe()
 		return false;
 	}
 
-	gpu::StageHelper stageHelper;
-	stageHelper.setup (gpu, 1024*1024);
-
 	//creo la "tex_bianca"
 	u16 dimx = 64;
 	u16 dimy = 64;
 	u8 *srcDATA = GOSALLOCT(u8*, gos::getScrapAllocator(), dimx*dimy*sizeof(u32));
 	memset (srcDATA, 0xFF, dimx*dimy*sizeof(u32));
-	priv_texture2D_create_ex (dimx, dimy, 1, eImageFormat::U8_RGBA, eMemAccessMode::onGPU, srcDATA, &handle_texture_bianca, stageHelper, engine::RenderPipe::SPECIAL_TEXTURE__BIANCA, TexChannelSwizzle());
+	priv_texture2D_create_ex (dimx, dimy, 1, eImageFormat::U8_RGBA, eMemAccessMode::onGPU, srcDATA, &handle_texture_bianca, engine::RenderPipe::SPECIAL_TEXTURE__BIANCA, TexChannelSwizzle());
 	GOSFREE(gos::getScrapAllocator(), srcDATA);
 
 	return true;
@@ -553,15 +550,15 @@ bool Engine::texture2D_createFromAsset (const char *rtname, TextureH *out_handle
 	return true;
 }
 
-bool Engine::texture2D_create (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, gpu::StageHelper &stageHelper, const TexChannelSwizzle &swizzle)
+bool Engine::texture2D_create (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, const TexChannelSwizzle &swizzle)
 {
-	if (priv_texture2D_create_ex (dimx, dimy, nMipMap, fmt, memAccessMode, srcDATA, out_handle, stageHelper, u32MAX, swizzle))
+	if (priv_texture2D_create_ex (dimx, dimy, nMipMap, fmt, memAccessMode, srcDATA, out_handle, u32MAX, swizzle))
 		return true;
 	logger::err ("Engine::texture2D_create() => can't create handle\n");
 	return false;
 }
 
-bool Engine::priv_texture2D_create_ex (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, gpu::StageHelper &stageHelper, u32 desired_texture_index, const TexChannelSwizzle &swizzle)
+bool Engine::priv_texture2D_create_ex (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, u32 desired_texture_index, const TexChannelSwizzle &swizzle)
 {
 	res2::Texture2d::Resource *res = res2MemManager.reserveT<res2::Texture2d::Resource> (out_handle);
 	if (NULL == res)
@@ -570,7 +567,7 @@ bool Engine::priv_texture2D_create_ex (u16 dimx, u16 dimy, u8 nMipMap, eImageFor
 		return false;
 	}
 	
-	if (!gpu->texture_create2D (dimx, dimy, nMipMap, fmt, memAccessMode, srcDATA, &res->data.texHandle, stageHelper, swizzle))
+	if (!gpu->texture_create2D (dimx, dimy, nMipMap, fmt, memAccessMode, srcDATA, &res->data.texHandle, localStageHelper, swizzle))
 	{
 		logger::err ("Engine::priv_texture2D_create_ex() => can't create texture\n");
 		return false;
@@ -581,7 +578,7 @@ bool Engine::priv_texture2D_create_ex (u16 dimx, u16 dimy, u8 nMipMap, eImageFor
 	return true;
 }
 
-bool Engine::texture2D_create (const gos::Image *im, u8 srcTextureNum, eMemAccessMode memAccessMode, TextureH *out_handle, gpu::StageHelper &stageHelper, const TexChannelSwizzle &swizzle)
+bool Engine::texture2D_create (const gos::Image *im, u8 srcTextureNum, eMemAccessMode memAccessMode, TextureH *out_handle, const TexChannelSwizzle &swizzle)
 {
 	res2::Texture2d::Resource *res = res2MemManager.reserveT<res2::Texture2d::Resource> (out_handle);
 	if (NULL == res)
@@ -590,7 +587,7 @@ bool Engine::texture2D_create (const gos::Image *im, u8 srcTextureNum, eMemAcces
 		return false;
 	}
 	
-	if (!gpu->texture_create2D (im, srcTextureNum, memAccessMode, &res->data.texHandle, stageHelper, swizzle))
+	if (!gpu->texture_create2D (im, srcTextureNum, memAccessMode, &res->data.texHandle, localStageHelper, swizzle))
 	{
 		logger::err ("Engine::priv_texture2D_create_ex() => can't create texture\n");
 		return false;
@@ -598,6 +595,21 @@ bool Engine::texture2D_create (const gos::Image *im, u8 srcTextureNum, eMemAcces
 
 	priv_texture2D__add_to_mega_array (&res->data);
 	res2::change_state (&res->base, res2::eStatus::ready, "created");
+	return true;
+}
+
+bool Engine::texture2D_update_mipmap (TextureH &handle, const void *srcDATA, u8 mip_map)
+{
+	const TextureData *tex_data;
+	if (!get(handle, &tex_data))
+	{
+		DBGBREAK;
+		return false;
+	}
+
+	localStageHelper.begin();
+	localStageHelper.rawDataToTexture (srcDATA, tex_data->texHandle, mip_map);
+	localStageHelper.submit();
 	return true;
 }
 
@@ -610,7 +622,7 @@ eRes2LoadResult Engine::res2__textureRes_callback_on_load (const res2::CallbackD
 	gos::Image image;
 	image.p = callback_data->user_data_pt;	
 
-	if (gpu->texture_create2D (&image, 0, eMemAccessMode::onGPU, &res->data.texHandle, stageHelper))
+	if (gpu->texture_create2D (&image, 0, eMemAccessMode::onGPU, &res->data.texHandle, localStageHelper))
 	{
 		priv_texture2D__add_to_mega_array(&res->data);
 		return eRes2LoadResult::success;
@@ -1166,7 +1178,7 @@ bool Engine::GPUShape_createFromAsset (const char *rtname, GPUShapeH *out_handle
 	return true;
 }
 
-bool Engine::GPUShape_create (const gos::Shape *shape, gpu::StageHelper &stageHelper, GPUShapeH *out_handle)
+bool Engine::GPUShape_create (const gos::Shape *shape, GPUShapeH *out_handle)
 {
 	res2::GPUShape::Resource *res = res2MemManager.reserveT<res2::GPUShape::Resource> (out_handle);
 	if (NULL == res)
@@ -1175,13 +1187,13 @@ bool Engine::GPUShape_create (const gos::Shape *shape, gpu::StageHelper &stageHe
 		return false;
 	}
 
-	priv_gpushape_build (shape, stageHelper, &res->data);
+	priv_gpushape_build (shape, &res->data);
 
 	res2::change_state (&res->base, res2::eStatus::ready, "created");
 	return true;
 }
 
-void Engine::priv_gpushape_build (const gos::Shape *shape, gpu::StageHelper &stageHelper, GPUShapeData *data)
+void Engine::priv_gpushape_build (const gos::Shape *shape, GPUShapeData *data)
 {
 	u32 byteNeeded;
 
@@ -1205,7 +1217,7 @@ void Engine::priv_gpushape_build (const gos::Shape *shape, gpu::StageHelper &sta
 		data->numIndices = shape->numIdx;
 	}
 
-	stageHelper.begin()
+	localStageHelper.begin()
 		.mem_to_buffer (shape->vtxBuffer, shape->numVtx * shape::calcSizeOfAVertex(shape->vtxLayout), data->vbHandle, data->alloc_vtxbuf_offset)
 		.mem_to_buffer (shape->idxBuffer, shape->numIdx * sizeof(u16), data->ibHandle, data->alloc_idxbuf_offset)
 		.submit();
@@ -1227,7 +1239,7 @@ eRes2LoadResult Engine::res2__gpushapeRes_callback_on_load (const res2::Callback
 		return eRes2LoadResult::fail;
 	}
 
-	priv_gpushape_build (&shape, stageHelper, &res->data);
+	priv_gpushape_build (&shape, &res->data);
 	shape::shapeFree (gos::getScrapAllocator(), &shape);
 	return eRes2LoadResult::success;
 }

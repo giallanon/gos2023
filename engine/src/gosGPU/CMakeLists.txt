@@ -45,7 +45,6 @@ utils/gosGPUMainLoop.h
 
 
 gosGPU_DescriptorPoolBuilder.cpp
-gosGPU_ImmediateTransferCmd.cpp
 gosGPU.cpp
 gosGPU.h
 gosGPUDescrSetInstanceWriter.cpp

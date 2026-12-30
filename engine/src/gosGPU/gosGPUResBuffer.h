@@ -25,23 +25,22 @@ namespace gos
             void            reset ()
                             {
                                 vkHandle = VK_NULL_HANDLE;
-                                _vkMemHandle = VK_NULL_HANDLE;
+                                mem_handle.pMemory = VK_NULL_HANDLE;
+								mem_handle.mem_allocated = 0;
 								memFlags = 0;
                                 mapped_host_pt = NULL;
                                 mapped_offset = 0;
                                 mapped_size = 0;
                                 bufferSize = 0;
                                 mode = eMemAccessMode::invalid;
-                                memoryAllocated = 0;
                             }
 
 
         public:
             VkBuffer        		vkHandle;
-            VkDeviceMemory  		_vkMemHandle;
+            VulkanMemHandle			mem_handle;
 			VkMemoryPropertyFlags	memFlags;
             eMemAccessMode   		mode;
-            u32             		memoryAllocated;
 
             u32             bufferSize;
             u32             mapped_offset;

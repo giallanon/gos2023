@@ -31,6 +31,23 @@ namespace gos
         unknown = 0xff
     };
 
+	struct VulkanMemHandle
+	{
+		VkDeviceMemory	pMemory;
+		u32				mem_allocated;
+		u8				heap_index;
+
+		void			set_invalid()	{ pMemory = VK_NULL_HANDLE; mem_allocated=0; heap_index=0xFF; }
+	};
+
+	struct VulkanMemAllocInfo
+	{
+		static constexpr u8 	NUM_MAX = 4;
+		VkMemoryAllocateInfo 	info[NUM_MAX];
+		VkMemoryPropertyFlags	mem_type[NUM_MAX];
+		void 					reset()			{ memset(info, 0, sizeof(info)); }
+	};
+
     struct sSwapChainInfo
     {
     public:
@@ -107,7 +124,7 @@ namespace gos
 		struct sMappedImage
 		{
             void            *host_image_pt; //questo punta direttamente al buffer con l'immagine
-			VkDeviceMemory  _vkMemHandle;
+			VulkanMemHandle	mem_handle;
             u64             size;
             u32             offset;
             u32             row_stride;

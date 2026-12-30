@@ -27,7 +27,7 @@ namespace land
 		void 	end();
 
 	private:
-		static constexpr u32 	NUM_MAX_CHUNK_INSTANCE = 4096;
+		static constexpr u32 	NUM_MAX_CHUNK_INSTANCE = 128; //4096;
 
 	private:
 		struct SBO_instance_data

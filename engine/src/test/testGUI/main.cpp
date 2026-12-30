@@ -34,7 +34,7 @@ int main()
 
 
 			div = desktop->add<gui::Div>(400, 15, 400, 30);
-			div->set_text("Heljo World");
+			div->set_text("Heljo World. \"L'aria in città, è molto sporca\"");
 
 
 			div = desktop->add<gui::Div>(100, 100, 100, 100);

@@ -14,6 +14,8 @@ namespace gos
     }
 
 	void	vulkanMemoryPropertyFlagsToString (const VkMemoryPropertyFlags flags, char *out_s, u32 sizeof_s);
+	void	vulkanBufferUsageFlagsToString (const VkBufferUsageFlags flags, char *out_s, u32 sizeof_s);
+	void	vulkanImageUsageFlagsToString (const VkImageUsageFlags flags, char *out_s, u32 sizeof_s);
 
     /*************************************************************
      * VulkanList

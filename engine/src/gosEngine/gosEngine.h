@@ -24,7 +24,6 @@ namespace gos
 	/****************
 	 * @brief   Engine
 	 * 
-	 *          <assetHub>   viene creato durante setup() e punta alla directory "data"v
 	 */
 	class Engine
 	{
@@ -76,14 +75,14 @@ namespace gos
 		bool				update();
 		u64					get_frame_num() const 						{ return frame_num; }
 
-			/* @brief	inputEvent_getNext
-			 *			Ritorna true fintanto che ci sono <InputEvent> in coda
-			 *			Dopo aver chiamato inputEvent_getNext(), sono valide anche inputEvent_getMouseStatus(), inputEvent_getBtnModifier()
-			 *			e inputEvent_getBtnStatus().
-			 *			inputEvent_getBtnStatus() ci dice se l'actionID e' stata premuta o rilasciata (nel caso ci sia di mezzo un bottone).
-			 *			inputEvent_getBtnModifier() invece riporta lo stato attuale dei bottoni speciali (ALT, CTRL) indipendentemente dal fatto
-			 *			che actionID si riferisca ad un bottone o ad un asse
-			 */		
+		/* @brief	inputEvent_getNext
+		 *			Ritorna true fintanto che ci sono <InputEvent> in coda
+		 *			Dopo aver chiamato inputEvent_getNext(), sono valide anche inputEvent_getMouseStatus(), inputEvent_getBtnModifier()
+		 *			e inputEvent_getBtnStatus().
+		 *			inputEvent_getBtnStatus() ci dice se l'actionID e' stata premuta o rilasciata (nel caso ci sia di mezzo un bottone).
+		 *			inputEvent_getBtnModifier() invece riporta lo stato attuale dei bottoni speciali (ALT, CTRL) indipendentemente dal fatto
+		 *			che actionID si riferisca ad un bottone o ad un asse
+		 */		
 		bool                            inputEvent_getNext (InputEvent *out);
 		const input::MouseStatus*       inputEvent_getMouseStatus() const;
 		const input::sButtonModifier*   inputEvent_getBtnModifier() const;
@@ -100,7 +99,6 @@ namespace gos
 		void		render (gos::gpu::SwapchainImg swapchainImg, GPUCmdBufferHandle cmdBufferHandl, gos::geom::Camera3 *cam);
 
 
-
 		//=============================
 		void            toggleFullscreen()                              			{ gpu->toggleFullscreen(); }
 		void            toggleVSync();
@@ -108,21 +106,22 @@ namespace gos
 
 		//============================= vtxBuffer
 		bool            vtxBuffer_create (u32 sizeInByte, eMemAccessMode mode, VtxBufferH *out_handle);
-		void            release (VtxBufferH &handle)															{ res2__release(handle); }
-		bool            get (VtxBufferH handle, const VtxBufferData **out)										{ return res2__get_or_schedule_loadT<res2::VtxBuffer>(handle, out, 0); }
+		void            release (VtxBufferH &handle)																		{ res2__release(handle); }
+		bool            get (VtxBufferH handle, const VtxBufferData **out)													{ return res2__get_or_schedule_loadT<res2::VtxBuffer>(handle, out, 0); }
 
 		//============================= idxBuffer
 		bool            idxBuffer_create (u32 sizeInByte, eMemAccessMode mode, IdxBufferH *out_handle);
-		void            release (IdxBufferH handle)																{ res2__release(handle); }
-		bool            get (IdxBufferH handle, const IdxBufferData **out)										{ return res2__get_or_schedule_loadT<res2::IdxBuffer>(handle, out, 0); }
+		void            release (IdxBufferH handle)																			{ res2__release(handle); }
+		bool            get (IdxBufferH handle, const IdxBufferData **out)													{ return res2__get_or_schedule_loadT<res2::IdxBuffer>(handle, out, 0); }
 
 		//============================= texture2D
 		bool            texture2D_createFromAsset (const char *runtimeName, TextureH *out_handle, res2::eLoadMode loadMode = res2::eLoadMode::onDemand);
-		bool            texture2D_create (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, gpu::StageHelper &stageHelper, const TexChannelSwizzle &swizzle = TexChannelSwizzle());
-		bool            texture2D_create (const gos::Image *im, u8 srcTextureNum, eMemAccessMode memAccessMode, TextureH *out_handle, gpu::StageHelper &stageHelper, const TexChannelSwizzle &swizzle = TexChannelSwizzle());
+		bool            texture2D_create (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, const TexChannelSwizzle &swizzle = TexChannelSwizzle());
+		bool            texture2D_create (const gos::Image *im, u8 srcTextureNum, eMemAccessMode memAccessMode, TextureH *out_handle, const TexChannelSwizzle &swizzle = TexChannelSwizzle());
 		void            release (TextureH &handle)																			{ res2__release(handle); }
 		bool            get (TextureH handle, const TextureData **out, u32 timeout_msec = 0)								{ return res2__get_or_schedule_loadT<res2::Texture2d>(handle, out, timeout_msec); }
-
+		bool 			texture2D_update_mipmap (TextureH &handle, const void *srcDATA, u8 mip_map=0);
+		
 		bool            get_texture_bianca (const TextureData **out)														{ return get(handle_texture_bianca, out, 0); }
 		TextureH		get_handle_texture_bianca()																			{ return handle_texture_bianca; }
 
@@ -146,9 +145,12 @@ namespace gos
 		void            release (PipelineH &handle)																				{ res2__release(handle); }
 		bool            get (PipelineH handle, const PipelineData **out, u32 timeout_msec = 0)									{ return res2__get_or_schedule_loadT<res2::Pipeline>(handle, out, timeout_msec); }
 
-		//============================= GPUShape
+		/*============================= GPUShape
+		 * Le GPUShape create vengono automaticamente bindate a VB e IB tramite <vtxBufferMan, idxBufferMan> utilizzando
+		 * il localStageHelper
+		 */
 		bool            GPUShape_createFromAsset (const char *runtimeName, GPUShapeH *out_handle, res2::eLoadMode loadMode = res2::eLoadMode::onDemand);
-		bool            GPUShape_create (const gos::Shape *shape, gpu::StageHelper &stageHelper, GPUShapeH *out_handle);
+		bool            GPUShape_create (const gos::Shape *shape, GPUShapeH *out_handle);
 		void            release (GPUShapeH &handle)																				{ res2__release(handle); }
 		bool            get (GPUShapeH handle, const GPUShapeData **out, u32 timeout_msec = 0)									{ return res2__get_or_schedule_loadT<res2::GPUShape>(handle, out, timeout_msec); }
 
@@ -201,9 +203,9 @@ namespace gos
 
 		void            priv_texture2D__add_to_mega_array (TextureData *data, u32 desired_index=u32MAX);
 		void            priv_texture2D__remove_from_mega_array (TextureData *data);
-		bool            priv_texture2D_create_ex (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, gpu::StageHelper &stageHelper, u32 desired_texture_index, const TexChannelSwizzle &swizzle);
+		bool            priv_texture2D_create_ex (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eMemAccessMode memAccessMode, const void *srcDATA, TextureH *out_handle, u32 desired_texture_index, const TexChannelSwizzle &swizzle);
 
-		void 			priv_gpushape_build (const gos::Shape *shape, gpu::StageHelper &stageHelper, GPUShapeData *data);
+		void 			priv_gpushape_build (const gos::Shape *shape, GPUShapeData *data);
 
 	private:
 		gos::Allocator				*allocator;
@@ -212,7 +214,7 @@ namespace gos
 		input::ResolvedEvtList		evtList;
 		engine::VtxBufferMan		vtxBufferMan;
 		engine::IdxBufferMan		idxBufferMan;
-		gpu::StageHelper			stageHelper;
+		gpu::StageHelper			localStageHelper;
 
 		gos::Logger					*asset_logger;
 		asset2::DBContext			asset_ctx;

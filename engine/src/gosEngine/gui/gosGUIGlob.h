@@ -77,7 +77,6 @@ namespace gos
 			FastArray<FontFamily*>	font_family;
 			FastArray<Font>			font_list;
 			TextureH				handle_texture_atlas;
-			gpu::StageHelper		stageHelper;
 			HandleList<GUIHandle,gui::Object*>	handleList;
 			FastArray<GUIHandle>	childThatNeedAResolve;
 			FastArray<GUIHandle>	childThatNeedAResolve2;

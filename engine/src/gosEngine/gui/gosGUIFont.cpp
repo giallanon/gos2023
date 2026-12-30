@@ -35,6 +35,14 @@ bool FontData::setup (Allocator *allocatorIN, const char *filename, bool is_bold
 	allocator = allocatorIN;
 	if (is_bold)	flag.set(FLAG__IS_BOLD);
 	if (is_italic)	flag.set(FLAG__IS_ITALIC);
+
+
+	//recupera la dimensione (non scalata) dello "spazio"
+	int glyph_index = stbtt_FindGlyphIndex (&fi, (int)' ');
+	int advanceWidth, leftSideBearing;
+	stbtt_GetGlyphHMetrics(&fi, glyph_index, &advanceWidth, &leftSideBearing);
+	size_of_a_space = (u16)advanceWidth;
+
 	return true;
 
 }
@@ -50,12 +58,20 @@ void FontData::unsetup()
 }
 
 //*************************************************
+u8 FontData::get_size_of_a_space(u8 font_size)
+{
+	priv_set_font_size(font_size);
+	return curent_size_of_a_space;
+}
+
+//*************************************************
 void FontData::priv_set_font_size (u8 size)
 {
 	if (current_font_size != size)
 	{
 		current_font_size = size;
 		font_scale = stbtt_ScaleForPixelHeight(&fi, size);
+		curent_size_of_a_space = (u8)(size_of_a_space * font_scale);
 	}
 }
 
@@ -82,7 +98,6 @@ bool FontData::get_char_bitmap (UTF8Char c, u8 font_size, u8 *out_buffer, u32 ou
 	int glyph_index = stbtt_FindGlyphIndex (&fi, (int)unicode);
 	if (0 == glyph_index)
 	{
-		DBGBREAK;
 		return false;
 	}
 	out->glyph_index = glyph_index;
@@ -95,7 +110,6 @@ bool FontData::get_char_bitmap (UTF8Char c, u8 font_size, u8 *out_buffer, u32 ou
 
 	if (out->atlas_width > out_buffer_dimx || out->atlas_height > out_buffer_dimy)
 	{
-		DBGBREAK;
 		return false;
 	}
 
@@ -105,19 +119,19 @@ bool FontData::get_char_bitmap (UTF8Char c, u8 font_size, u8 *out_buffer, u32 ou
 
 	stbtt_GetGlyphBox(&fi, glyph_index, &x0, &y0, &x1, &y1);
 	out->char_x0 = (i16)(x0 * font_scale);
-	out->char_y0 = (i16)(y0 * font_scale);
-	out->char_x1 = (i16)(x1 * font_scale);
+	//out->char_y0 = (i16)(y0 * font_scale);
+	// out->char_x1 = (i16)(x1 * font_scale);
 	out->char_y1 = (i16)(y1 * font_scale);
 
 	int advanceWidth, leftSideBearing;
 	stbtt_GetGlyphHMetrics(&fi, glyph_index, &advanceWidth, &leftSideBearing);
-	out->advance_width = (i16)(advanceWidth * font_scale);;
-	out->left_side_bearing = (i16)(leftSideBearing * font_scale);;
+	out->advance_width = (i16)(advanceWidth * font_scale);
+	// out->left_side_bearing = (i16)(leftSideBearing * font_scale);;
 
-	int advanceHeight, topSideBearing;
-	stbtt_GetGlyphVMetrics(&fi, glyph_index, &advanceHeight, &topSideBearing);	
-	out->advance_height = (i16)(advanceHeight * font_scale);
-	out->top_side_bearing = (i16)(topSideBearing * font_scale);
+	// int advanceHeight, topSideBearing;
+	// stbtt_GetGlyphVMetrics(&fi, glyph_index, &advanceHeight, &topSideBearing);	
+	// out->advance_height = (i16)(advanceHeight * font_scale);
+	// out->top_side_bearing = (i16)(topSideBearing * font_scale);
 
 	return true;
 }

@@ -24,7 +24,6 @@ namespace gos
         bool                    findBestDepthOnlyFormat (VkFormat *out_depthFormat) const;
         bool                    findBestDepthStencilFormat (VkFormat* out_depthStencilFormat) const;
         bool                    isImage2DFmtSupported (eImageFormat fmt, eImageTiling tiling) const;
-
         
         u32                     limits_get_maxSamplerAnisotropy() const             { return static_cast<u32>(phyDevInfo.deviceProperties.limits.maxSamplerAnisotropy); }
         
@@ -36,6 +35,12 @@ namespace gos
         u32                     limits_get_minStorageBufferOffsetAlignment() const  { return static_cast<u32>(phyDevInfo.deviceProperties.limits.minStorageBufferOffsetAlignment); }
         u32                     limits_get_maxStorageBufferRange() const            { return static_cast<u32>(phyDevInfo.deviceProperties.limits.maxStorageBufferRange); }
         u32                     limits_get_nonCoherentAtomSize() const              { return static_cast<u32>(phyDevInfo.deviceProperties.limits.nonCoherentAtomSize); }
+
+        //======================= query memory
+		u8						memory_heap__get_count() const						{ return (u8)phyDevInfo.vkMemoryProperties.memoryHeapCount; }
+		u64						memory_heap__get_size(u8 i) const					{ assert(i < memory_heap__get_count()); return mem_heap_list[i].size; }
+		bool					memory_heap__is_device_local(u8 i) const 			{ assert(i < memory_heap__get_count()); return (mem_heap_list[i].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) != 0; }
+		bool					memory_heap__have_mem_type(u8 i, bool host_visible, bool host_cached, bool host_coherent) const;
 
         //===================== queue
         void                    waitIdle()                                                                                                      { vkDeviceWaitIdle(vkDev); }
@@ -69,8 +74,8 @@ namespace gos
 
 
         //========================== memory
-        VkResult                memory_map (VkDeviceMemory vkMemHandle, u32 offset, u32 sizeInByte, VkMemoryMapFlags flags, void** out_p) const;
-        void                    memory_unmap (VkDeviceMemory vkMemHandle);
+        VkResult                memory_map (const VulkanMemHandle &mem_handle, u32 offset, u32 sizeInByte, VkMemoryMapFlags flags, void** out_p) const;
+        void                    memory_unmap (const VulkanMemHandle &mem_handle);
         void                    memory_invalidateRanges (u32 numRanges, const VkMappedMemoryRange *rangeList);
         void                    memory_flushRanges (u32 numRanges, const VkMappedMemoryRange *rangeList);
 
@@ -83,8 +88,8 @@ namespace gos
         void                    shader_delete (VkShaderModule vkHandle);
 
         //============================= images
-        bool                    image_create2D (u32 dimx, u32 dimy, u8 numMipMap, VkFormat fmt, eMemAccessMode memAccessMode, VkImageUsageFlags usage, VkImage *out_imagehandle, VkDeviceMemory *out_vkMemHandle, u32 *out_sizeInByte, VkMemoryPropertyFlags *out_memFlagUsed);
-        void                    image_delete (VkImage vkHandle, VkDeviceMemory vkMemHandle, u32 memoryAllocated);
+        bool                    image_create2D (u32 dimx, u32 dimy, u8 numMipMap, VkFormat fmt, eMemAccessMode memAccessMode, VkImageUsageFlags usage, VkImage *out_imagehandle, VulkanMemHandle *out_memHandle, VkMemoryPropertyFlags *out_memFlagUsed);
+        void                    image_delete (VkImage vkHandle, VulkanMemHandle &memHandle);
         void                    image_getSubresourceLayout (VkImage image, const VkImageSubresource *pSubresource, VkSubresourceLayout *pLayout) const;
 
 
@@ -95,8 +100,8 @@ namespace gos
         bool                    buffer_create (u32 sizeInByte, VkBufferUsageFlags usage, 
 												const VkMemoryPropertyFlags *memPropertiesList, u32 num_memPropList,
                                                 bool bCanBeUsedBy_gfxQ, bool bCanBeUsedBy_computeQ, bool bCanBeUsedBy_transferQ,
-                                                VkBuffer *out_vkBufferHandle, VkDeviceMemory *out_vkMemHandle, u32 *out_realMemAllocated, VkMemoryPropertyFlags *out_memFlagUsed);
-        void                    buffer_delete (VkBuffer vkBufferHandle, VkDeviceMemory vkMemHandle, u32 realMemAllocated);
+                                                VkBuffer *out_vkBufferHandle, VulkanMemHandle *out_memHandle, VkMemoryPropertyFlags *out_memFlagUsed);
+        void                    buffer_delete (VkBuffer vkBufferHandle, VulkanMemHandle &memHandle);
 
         //=============================  descriptor
         VkResult                descPool_create (const VkDescriptorPoolCreateInfo &creat, VkDescriptorPool *out);
@@ -123,20 +128,33 @@ namespace gos
 
     private:
         static constexpr u8 NUM_MAX_QFAMILY = static_cast<u8>(eGPUQueueFamily::_NUM);
+		static constexpr u8 MEM_HEAPS__NUM_MAX = 16;
+
+	private:
+		struct sMemHeapInfo
+		{
+			u64						size;
+			u64						cur_allocated;
+			u64						max_allocated;
+			VkMemoryHeapFlags		flags;
+			u32						num_mem_type;
+			VkMemoryPropertyFlags	mem_types[VK_MAX_MEMORY_TYPES];
+		};
 
     private:
         void                priv_reset();
         u8                  priv_from_family_to_index (eGPUQueueFamily type) const          { return map_qfamily_to_q[static_cast<u8>(type)]; }
         void                priv_addNativeQFamily (eGPUQueueFamily familyType, u32 familyIndex);
-        bool                priv_getMemoryType (uint32_t typeBits, const VkMemoryPropertyFlags *memPropertiesList, u32 num_memPropList, u32 *out_index, VkMemoryPropertyFlags *out_canBeNULL_memFlagUsed);
-        bool                priv_allocMemory (const VkMemoryAllocateInfo *pAllocateInfo, VkDeviceMemory *pMemory, const char *debug_from_who);
-		bool                priv__do_allocMemory (const VkMemoryAllocateInfo *pAllocateInfo, VkDeviceMemory *pMemory, const char *debug_from_who);
-        void                priv_freeMemory (VkDeviceMemory memory, u64 memSize);
-		void                priv__do_freeMemory (VkDeviceMemory memory, u64 memSize);
+        bool                priv_get_allocation_info (uint32_t typeBits, u64 mem_size, const VkMemoryPropertyFlags *memPropertiesList, u32 num_memPropList, VulkanMemAllocInfo *out);
+        bool                priv_allocMemory (const VulkanMemAllocInfo &memAllocInfo, VulkanMemHandle *out_handle, VkMemoryPropertyFlags *out_memFlagUsed, const char *debug_from_who, const char *debug_usage);
+		bool                priv__do_allocMemory (const VulkanMemAllocInfo &memAllocInfo, VulkanMemHandle *out_handle, VkMemoryPropertyFlags *out_memFlagUsed, const char *debug_from_who, const char *debug_usage);
+        void                priv_freeMemory (VulkanMemHandle &handle);
+		void                priv__do_freeMemory (VulkanMemHandle &handle);
 
     private:
         sPhyDeviceInfo      phyDevInfo;
         VkDevice            vkDev;
+		sMemHeapInfo		mem_heap_list[MEM_HEAPS__NUM_MAX];
         u64                 memory_maxAllocated;
         u64                 memory_curAllocated;
         VulkanQFamily       qfamilyList[NUM_MAX_QFAMILY];

@@ -20,24 +20,22 @@ namespace gos
             void            reset ()
                             {
                                 vkHandle = VK_NULL_HANDLE;
-                                _vkMemHandle = VK_NULL_HANDLE;
+                                mem_handle.set_invalid();
 								memFlags = 0;
                                 view = VK_NULL_HANDLE;
                                 dimx = dimy = 0;
                                 nMipMap = 0;
                                 nArray = 0;
-                                memoryAllocated = 0;
 								fmt = eImageFormat::U8_RGBA;
                             }
 
 
         public:
             VkImage         vkHandle;
-            VkDeviceMemory      _vkMemHandle;
+            VulkanMemHandle	mem_handle;
 			VkMemoryPropertyFlags	memFlags;
             VkImageView     view;
 
-			u32             memoryAllocated;
             u16             dimx;
             u16             dimy;
             u8              nMipMap;
