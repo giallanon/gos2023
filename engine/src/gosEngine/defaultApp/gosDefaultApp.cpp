@@ -96,8 +96,6 @@ void DefaultApp::run (gos::Engine *engineIN, bool start_with_gui_input)
 	input_ctx_game = GOSNEW(allocator, input::Context)("game");
 	{
 		(*input_ctx_game)
-			.action_add ("toggle_GUI_input")
-		
 			.action_add ("move_forward")
 			.action_add ("move_backward")
 			.action_add ("strafe_left")
@@ -113,8 +111,7 @@ void DefaultApp::run (gos::Engine *engineIN, bool start_with_gui_input)
 			.action_add ("speed++")
 			.action_add ("speed--");
 			
-		input_ctx_game->action_bind_to_btn ("toggle_GUI_input", input::eOrigin::keyboard, GLFW_KEY_TAB, input::eButtonStatus::pressed);
-		
+	
 		input_ctx_game->action_bind_to_btn ("move_forward", input::eOrigin::keyboard, GLFW_KEY_W, input::eButtonStatus::both);
 		input_ctx_game->action_bind_to_btn ("move_backward", input::eOrigin::keyboard, GLFW_KEY_S, input::eButtonStatus::both);
 		input_ctx_game->action_bind_to_btn ("strafe_left", input::eOrigin::keyboard, GLFW_KEY_A, input::eButtonStatus::both);
@@ -153,10 +150,6 @@ void DefaultApp::default_handle_input ()
 		{
 		default:
 			on__handle_input(ev);
-			break;
-
-		case COMPILE_TIME_STR_CRC32("toggle_GUI_input"):
-			engine->GUI_input_toggle();
 			break;
 
 		case COMPILE_TIME_STR_CRC32("toggle_ctrl_mode"):

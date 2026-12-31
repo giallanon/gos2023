@@ -63,7 +63,8 @@ void Window::mouse_set_mode (eMouseMode mode)
     }
     else
     {
-        glfwSetInputMode (glfwHandle, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+        //glfwSetInputMode (glfwHandle, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+		glfwSetInputMode (glfwHandle, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
         mouseMode = eMouseMode::relative;
     }
 }
@@ -193,7 +194,8 @@ void GOSInputWindow_resize_callback (GLFWwindow* window, int w, int h)
 //************************************
 void GOSInputWindow_mouse_movement_callback (GLFWwindow* window, double xpos, double ypos)
 {
-    input::Window *win = reinterpret_cast<input::Window*> (glfwGetWindowUserPointer(window));
+	input::Window *win = reinterpret_cast<input::Window*> (glfwGetWindowUserPointer(window));
+
 	const i32 x = (i32)xpos;
 	if (x != win->lastMouseX)
 	{

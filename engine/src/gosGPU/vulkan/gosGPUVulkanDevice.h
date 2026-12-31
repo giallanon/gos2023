@@ -67,7 +67,7 @@ namespace gos
         bool                    fence_isSignaled  (const VkFence fenceHandle);
 
         //========================== swapchain
-        bool                    swapchain_create (const VkSurfaceKHR &vkSurfaceKHR, bool bVSync, sSwapChainInfo *out);
+        bool                    swapchain_create (GLFWwindow *glwfWindow, const VkSurfaceKHR &vkSurfaceKHR, bool bVSync, sSwapChainInfo *out);
         void                    swapchain_delete (sSwapChainInfo &s);
         VkResult                swapChain_acquireImage (sSwapChainInfo &swapchain, u64 timeout_ns, VkSemaphore semaphore, VkFence fence, u32 *out_imageIndex);
         VkResult                swapChain_present (sSwapChainInfo &swapchain, const VkSemaphore *semaphoreHandleList, u32 semaphoreCount, u32 imageIndex);

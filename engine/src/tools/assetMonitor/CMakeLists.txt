@@ -24,6 +24,17 @@ add_executable(${BINARY_OUTPUT_FILENAME}
 main.cpp
 )
 
+ #====================================================
+# info a video
+message(" ")
+message(" ")
+message("GIXINFO: prj name = ${PROJECT_NAME} v${PROJECT_VERSION}")
+message("         prj src dir = ${PROJECT_SOURCE_DIR}")
+message("         current config = ${CMAKE_BUILD_TYPE}")
+message("         ouput file = ${BINARY_OUTPUT_FILENAME}")
+get_target_property(MAIN_CFLAGS ${BINARY_OUTPUT_FILENAME} COMPILE_OPTIONS)
+message("         compiler flags: ${MAIN_CFLAGS}")
+
 #====================================================
 # additional include path
 include_directories(${PROJECT_SOURCE_DIR}/../../gos)
@@ -35,11 +46,11 @@ include_directories(${PROJECT_SOURCE_DIR}/../../gosImage)
 include_directories(${PROJECT_SOURCE_DIR}/../../gosGPU)
 include_directories(${PROJECT_SOURCE_DIR}/../../gosAsset2)
 include_directories(${PROJECT_SOURCE_DIR}/../../gosDB)
-include_directories(${PROJECT_SOURCE_DIR}/../../external/glfw-3.3.8/include)
+include_directories(${PROJECT_SOURCE_DIR}/../../external/${GOS__GLWF_DIR}/include)
 
 #====================================================
 # additional library to be linked
-set(LIBRARY_LIST "gosAsset2;gosGPU;gosDB;gosImage;gosInput;gosShape;gosGeom;gosMath;gos;glfw3")
+set(LIBRARY_LIST "gosAsset2;gosGPU;gosDB;gosImage;gosInput;gosShape;gosGeom;gosMath;gos;${GOS__GLWF_DIR}")
 foreach(libName IN LISTS LIBRARY_LIST)
     makeLibraryName(finalLibNameAndPath ${libName})
     message("         linking additional libray [${libName}] => ${finalLibNameAndPath}")

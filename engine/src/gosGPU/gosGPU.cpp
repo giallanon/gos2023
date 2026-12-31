@@ -349,7 +349,7 @@ bool GPU::priv_initVulkan (eVulkanVersion vulkanVersion)
 	swapchain.reset();
 	if (VK_NULL_HANDLE != vkSurfaceKHR)
 	{
-		if (!vulkan.swapchain_create (vkSurfaceKHR, vSync, &swapchain))
+		if (!vulkan.swapchain_create (mainWindow.getGLF(), vkSurfaceKHR, vSync, &swapchain))
 		{
 			gos::logger::err ("can't create swap chain\n");
 			return false;
@@ -570,7 +570,7 @@ bool GPU::priv_swapChain_recreate ()
 	
 
 	//ricreazione swap chain
-	if (!vulkan.swapchain_create (vkSurfaceKHR, vSync, &swapchain))
+	if (!vulkan.swapchain_create (mainWindow.getGLF(), vkSurfaceKHR, vSync, &swapchain))
 	{
 		gos::logger::err ("can't create swap chain\n");
 		ret = false;

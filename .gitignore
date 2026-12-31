@@ -162,3 +162,7 @@ engine/bin/testGUI/writable/gui_atlas.tga
 engine/bin/land20260814/writable/gui_atlas.tga
 
 engine/bin/testRes2/writable/gui_atlas.tga
+
+engine/src/external/glfw-3.5.1/docs/
+
+engine/src/external/glfw-3.5.1/examples/

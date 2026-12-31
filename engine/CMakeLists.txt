@@ -150,8 +150,14 @@ endfunction()
 
 
 #====================================================
+# GLWF
+#set(GOS__GLWF_DIR "glfw-3.3.8")
+set(GOS__GLWF_DIR "glfw-3.5.1")
+
+
+#====================================================
 # sotto progetti
-add_subdirectory(${PROJECT_SOURCE_DIR}/src/external/glfw-3.3.8)
+add_subdirectory(${PROJECT_SOURCE_DIR}/src/external/${GOS__GLWF_DIR})
 add_subdirectory(${PROJECT_SOURCE_DIR}/src/gos)
 add_subdirectory(${PROJECT_SOURCE_DIR}/src/gosMath)
 add_subdirectory(${PROJECT_SOURCE_DIR}/src/gosDB)

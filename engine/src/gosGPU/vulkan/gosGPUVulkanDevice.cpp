@@ -397,7 +397,7 @@ bool VulkanDevice::isImage2DFmtSupported (eImageFormat fmtIN, eImageTiling tilin
 }
 
 //*********************************************
-bool VulkanDevice::swapchain_create (const VkSurfaceKHR &vkSurfaceKHR, bool bVSync, sSwapChainInfo *out)
+bool VulkanDevice::swapchain_create (GLFWwindow *glwfWindow, const VkSurfaceKHR &vkSurfaceKHR, bool bVSync, sSwapChainInfo *out)
 {
 	assert (VK_NULL_HANDLE != vkSurfaceKHR);
 
@@ -409,7 +409,21 @@ bool VulkanDevice::swapchain_create (const VkSurfaceKHR &vkSurfaceKHR, bool bVSy
 	gos::Allocator *allocator = gos::getScrapAllocator();
 
 	VkSurfaceCapabilitiesKHR vkSurfCapabilities;
-	vkGetPhysicalDeviceSurfaceCapabilitiesKHR(phyDevInfo.vkDev, vkSurfaceKHR, &vkSurfCapabilities);
+	if (VK_SUCCESS != vkGetPhysicalDeviceSurfaceCapabilitiesKHR(phyDevInfo.vkDev, vkSurfaceKHR, &vkSurfCapabilities))
+	{
+		logger::err ("error querying vkGetPhysicalDeviceSurfaceCapabilitiesKHR()\n");
+		return false;
+	}
+
+	if (u32MAX == vkSurfCapabilities.currentExtent.width || u32MAX == vkSurfCapabilities.currentExtent.height)
+	{
+		int width, height;
+    	glfwGetFramebufferSize(glwfWindow, &width, &height);		
+		vkSurfCapabilities.currentExtent.width = (u32)width;
+		vkSurfCapabilities.currentExtent.height = (u32)height;
+	}
+
+
 	gos::logger::log_3 ("surf capab\n");
 	gos::logger::inc_indent();
 	gos::logger::log_3 ("min/max image count:%d;%d\n", vkSurfCapabilities.minImageCount, vkSurfCapabilities.maxImageCount);

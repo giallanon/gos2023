@@ -97,12 +97,10 @@ void Div::virt_handle_captured_mouse (Engine *eng)
 			break;
 
 		case COMPILE_TIME_STR_CRC32("mouse_move_x_REL"):
-			//printf ("X-REL = %d\n", ev.value);
 			moveX(resolvedRectLocalCoord.x + ev.value);
 			break;
 
 		case COMPILE_TIME_STR_CRC32("mouse_move_y_REL"):
-			//printf ("Y-REL = %d\n", ev.value);
 			moveY(resolvedRectLocalCoord.y + ev.value);
 			break;
 

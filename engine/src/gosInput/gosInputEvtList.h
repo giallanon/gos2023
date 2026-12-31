@@ -35,6 +35,8 @@ namespace gos
 			bool	next (Iter &iter, input::EventID *out) const; 
 			void	go_back_one(Iter &iter) const;
 
+			u32 	get_num() const 											{ return nElem; }
+
 		private:
 			void	priv_doAddEvent (const EventID &eventID);
 		

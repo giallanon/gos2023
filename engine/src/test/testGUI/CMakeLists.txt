@@ -51,11 +51,11 @@ include_directories(${PROJECT_SOURCE_DIR}/../../gosGPU)
 include_directories(${PROJECT_SOURCE_DIR}/../../gosAsset2)
 include_directories(${PROJECT_SOURCE_DIR}/../../gosDB.h)
 include_directories(${PROJECT_SOURCE_DIR}/../../gosEngine)
-include_directories(${PROJECT_SOURCE_DIR}/../../external/glfw-3.3.8/include)
+include_directories(${PROJECT_SOURCE_DIR}/../../external/${GOS__GLWF_DIR}/include)
 
 #====================================================
 # additional library to be linked
-set(LIBRARY_LIST "gosEngine;gosGameUtils;gosAsset2;gosGPU;gosDB;gosImage;gosInput;gosShape;gosGeom;gosMath;gos;glfw3")
+set(LIBRARY_LIST "gosEngine;gosGameUtils;gosAsset2;gosGPU;gosDB;gosImage;gosInput;gosShape;gosGeom;gosMath;gos;${GOS__GLWF_DIR}")
 foreach(libName IN LISTS LIBRARY_LIST)
     makeLibraryName(finalLibNameAndPath ${libName})
     message("         linking additional libray [${libName}] => ${finalLibNameAndPath}")

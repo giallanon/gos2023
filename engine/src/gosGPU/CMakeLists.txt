@@ -85,7 +85,7 @@ message("         compiler flags: ${MAIN_CFLAGS}")
 #====================================================
 # additional include path
 # GLFW-3.38 library
-set(PATH_TO_GLFW "${PROJECT_SOURCE_DIR}/../external/glfw-3.3.8")
+set(PATH_TO_GLFW "${PROJECT_SOURCE_DIR}/../external/${GOS__GLWF_DIR}")
 include_directories(${PATH_TO_GLFW}/include)
 
 #===================================

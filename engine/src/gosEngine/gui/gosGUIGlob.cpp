@@ -607,9 +607,6 @@ void Glob::on__render(gui::Renderer *renderer)
 
 	renderer->begin(handle_texture_atlas);
 	desktop->internal_handle_render (gos::getTimeSinceStart_msec(), 0, 0, renderer, this, 255);
-	//renderer->add_quad(50, 50, 11, 13, 0, 0, 11, 13, ColorU32(0xFF00FF00));
-	//renderer->add_quad(0, 0, 1024, 1024, 0, 0, 11, 13, ColorU32(0xFF00FF00));
-
 	renderer->end();
 }
 

@@ -50,7 +50,10 @@ void EvtList::addAxleRelEvt (input::eOrigin origin, input::eAxle axle, input::eA
 void EvtList::priv_doAddEvent (const EventID &eventID)
 {
 	if (nElem >= nMaxElem)
+	{
+		DBGBREAK;
 		return;
+	}
 	list[nElem++] = eventID;
 	
 	//input::event_printInfo (eventID);

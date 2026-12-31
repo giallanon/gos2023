@@ -250,13 +250,15 @@ void Engine::priv_setup_input_ctx()
 			.action_add ("app_terminate")
 			.action_add ("toggle_fullscreen")
 			.action_add ("toggle_vsync")
-			.action_add ("show_all_actions");
+			.action_add ("show_all_actions")
+			.action_add ("toggle_GUI_input");
 
 		input_ctx_global->action_bind_to_btn ("app_terminate", input::eOrigin::keyboard, GLFW_KEY_Q, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LCTRL));
 		input_ctx_global->action_bind_to_btn ("app_terminate", input::eOrigin::window, GOS_BUTTON_WINDOW_CLOSE, input::eButtonStatus::pressed);
 		input_ctx_global->action_bind_to_btn ("toggle_fullscreen", input::eOrigin::keyboard, GLFW_KEY_ENTER, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LALT));
 		input_ctx_global->action_bind_to_btn ("toggle_vsync", input::eOrigin::keyboard, GLFW_KEY_BACKSPACE, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LALT));
 		input_ctx_global->action_bind_to_btn ("show_all_actions", input::eOrigin::keyboard, GLFW_KEY_F1, input::eButtonStatus::pressed, input::sButtonModifier(input::eButtonModifier::LCTRL, input::eButtonModifier::LSHIFT));
+		input_ctx_global->action_bind_to_btn ("toggle_GUI_input", input::eOrigin::keyboard, GLFW_KEY_TAB, input::eButtonStatus::pressed);
 	}
 
 	//ctx stack
@@ -380,6 +382,11 @@ bool Engine::inputEvent_getNext (InputEvent *out)
 		default:
 			return true;
 			break;
+
+		case COMPILE_TIME_STR_CRC32("toggle_GUI_input"):
+			GUI_input_toggle();
+			break;
+
 
 		case COMPILE_TIME_STR_CRC32("show_all_actions"):
 			input_ctx_stack->log_all_mapped_input();

@@ -448,6 +448,10 @@ void Container::priv_schedule_resolve_child_rect ()
 void Container::internal_resolve_child_rect()
 {
 #ifdef _DEBUG
+	#undef	DEBUG_SHOW_RESOLVED_CHILD
+#endif
+
+#ifdef DEBUG_SHOW_RESOLVED_CHILD
 	printf ("[%s] resolve child\n", name);
 #endif
 	flag.clear(FLAG__CHILDREN_NEED_RESOLVE);
@@ -534,8 +538,8 @@ void Container::internal_resolve_child_rect()
 			o->resolvedRectLocalCoord = newR;
 		}
 
-#ifdef _DEBUG
-	printf ("  child [%s] resolved: %d %d %d %d\n", o->name, o->resolvedRectLocalCoord.x, o->resolvedRectLocalCoord.y, o->resolvedRectLocalCoord.dimx, o->resolvedRectLocalCoord.dimx);
+#ifdef DEBUG_SHOW_RESOLVED_CHILD
+		printf ("  child [%s] resolved: %d %d %d %d\n", o->name, o->resolvedRectLocalCoord.x, o->resolvedRectLocalCoord.y, o->resolvedRectLocalCoord.dimx, o->resolvedRectLocalCoord.dimx);
 #endif
 	}
 }
