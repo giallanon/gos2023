@@ -385,7 +385,7 @@ void Map::apply_heightmap (const char *filename, land::Resol resol, f32 scaleY__
 	assert (px + dimx <= upd.mi->num_point_per_row);
 	assert (py + dimy <= upd.mi->num_point_per_row);
 
-	const u8 *rgba = image.getBuffer();
+	const u8 *rgba = image.get_buffer();
 	const u32 rgba_size_of_a_row = image.getW() * 4;
 	for (u32 y = 0; y < dimy; y++)
 	{

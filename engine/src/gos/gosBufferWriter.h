@@ -6,14 +6,10 @@
 namespace gos
 {
     /**
-     * @brief BufferW_interface
-     * Classe di comodo che prende un generico buffer ed espone metodi di lettura e scrittura sullo
-     * stesso.
-     * 
-     * I metodi di lettura derivano dal template BufferR_interface<>, vedi anche gosBufferReader.h
-     * 
-     * BufferW_interface non e' intesa per uso standalone, vedi sotto le classi BufferW_fixed e BufferW_linear
-     */    
+     * @brief 	BufferW_interface
+     * 			Classe di comodo che prende un generico buffer ed espone metodi di lettura e scrittura sullo stesso.
+     * 			I metodi di lettura derivano dal template BufferR_interface<>, vedi anche gosBufferReader.h
+     * 			BufferW_interface non e' intesa per uso standalone, vedi sotto le classi BufferW_fixed e BufferW_linear */    
     class BufferW_interface: public BufferR_interface<u8*>
     {
     public:

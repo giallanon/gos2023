@@ -91,7 +91,7 @@ bool BufferLinear::append (const void *src, u32 *in_out_offset, u32 nBytesTowrit
 //******************************************
 bool BufferLinear::append_str (const char *s, u32 *in_out_offset, bool bCangrow)
 {
-	const u32 n = gos::string::utf8::lengthInByte (s);
+	const u32 n = gos::string::utf8::length_in_byte (s);
 	if (0 == n)
 		return true;
 	const bool ret = append (s, in_out_offset, n+1 , bCangrow);

@@ -440,7 +440,7 @@ bool Builder_model3d::Syntax1::priv_build_texture (DBContext &ctx, bool doCreate
 	listof_texture_rtName.append (texture_rtName);
 
 	//Creo una stringa che simula la ini-file di una texture
-	gos::UTF8String def(gos::get_scrap_allocator(), 1024);
+	gos::UTF8StringT<1024> def;
 	def << "@tex2D: " << texture_rtName << "\n"
 		<< "{\n";
 
@@ -472,7 +472,7 @@ bool Builder_model3d::Syntax1::priv_build_texture (DBContext &ctx, bool doCreate
 	//creo e parso l'inifile derivante dalla stringa
 	gos::IniFile temp_iniFile;
 	temp_iniFile.setup (gos::get_scrap_allocator());
-	temp_iniFile.parseFromMemory (def.getBuffer(), def.lengthInByte());
+	temp_iniFile.parseFromMemory (def.get_buffer(), def.length_in_byte());
 	const gos::IniFileSection *temp_section = temp_iniFile.getSubsectionByIndex(0);
 	assert (NULL != temp_section);
 
@@ -525,7 +525,7 @@ bool Builder_model3d::Syntax1::priv_build_material (DBContext &ctx, bool doCreat
 
 	//Creo una stringa che simula la ini-file di un normale materialPBR
 	const Importer_glb::Result::sMaterial *mat = &buildCtx.imported.material_list[buildCtx.iToBuild];
-	gos::UTF8String def(gos::get_scrap_allocator(), 1024);
+	gos::UTF8StringT<1024> def;
 	def << "@materialPBR: " << material_rtName << "\n"
 		<< "{\n"
 			<< "diffuse_col_RGBA_HDR: " << mat->diffuse_col_RGBA_HDR[0] << ", " << mat->diffuse_col_RGBA_HDR[1] << ", " << mat->diffuse_col_RGBA_HDR[2] << ", " << mat->diffuse_col_RGBA_HDR[3] << "\n"
@@ -556,7 +556,7 @@ bool Builder_model3d::Syntax1::priv_build_material (DBContext &ctx, bool doCreat
 	//creo e parso l'inifile derivante dalla stringa
 	gos::IniFile temp_iniFile;
 	temp_iniFile.setup (gos::get_scrap_allocator());
-	temp_iniFile.parseFromMemory (def.getBuffer(), def.lengthInByte());
+	temp_iniFile.parseFromMemory (def.get_buffer(), def.length_in_byte());
 	const gos::IniFileSection *temp_section = temp_iniFile.getSubsectionByIndex(0);
 	assert (NULL != temp_section);
 
@@ -713,7 +713,7 @@ void Builder_model3d::Syntax1::priv_print_report(const char *filenameDST) const
 
 	char s[1024];
 	sprintf_s (s, sizeof(s), "%s.%s.txt", filenameDST, glb_rtname);
-	fs::file_save_buffer (s, out.getBuffer(), out.lengthInByte());
+	fs::file_save_buffer (s, out.get_buffer(), out.length_in_byte());
 }	
 
 //************************************

@@ -84,7 +84,7 @@ bool utils::stringToEnum (const char *str, eImageFormat *out)
 	if (NULL == str)
 		return false;
         
-	const u32 n = gos::string::utf8::lengthInByte(str);
+	const u32 n = gos::string::utf8::length_in_byte(str);
 	if (n < 4)
 		return false;
 
@@ -821,7 +821,7 @@ u32 utils::crc32 (const void *bufferIN, u32 sizeof_buffer)
 u32 utils::crc32 (const char *str)
 {
 	assert (NULL != str);
-	return crc32(str, gos::string::utf8::lengthInByte(str));
+	return crc32(str, gos::string::utf8::length_in_byte(str));
 }
 
 //********************************************************** 

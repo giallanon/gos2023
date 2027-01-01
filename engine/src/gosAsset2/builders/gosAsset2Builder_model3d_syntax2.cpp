@@ -448,8 +448,8 @@ bool Builder_model3d::Syntax2::build_exe (DBContext &ctx, bool doCreateAnAssetFi
 
 		for (u32 i=0;i<parsed_params.listof_shapeInfo.get_num(); i++)
 		{
-			needed += string::utf8::lengthInByte(parsed_params.listof_shapeInfo(i).my_shape_name);
-			needed += string::utf8::lengthInByte(parsed_params.listof_shapeInfo(i).src_shape_name);
+			needed += string::utf8::length_in_byte(parsed_params.listof_shapeInfo(i).my_shape_name);
+			needed += string::utf8::length_in_byte(parsed_params.listof_shapeInfo(i).src_shape_name);
 		}
 
 		needed += sizeof(u64);	//uid dello skeleton
@@ -461,11 +461,11 @@ bool Builder_model3d::Syntax2::build_exe (DBContext &ctx, bool doCreateAnAssetFi
 			u32 ct = 0;
 			for (u32 i=0;i<parsed_params.listof_shapeInfo.get_num(); i++)
 			{
-				u32 n = string::utf8::lengthInByte(parsed_params.listof_shapeInfo(i).my_shape_name);
+				u32 n = string::utf8::length_in_byte(parsed_params.listof_shapeInfo(i).my_shape_name);
 				memcpy (&params[ct], parsed_params.listof_shapeInfo(i).my_shape_name, n);
 				ct += n;
 
-				n = string::utf8::lengthInByte(parsed_params.listof_shapeInfo(i).src_shape_name);
+				n = string::utf8::length_in_byte(parsed_params.listof_shapeInfo(i).src_shape_name);
 				memcpy (&params[ct], parsed_params.listof_shapeInfo(i).src_shape_name, n);
 				ct += n;
 			}

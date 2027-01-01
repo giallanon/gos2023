@@ -290,7 +290,7 @@ bool Builder_tex2D::build_begin (DBContext &ctx, const UniqueUIDList *listof_UID
 	//che di fatto creino lo stesso asset
 	if (!priv_load_and_process_src_image())
 		return false;
-	params.calculated_image_crc32 = gos::utils::crc32 (srcImage.getBuffer(), srcImage.getSize());
+	params.calculated_image_crc32 = gos::utils::crc32 (srcImage.get_buffer(), srcImage.getSize());
 
     return true;
 }
@@ -335,14 +335,14 @@ bool Builder_tex2D::build_exe (DBContext &ctx, bool doCreateAnAssetFile, bool *o
 //************************************
 void Builder_tex2D::build_end()
 {
-	if (NULL != srcImage.getBuffer())
+	if (NULL != srcImage.get_buffer())
 		srcImage.free (gos::get_sys_heap_allocator());
 }
 
 //************************************
 bool Builder_tex2D::priv_load_and_process_src_image()
 {
-	assert (NULL == srcImage.getBuffer());
+	assert (NULL == srcImage.get_buffer());
 
 
 	if (0 == imagesrc_size_in_file)
@@ -438,7 +438,7 @@ bool Builder_tex2D::priv_do_create_assetFile (DBContext &ctx, UID signatureUID, 
 
 
     //creo la texture in GPU. L'immagine l'ho gia' caricata e processata in priv_load_and_process_src_image()
-	assert (NULL != srcImage.getBuffer());
+	assert (NULL != srcImage.get_buffer());
     GPUTextureHandle texHandle;
     u16 srcImg_dimx = srcImage.getW();
     u16 srcImg_dimy = srcImage.getH();
@@ -648,7 +648,7 @@ bool Builder_tex2D::priv_save (const gpu::sMappedImage &src, gos::image::Builder
         break;
 
     case eImageFormat::U8_RGBA:
-        imgBuilder.setMipMapDataMemory (mipMapNum_0toN, rgba.getBuffer(), rgba_size, image::Builder::eFilter::none);
+        imgBuilder.setMipMapDataMemory (mipMapNum_0toN, rgba.get_buffer(), rgba_size, image::Builder::eFilter::none);
         break;
 
     case eImageFormat::U8_RGB:

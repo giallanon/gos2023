@@ -36,7 +36,7 @@ void Date::setFromYYYYMMDD (const char *yyyymmdd)
 {
     if (NULL == yyyymmdd)
         return;
-    if (string::utf8::lengthInByte(yyyymmdd) < 8)
+    if (string::utf8::length_in_byte(yyyymmdd) < 8)
         return;
 
     char s[8] = { 0,0,0,0,0,0,0,0 };

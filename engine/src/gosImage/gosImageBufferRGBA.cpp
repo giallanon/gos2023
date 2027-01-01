@@ -399,7 +399,7 @@ void BufferRGBA::priv_do_putPixel (const BufferRGBA &dst, i16 x, i16 y, u8 r, u8
 	assert (x >= 0 && x < dst.getW());
 	assert (y >= 0 && y < dst.getH());
 	
-	u8 *p = dst.getBuffer();
+	u8 *p = dst.get_buffer();
 	p += 4 * (y * dst.getW() + x);
 	*(p++) = r;
 	*(p++) = g;

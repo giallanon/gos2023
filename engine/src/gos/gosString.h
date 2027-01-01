@@ -101,7 +101,7 @@ namespace gos
 			extern			const UTF8Char SECTION_SIGN;	// UTF8 per il carattere § (noto come 'section sign'), ovvero 0xc2 0xa7
 
 			//equivalente alla strlen
-			u32				lengthInByte (const char *utf8_str);
+			u32				length_in_byte (const char *utf8_str);
 
 			//controlla [utf8IN] estraendo carattere per carattere e mettendolo in [out]. Se incontra dei caratteri invalidi, li sostituisce con 
 			//[useThisWhenInvalidChar]. Ritorna la lunghezza in bytes di [out]

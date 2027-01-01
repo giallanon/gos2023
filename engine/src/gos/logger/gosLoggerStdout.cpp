@@ -300,7 +300,7 @@ void LoggerStdout::LogToFile::priv_openForAppend ()
 
 char* LoggerStdout::LogToFile::priv_allocString (const char *strIN) const
 {
-    const u32 len = 1 + gos::string::utf8::lengthInByte (strIN);
+    const u32 len = 1 + gos::string::utf8::length_in_byte (strIN);
     char *ret = (char*)malloc(len);
     memcpy (ret, strIN, len);
     return ret;

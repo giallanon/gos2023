@@ -99,7 +99,7 @@ namespace gos
 							//filla un'area di dimensioni totalDimx X totalDimY il cui pixel in alto a sx e' xLeft,yTop, con una capsula vuota avente i lati tondeggianti di raggio [r] e spessore del bordo = spessoreBordo
 
 							//============================ query
-			u8*				getBuffer() const																{ return _bufferRGBA; }
+			u8*				get_buffer() const																{ return _bufferRGBA; }
 			u16				getW() const																	{ return _w; }
 			u16				getH() const																	{ return _h; }
 			u32 			getSize() const 																{ return _w * _h * 4; }	

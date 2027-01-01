@@ -104,7 +104,7 @@ static void skeleton_debug__print_rec (gos::UTF8String &out, u32 indent, const s
 {
 	const Bone *bone = reader.bone_get_by_index(bone_index);
 
-	out.fillRowUntilColumn (indent, ' ');
+	out.fill_row_until_column (indent, ' ');
     out << "name: " << reader.name_get_by_index(bone_index) << "   ";
 	skeleton_debug__print_matrix (out, bone->matrix);
 	out << "\n";

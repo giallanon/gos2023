@@ -8,6 +8,9 @@
 #include "gosUniqueSortedList.h"
 #include "gosObjectPool.h"
 #include "gosBitfield.h"
+#include "string/gosUTF8String.h"
+
+using namespace gos;
 
 namespace test_gos
 {
@@ -36,9 +39,9 @@ namespace test_assertion_helpers
 
 
 //********************************************
-namespace test1
+namespace test_system_info
 {
-    int test_printSystemInfo()
+    int run()
     {
         gos::logger::log ("app folder = %s\n", gos::get_app_path());
         gos::logger::log ("app writable folder = %s\n", gos::get_physical_path_to_writable_folder());
@@ -53,10 +56,10 @@ namespace test1
 
         return 0;
     }
-} //namespace test1
+}
 
 //********************************************
-namespace test2
+namespace test_handle
 {
     template<u32 A, u32 B, u32 C>
     int testHandle()
@@ -172,11 +175,11 @@ namespace test2
 }
 
 //********************************************
-namespace test3
+namespace test_handle_array
 {
 	GOS_DECL_HANDLE(65536, 16384, MyHandle);	//65536 risorsa divise in chunk da 16384
 
-    int testHandleArray ()
+    int run ()
     {
         gos::Allocator *allocator = gos::get_sys_heap_allocator();
         struct sMyData
@@ -339,9 +342,9 @@ namespace test3
 }
 
 //********************************+
-namespace test4
+namespace test_FS
 {
-    int testFS()
+    int run()
     {
         gos::Allocator *allocator = gos::get_sys_heap_allocator();
         char  s1[2048];
@@ -466,9 +469,66 @@ namespace test4
 }
 
 //********************************************
-namespace test5
+namespace test_UTF8String
 {
-    int testStringList()
+	template<class UTF8Str>
+	bool check_buffer(const UTF8Str &s, const char *b)
+	{
+		const u32 len = (u32)strlen(b);
+		if (s.length_in_byte() != len)
+			return false;
+		return 0 == memcmp(s.get_buffer(), b, len+1);
+	}
+
+    int run()
+    {
+		UTF8StringT<16> s16;
+		TEST_ASSERT(0 == s16.length_in_byte());
+		TEST_ASSERT(0x00 == s16.get_buffer()[0])
+
+		s16 = "ciao amico";
+		TEST_ASSERT(check_buffer(s16, "ciao amico"));
+		TEST_ASSERT(s16.get_total_size_allocated() == 16);
+
+		s16 = "";
+		TEST_ASSERT(0 == s16.length_in_byte());
+		TEST_ASSERT(0x00 == s16.get_buffer()[0])
+
+		s16 = "0123456789";
+		TEST_ASSERT(s16.get_total_size_allocated() == 16);
+		TEST_ASSERT(check_buffer(s16, "0123456789"));
+
+		s16 <<= " abcdefghij";
+		TEST_ASSERT(s16.get_total_size_allocated() == 22);
+		TEST_ASSERT(check_buffer(s16, "0123456789 abcdefghij"));
+
+		s16 = "abcdefghij";
+		TEST_ASSERT(s16.get_total_size_allocated() == 22);
+		TEST_ASSERT(check_buffer(s16, "abcdefghij"));
+
+		s16 << " 0123456789";
+		TEST_ASSERT(s16.get_total_size_allocated() == 22);
+		TEST_ASSERT(check_buffer(s16, "abcdefghij 0123456789"));
+
+
+
+		Array<UTF8String> result;
+		result.setup(gos::get_sys_heap_allocator());
+		u32 n = s16.explode(' ', result);
+		TEST_ASSERT(n == 2);
+		TEST_ASSERT(check_buffer(result(0), "abcdefghij"));
+		TEST_ASSERT(check_buffer(result(1), "0123456789"));
+
+
+
+		return 0;
+    }	
+}
+
+//********************************************
+namespace test_string_list
+{
+    int run()
     {
         gos::Allocator *allocator = gos::get_sys_heap_allocator();
         gos::StringList sl;
@@ -491,9 +551,9 @@ namespace test5
 }
 
 //********************************************
-namespace test6
+namespace test_bit_utils
 {
-    int testBitUtils()
+    int run()
     {
         {
             static const u8     BUFFER_SIZE_BYTE = 32;
@@ -534,7 +594,7 @@ namespace test6
             bf.setup (gos::get_sys_heap_allocator(), NUM_BIT);
             bf.zero();
 
-            const u8 *dst = reinterpret_cast<const u8*>(bf.getBuffer());
+            const u8 *dst = reinterpret_cast<const u8*>(bf.get_buffer());
             for (u32 i=0; i<BUFFER_SIZE_BYTE; i++)
             {
                 TEST_ASSERT(dst[i] == 0);
@@ -755,9 +815,9 @@ namespace test6
 }
 
 //********************************************
-namespace test7
+namespace test_net_addr__mac_addr
 {
-    int testNetAddr_and_MacAdd()
+    int run()
     {
         u8  buffer[32];
 
@@ -829,7 +889,7 @@ namespace test7
 }
 
 //********************************************
-namespace test8
+namespace test_string_hash
 {
     int run1()
     {
@@ -894,7 +954,7 @@ namespace test8
 }
 
 //********************************************
-namespace test9_eDataFormat
+namespace test_eDataFormat
 {
     int run()
     {
@@ -974,7 +1034,7 @@ namespace test9_eDataFormat
 }
 
 //********************************************
-namespace test10_eImageFormat
+namespace test_eImageFormat
 {
     int run()
     {
@@ -1022,7 +1082,7 @@ namespace test10_eImageFormat
 }
 
 //********************************************
-namespace test11_enum_bitmask
+namespace test_enum_bitmask
 {
     enum class eProva : u8
     {
@@ -1075,9 +1135,8 @@ namespace test11_enum_bitmask
     }
 }
 
-
 //********************************************
-namespace test12_hash_map
+namespace test_hash_map
 {
     bool isMapSorted (const gos::FastHashMap<u32, u32> &map)
     {
@@ -1170,7 +1229,7 @@ namespace test12_hash_map
 }
 
 //********************************************
-namespace test_objectPool
+namespace test_object_pool
 {
 	struct OBJ
 	{
@@ -1265,19 +1324,23 @@ namespace test_objectPool
 //********************************+
 void testGos (Tester &tester)
 {
-    tester.run("test1 gos::system info", test_gos::test1::test_printSystemInfo);
+    tester.run("test_system_info", test_gos::test_system_info::run);
     tester.run("test_assertion_helpers", test_gos::test_assertion_helpers::run);
-    tester.run("test2 gos::handle", test_gos::test2::run);
-    tester.run("test3 gos::handle array", test_gos::test3::testHandleArray);
-    tester.run("test4 gos::testFS", test_gos::test4::testFS);
-    tester.run("test5 gos::testStringList", test_gos::test5::testStringList);
-    tester.run("test6 gos::testBitUtils", test_gos::test6::testBitUtils);
-    tester.run("test7 gos::testNetAddr_and_MacAdd", test_gos::test7::testNetAddr_and_MacAdd);
-    tester.run("test8 string hash(1)", test_gos::test8::run1);
-    tester.run("test8 string hash(2)", test_gos::test8::run2);
-    tester.run("test9 eDataFormat", test_gos::test9_eDataFormat::run);
-    tester.run("test10 eImageFormat", test_gos::test10_eImageFormat::run);
-    tester.run("test11 enum-bitmask", test_gos::test11_enum_bitmask::run);
-    tester.run("test12_hash_map", test_gos::test12_hash_map::run);
-	tester.run("test_objectPool", test_gos::test_objectPool::run);
+    tester.run("test_handle", test_gos::test_handle::run);
+    tester.run("test_handle_array", test_gos::test_handle_array::run);
+    tester.run("test_FS", test_gos::test_FS::run);
+	tester.run("test_UTF8String", test_gos::test_UTF8String::run);
+    tester.run("test_string_list", test_gos::test_string_list::run);
+    
+	tester.run("test_bit_utils", test_gos::test_bit_utils::run);
+    tester.run("test_net_addr__mac_addr", test_gos::test_net_addr__mac_addr::run);
+
+    tester.run("test_string_hash(1)", test_gos::test_string_hash::run1);
+    tester.run("test_string_hash(2)", test_gos::test_string_hash::run2);
+
+    tester.run("test_eDataFormat", test_gos::test_eDataFormat::run);
+    tester.run("test_eImageFormat", test_gos::test_eImageFormat::run);
+    tester.run("test_enum_bitmask", test_gos::test_enum_bitmask::run);
+    tester.run("test_hash_map", test_gos::test_hash_map::run);
+	tester.run("test_object_pool", test_gos::test_object_pool::run);
 }

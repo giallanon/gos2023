@@ -56,11 +56,11 @@ bool Builder_shader::priv_extractParams (DBContext &ctx, const UniqueUIDList *li
 
         u32 n = list.get_num();
         assert (n>0);
-        sprintf_s (params.def, sizeof(params.def), "%s", list(0).getBuffer());
+        sprintf_s (params.def, sizeof(params.def), "%s", list(0).get_buffer());
         for (u32 i=1; i<n; i++)
         {
             strcat_s (params.def, sizeof(params.def), " ");
-            strcat_s (params.def, sizeof(params.def), list(i).getBuffer());
+            strcat_s (params.def, sizeof(params.def), list(i).get_buffer());
         }
 
 #ifdef _DEBUG

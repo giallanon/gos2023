@@ -116,7 +116,7 @@ bool Builder::end (gos::Allocator *allocatorIN, Skeleton *out)
     nameList.toStart (&iter);
     while (NULL != (s = nameList.next (&iter)))
     {
-        const u32 len = string::utf8::lengthInByte(s);
+        const u32 len = string::utf8::length_in_byte(s);
         sizeof_allNames += GOS_ALIGN_NUMBER_TO_POWER_OF_TWO(len + 1, 4);
     }
 
@@ -153,7 +153,7 @@ bool Builder::end (gos::Allocator *allocatorIN, Skeleton *out)
         s = nameList.next (&iter);
         assert (NULL != s);
 
-        const u32 len = string::utf8::lengthInByte(s);
+        const u32 len = string::utf8::length_in_byte(s);
         memcpy (&out->blob[ct_name], s, len + 1);
 
         assert (ct_name < 0xFFFF);

@@ -54,7 +54,7 @@ namespace gos
 			void			circonferenzaSoloQuadranteTopLeft (i16 xLeft, i16 yTop, u16 radius, u8 spessore, u8 color);
 
 			//============================ query
-			u8*				getBuffer() const																{ return _bufferA; }
+			u8*				get_buffer() const																{ return _bufferA; }
 			u16				getW() const																	{ return _w; }
 			u16				getH() const																	{ return _h; }
 

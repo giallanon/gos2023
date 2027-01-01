@@ -2,6 +2,7 @@
 #define _gosUTF8String_h_
 #include <stdio.h>
 #include "../gosString.h"
+#include "../gosBufferLinear.h"
 #include "../gosArray.h"
 
 namespace gos
@@ -22,31 +23,25 @@ namespace gos
 	};
 
 
-	/*==============================================
-	 * UTF8String
-	 *
-	 */
-	class UTF8String
+	/***************************************************************
+	 * @brief	UTF8String_impl
+	 *			A meno che non sia specificato diversamente nel costruttore, di default
+	 *			usa gos::get_scrap_allocator() */
+	class UTF8String_impl
 	{
 	public:
-							UTF8String ()																{ priv_constructor(); }
-							UTF8String (const UTF8String &b);
-							UTF8String (const char* s);
-							UTF8String (gos::Allocator *allocator, u32 prealloc_size)					{ priv_constructor(); set_allocator(allocator); prealloc(prealloc_size); }
-							~UTF8String();
+							UTF8String_impl (u8 *default_buffer, u32 size_of_default_buffer, Allocator *allocator);
+		virtual 			~UTF8String_impl();
 
-		void				set_allocator (Allocator *allocIN);
-		void				prealloc (u32 newSizeInByte);
+		void 				prealloc(u32 size);
 
 							//================================================ assign
-		void				clear()																		{ curSize = 0; if (buffer) buffer[0] = 0; }
-		void				set_from (const UTF8String &b, u32 lenInByte=u32MAX)						{ clear(); append(b, lenInByte); }
+		void				clear()																		{ curSize = 0; priv_add_0x00_at_end(); }
+		void				set_from (const UTF8String_impl &b, u32 lenInByte=u32MAX)					{ clear(); append(b, lenInByte); }
 		void				set_from (const char *b, u32 lenInByte=u32MAX)								{ clear(); append(b, lenInByte); }
-		UTF8String&			operator= (const UTF8String &b)												{ if (this != &b) { clear(); append(b); } return *this; }
-		UTF8String&			operator= (const char *b)													{ if (this->buffer != b) { clear(); append(b); } return *this; }
 
 							//================================================ append
-		void				append (const UTF8String &b, u32 lenInByte = u32MAX);
+		void				append (const UTF8String_impl &b, u32 lenInByte = u32MAX);
 		void				append (const char *b, u32 lenInByte = u32MAX);
 		void				append (const UTF8Char &b)													{ append ((const char*)b.data, b.length()); }
 		void				append (const char c)														{ const char cc[2] = { c, 0 }; append(cc, 1); }
@@ -65,74 +60,125 @@ namespace gos
 #endif
 		void 				append (const STRFMT &num)													{ append (num.temp); }
 
-		friend	UTF8String&		operator<<  (UTF8String &me, const UTF8String &b)								{ me.append (b); return me; }
-		friend	UTF8String&		operator<<  (UTF8String &me, const char *b)										{ me.append (b); return me; }
-		friend	UTF8String&		operator<<  (UTF8String &me, const UTF8Char &b)									{ me.append (b); return me; }
-		friend	UTF8String&		operator<<  (UTF8String &me, char b)											{ me.append (b); return me; }
-		friend	UTF8String&		operator<<  (UTF8String &me, unsigned char b)									{ me.append (b); return me; }
-		friend	UTF8String&		operator<<  (UTF8String &me, int b)												{ me.append (b); return me; }
-		friend	UTF8String&		operator<<  (UTF8String &me, unsigned int b)									{ me.append (b); return me; }
-		friend	UTF8String&		operator<<  (UTF8String &me, f32 b)												{ me.append (b); return me; }
-#ifdef GOS_PLATFORM__WINDOWS
-		friend	UTF8String&		operator<<  (UTF8String &me, long b)											{ me.append (b); return me; }
-		friend	UTF8String&		operator<<  (UTF8String &me, unsigned long b)									{ me.append (b); return me; }
-#endif
-		friend	UTF8String&		operator<<  (UTF8String &me, u64 b)												{ me.append (b); return me; }
-		friend	UTF8String&		operator<<  (UTF8String &me, i64 b)												{ me.append (b); return me; }
-		friend	UTF8String&		operator<<  (UTF8String &me, const STRFMT &b)									{ me.append (b.temp); return me; }
-
-							//================================================ concat
-		static	UTF8String		concat (const UTF8String &a, const UTF8String &b)								{ UTF8String ret; ret.prealloc (a.lengthInByte() + b.lengthInByte()+1); ret = a; ret.append(b); return ret; }
-		friend	UTF8String		operator&  (const UTF8String &a, const UTF8String &b)							{ return UTF8String::concat (a, b); }
-		friend	UTF8String		operator&  (const UTF8String &a, const UTF8Char &b)								{ UTF8String ret; ret.prealloc (a.lengthInByte() + 2); ret = a; ret.append(b); return ret; }
-		friend	UTF8String		operator&  (const UTF8String &a, const char *b)									{ UTF8String ret; u32 n=(u32)strlen(b); ret.prealloc (a.lengthInByte() + n +1); ret = a; ret.append(b, n); return ret; }
-		friend	UTF8String		operator&  (const UTF8String &a, char b)										{ UTF8String ret; ret.prealloc (a.lengthInByte() + 2); ret = a; ret.append(b); return ret; }
-		friend	UTF8String		operator&  (const UTF8String &a, unsigned char b)								{ UTF8String ret; ret.prealloc (a.lengthInByte() + 16); ret = a; ret.append(b); return ret; }
-		friend	UTF8String		operator&  (const UTF8String &a, int b)											{ UTF8String ret; ret.prealloc (a.lengthInByte() + 16); ret = a; ret.append(b); return ret; }
-		friend	UTF8String		operator&  (const UTF8String &a, unsigned int b)								{ UTF8String ret; ret.prealloc (a.lengthInByte() + 16); ret = a; ret.append(b); return ret; }
-#ifdef GOS_PLATFORM__WINDOWS
-		friend	UTF8String		operator&  (const UTF8String &a, long b)										{ UTF8String ret; ret.prealloc (a.lengthInByte() + 16); ret = a; ret.append(b); return ret; }
-		friend	UTF8String		operator&  (const UTF8String &a, unsigned long b)								{ UTF8String ret; ret.prealloc (a.lengthInByte() + 16); ret = a; ret.append(b); return ret; }
-#endif
-		friend	UTF8String		operator&  (const UTF8String &a, u64 b)                                         { UTF8String ret; ret.prealloc (a.lengthInByte() + 16); ret = a; ret.append(b); return ret; }
-		friend	UTF8String		operator&  (const UTF8String &a, i64 b)                                         { UTF8String ret; ret.prealloc (a.lengthInByte() + 16); ret = a; ret.append(b); return ret; }
-
-
-							//================================================ query
-		u32					lengthInByte() const																{ return curSize; }
-		const char*			getBuffer() const																	{ return buffer; }
+		//================================================ utils
+		int 				compare (const UTF8String_impl &b) const;
+		bool				is_equal_to (const UTF8String_impl &b, bool bCaseSensitive) const;
+		bool				is_equal_to (const char* b, bool bCaseSensitive) const;
+		bool				is_equal_to_with_len (const UTF8String_impl &b, u32 lenInBytes, bool bCaseSensitive) const;
+		bool				is_equal_to_with_len (const char *b, u32 lenInBytes, bool bCaseSensitive) const;
 		i32					find_first (const gos::UTF8Char &ch, u32 startIndex = 0) const;
-		bool				isEqualTo (const UTF8String &b, bool bCaseSensitive) const;
-		bool				isEqualTo (const char* b, bool bCaseSensitive) const;
-		bool				isEqualToWithLen (const UTF8String &b, u32 lenInBytes, bool bCaseSensitive) const;
-		bool				isEqualToWithLen (const char *b, u32 lenInBytes, bool bCaseSensitive) const;
-		int 				compare (const UTF8String &b) const;
-
-							//================================================ utils
-		u32					explode (const UTF8Char &cTofind, Array<UTF8String> &out) const;
-		void				trim()																				{ trimR(); trimL(); }
+		void				trim()																		{ trimR(); trimL(); }
 		void				trimL();
 		void				trimR();
-		void				sanitizePath();
+		void				sanitize_path();
 		void				escape();
 		void				unescape();
-		void				escapeTo (UTF8String *out) const;
-		void				unescapeTo (UTF8String *out) const;
-		void 				insertNSpaces (u32 numSpaceToInsert);
+		void				escape_to (UTF8String_impl *out) const;
+		void				unescape_to (UTF8String_impl *out) const;
+		void 				insert_spaces (u32 numSpaceToInsert);
 		
 							//aggiunge N <filler> fino a che la riga corrente non raggiunge la dimensione <column>
-		void 				fillRowUntilColumn (u32 column, char filler=' ');
+		void 				fill_row_until_column (u32 column, char filler=' ');
+
+		//================================================ query
+		u32					length_in_byte() const														{ return curSize; }
+		const char*			get_buffer() const															{ return reinterpret_cast<const char*>( buffer._get_pointer(0) ); }
+		u32					get_total_size_allocated() const											{ return buffer.get_total_size_allocated(); }
+
 
 	private:
-		void				priv_constructor();
+		void 				priv_add_0x00_at_end();
 
 	private:
-		Allocator			*allocator;
-		char				*buffer;
-		u32					allocatedSize;
-		u32					curSize;
-		
+		BufferLinear		buffer;
+		u32 				curSize;
 	};
+
+
+	/***************************************************************
+	 * @brief	UTF8StringT
+	 *			A meno che non sia specificato diversamente nel costruttore, di default utilizzato gos::get_scrap_allocator()
+	 *			Ha un buffer statico di <DEFAULT_BUFFER_SIZE> superati i quali comincia ad allocare usando <allocator>
+	 *
+	 * 			La class UTFString e' un typedef per UTF8StringT<256>
+	 */
+	template<int DEFAULT_BUFFER_SIZE>
+	class UTF8StringT : public UTF8String_impl
+	{
+	public:
+		using ME = UTF8StringT<DEFAULT_BUFFER_SIZE>;
+	public:
+						UTF8StringT(Allocator *allocatorIN = NULL) : UTF8String_impl(stack_buffer, sizeof(stack_buffer), allocatorIN)	{ }
+						UTF8StringT(const char *str) : UTF8String_impl(stack_buffer, sizeof(stack_buffer), NULL)							{ set_from(str); }
+		
+						template<class UTF8StrB>
+		u32				explode (const UTF8Char &cTofind, Array<UTF8StrB> &out) const
+		{
+			if (length_in_byte() == 0)
+				return 0;
+
+			u32 nStartElem = out.get_num();
+			u32 nFound = 0;
+			u32 iStartByte = 0;
+			
+			const char *my_str = get_buffer();
+			string::utf8::Iter src;
+			src.setup (my_str, 0, length_in_byte());
+			
+			while (string::utf8::advanceUntil (src, &cTofind, 1))
+			{
+				out[nStartElem++].set_from (&my_str[iStartByte], src.getCursorPos() - iStartByte);
+				++nFound;
+
+				src.advanceOneChar();
+				iStartByte = src.getCursorPos();
+			}
+			
+
+			if (iStartByte < length_in_byte())
+			{
+				const u32 bytesToCopy = length_in_byte() - iStartByte;
+				out[nStartElem].set_from (&my_str[iStartByte], bytesToCopy);
+				++nFound;
+			}
+
+			return nFound;
+		}		
+
+						template<class UTF8StrB>
+		ME&				operator= (const UTF8StrB &b)											{ if (this != &b) { clear(); append(b); } return *this; }
+		ME&				operator= (const char *b)												{ clear(); append(b); return *this; }
+
+						template<class UTF8StrB>
+		friend	ME&		operator<<  (ME &me, const UTF8StrB &b)									{ me.append (b); return me; }	
+		friend	ME&		operator<<  (ME &me, const char *b)										{ me.append (b); return me; }
+		friend	ME&		operator<<  (ME &me, const UTF8Char &b)									{ me.append (b); return me; }
+		friend	ME&		operator<<  (ME &me, char b)											{ me.append (b); return me; }
+		friend	ME&		operator<<  (ME &me, unsigned char b)									{ me.append (b); return me; }
+		friend	ME&		operator<<  (ME &me, int b)												{ me.append (b); return me; }
+		friend	ME&		operator<<  (ME &me, unsigned int b)									{ me.append (b); return me; }
+		friend	ME&		operator<<  (ME &me, f32 b)												{ me.append (b); return me; }
+#ifdef GOS_PLATFORM__WINDOWS
+		friend	ME&		operator<<  (ME &me, long b)											{ me.append (b); return me; }
+		friend	ME&		operator<<  (ME &me, unsigned long b)									{ me.append (b); return me; }
+#endif
+		friend	ME&		operator<<  (ME &me, u64 b)												{ me.append (b); return me; }
+		friend	ME&		operator<<  (ME &me, i64 b)												{ me.append (b); return me; }
+		friend	ME&		operator<<  (ME &me, const STRFMT &b)									{ me.append (b.temp); return me; }
+
+
+		ME& 			operator<<= (const char *b)												{ append(b); ; return *this; }
+
+	private:
+		u8 	stack_buffer[DEFAULT_BUFFER_SIZE];
+	};
+
+	
+	/***************************************************************
+	 * @brief	UTF8String
+	 */
+	typedef UTF8StringT<256>	UTF8String;
+
 
 }//namespace gos
 #endif //_gosUTF8String_h_

@@ -286,7 +286,7 @@ namespace test1
             
                 out << gos::STRFMT("0x%08X", elem.getUserData());
             });
-            printf ("%s\n", out.getBuffer());
+            printf ("%s\n", out.get_buffer());
             for (u8 i1=0; i1<2; i1++)
             {
                 for (u8 i2=0; i2<8; i2++)

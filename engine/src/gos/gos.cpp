@@ -82,8 +82,8 @@ bool gos::init (const gos::sGOSInit &init, const char *appName)
 	gos::fs::add_alias ("@w", gosGlobals.pathToWritableFolder, eAliasPathMode::absolutePath, false);
 
 
-	gosGlobals.lengthOfAppPathConSlash = gos::string::utf8::lengthInByte (gos::get_app_path());
-	gosGlobals.lengthOfPathToWritableFolder = gos::string::utf8::lengthInByte (gosGlobals.pathToWritableFolder);
+	gosGlobals.lengthOfAppPathConSlash = gos::string::utf8::length_in_byte (gos::get_app_path());
+	gosGlobals.lengthOfPathToWritableFolder = gos::string::utf8::length_in_byte (gosGlobals.pathToWritableFolder);
 
 	//global error logger
 	gosGlobals.errHandler = new	gos::MultiThreadErrHandler();

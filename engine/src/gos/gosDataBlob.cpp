@@ -89,7 +89,7 @@ void gos_datablob_blobDef_prinfInfo_ric (gos::UTF8String &out, gos::datablob::De
         
         if (trapFn)
         {
-            out.fillRowUntilColumn (PRINT_COL2);
+            out.fill_row_until_column (PRINT_COL2);
             trapFn (out, elem);
         }
         out << "\n\n";
@@ -126,14 +126,14 @@ void gos_datablob_blobDef_prinfInfo_ric (gos::UTF8String &out, gos::datablob::De
                 out << sIndent << "} " << arrName << ";";
             }
 
-            out.fillRowUntilColumn (PRINT_COL1-1);
+            out.fill_row_until_column (PRINT_COL1-1);
             out << "|" << STRFMT("% 6d", elem.getOffset()) << "|"
                 << STRFMT("% 8d", elem.getPaddedSize()) << "|"
                 << "stride=" << elem.arrayType_getStride();
 
             if (trapFn)
             {
-                out.fillRowUntilColumn (PRINT_COL2);
+                out.fill_row_until_column (PRINT_COL2);
                 trapFn (out, elem);
             }
             out << "\n\n";
@@ -143,13 +143,13 @@ void gos_datablob_blobDef_prinfInfo_ric (gos::UTF8String &out, gos::datablob::De
     {
         //variabile semplice
         out << sIndent << STRFMT("%-10s", gos::utils::enumToString(elem.getDataFmt())) << elem.getName() << ";";
-        out.fillRowUntilColumn (PRINT_COL1-1);
+        out.fill_row_until_column (PRINT_COL1-1);
         out << "|" << STRFMT("% 6d", elem.getOffset()) << "|"
             << STRFMT("% 8d", elem.getPaddedSize()) << "|";
 
         if (trapFn)
         {
-            out.fillRowUntilColumn (PRINT_COL2);
+            out.fill_row_until_column (PRINT_COL2);
             trapFn (out, elem);
         }
         out << "\n";

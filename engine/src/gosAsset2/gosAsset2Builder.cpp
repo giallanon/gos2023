@@ -451,7 +451,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 			for (u32 i = 0; i < list->get_num(); i++)
 			{
 				const UID uid = list->queryElem(i).key;
-				const char *absFilename = list->queryElem(i).value.getBuffer();
+				const char *absFilename = list->queryElem(i).value.get_buffer();
 				if (fs::file_exists(absFilename))
 					logger->log("[%-12s] %016" PRIX64 " %s\n", asset2::enumToString(uid.getResourceType()), uid._uid, absFilename);
 			}
@@ -461,7 +461,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 			for (u32 i = 0; i < list->get_num(); i++)
 			{
 				const UID uid = list->queryElem(i).key;
-				const char *absFilename = list->queryElem(i).value.getBuffer();
+				const char *absFilename = list->queryElem(i).value.get_buffer();
 				if (fs::file_exists(absFilename))
 				{
 					logger->log("\nbuilding %016" PRIX64 " %s\n", uid._uid, absFilename);
@@ -937,7 +937,7 @@ bool Builder::priv_gosassetd_build (DBContext &ctx, bool bDoCreateAssetFile, con
 	{
 		// deve essere di tipo direttiva, altrimenti e' un errore
 		gos::IniFileSection *sub = section->getSubsectionByIndex(iSec);
-		const char *subName = sub->name.getBuffer();
+		const char *subName = sub->name.get_buffer();
 		if (subName[0] != '@')
 		{
 			logger->err("line %d => invalid subsection, it must start with @\n", sub->getLineStarted());
@@ -1090,7 +1090,7 @@ bool Builder::priv_gosassetd_buildSection (DBContext &ctx, bool bDoCreateAssetFi
 	{
 		// deve essere di tipo direttiva, altrimenti e' un errore
 		gos::IniFileSection *sub = section->getSubsectionByIndex(iSec);
-		const char *subName = sub->name.getBuffer();
+		const char *subName = sub->name.get_buffer();
 		if (subName[0] != '@')
 		{
 			logger->err("line %d => invalid subsection, it must start with @\n", sub->getLineStarted());

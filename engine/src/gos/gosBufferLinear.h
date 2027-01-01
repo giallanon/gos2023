@@ -64,7 +64,7 @@ namespace gos
 		 * 			se viene indicato un newAllocator, allora si usa quello, altrimenti si usa il solito allocator*/
 		void		shrink (u32 newSize, Allocator *newAllocator = NULL);
 
-		u8*			_get_pointer (u32 pos) const																			{ assert(pos<allocatedSize); return &mem[pos]; }
+		u8*			_get_pointer (u32 pos) const																		{ assert(pos<allocatedSize); return &mem[pos]; }
 
 		
 			

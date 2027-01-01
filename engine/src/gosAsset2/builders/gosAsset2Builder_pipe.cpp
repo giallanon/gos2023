@@ -451,7 +451,7 @@ bool Builder_pipe::priv_do_create_assetFile (DBContext &ctx, UID signatureUID, c
 
             char s[1024];
             sprintf_s (s, sizeof(s), "%s.reflect", filenameDST);
-            fs::file_save_buffer (s, out.getBuffer(), out.lengthInByte());
+            fs::file_save_buffer (s, out.get_buffer(), out.length_in_byte());
         }
 
         //salvo il file asset

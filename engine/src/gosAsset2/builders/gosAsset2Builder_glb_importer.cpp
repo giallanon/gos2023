@@ -1363,10 +1363,10 @@ bool Importer_glb::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 			memcpy (out_results->shapeList, shapeList._queryPointer(), sizeof(gos::Shape) * num_shape);
 			for (u32 i = 0; i < num_shape; i++)
 			{
-				const u32 str_len = shapeNameList(i).lengthInByte();
+				const u32 str_len = shapeNameList(i).length_in_byte();
 				out_results->shapeNameList[i] = GOSALLOCT(char*, out_results->allocator, sizeof(char) * (str_len+1));
 				if (str_len > 0)
-					memcpy (out_results->shapeNameList[i], shapeNameList(i).getBuffer(), str_len);
+					memcpy (out_results->shapeNameList[i], shapeNameList(i).get_buffer(), str_len);
 				out_results->shapeNameList[i][str_len] = 0x00;
 			}			
 
@@ -1380,10 +1380,10 @@ bool Importer_glb::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 				memcpy (out_results->material_list, materialList._queryPointer(), sizeof(Result::sMaterial) * num_material);
 				for (u32 i = 0; i < num_material; i++)
 				{
-					const u32 str_len = materialNameList(i).lengthInByte();
+					const u32 str_len = materialNameList(i).length_in_byte();
 					out_results->materialNameList[i] = GOSALLOCT(char*, out_results->allocator, sizeof(char) * (str_len + 1));
 					if (str_len > 0)
-						memcpy (out_results->materialNameList[i], materialNameList(i).getBuffer(), str_len);
+						memcpy (out_results->materialNameList[i], materialNameList(i).get_buffer(), str_len);
 					out_results->materialNameList[i][str_len] = 0x00;
 				}
 			}
@@ -1492,7 +1492,7 @@ void Importer_glb::priv_printStatistics() const
 	{
 		const u32 numVtx = shapeList.queryElem(i).numVtx;
 		const u32 numIdx = shapeList.queryElem(i).numIdx;
-		logger::log ("shape #%d,  vtx=%d, idx=%d, name=%s\n", i, numVtx, numIdx, shapeNameList(i).getBuffer());
+		logger::log ("shape #%d,  vtx=%d, idx=%d, name=%s\n", i, numVtx, numIdx, shapeNameList(i).get_buffer());
 
 		totNumVtx += numVtx;
 		totNumIdx += numIdx;

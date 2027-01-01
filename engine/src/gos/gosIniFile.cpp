@@ -59,7 +59,7 @@ void IniFile::priv_errorMessageNear (u32 linuNumber, const UTF8String &msg, cons
 {
 	char temp[256];
 	src.copyStrFromCurrentPositionToEnd (temp, sizeof(temp));
-	gos::logger::err ("%s was expected at line %d, near\n%s\n", msg.getBuffer(), linuNumber, temp);
+	gos::logger::err ("%s was expected at line %d, near\n%s\n", msg.get_buffer(), linuNumber, temp);
 }
 
 //********************************************
@@ -71,7 +71,7 @@ void IniFile::setSaveFilename (const char* filenameIN)
 //********************************************
 void IniFile::save() const
 {
-	saveAs(filename.getBuffer());
+	saveAs(filename.get_buffer());
 }
 
 //********************************************
@@ -335,7 +335,7 @@ bool IniFile::priv_Parse_Section (IniFileSection *section, string::utf8::Iter &s
 
 					//mi assicuro che la ] sia l'ultimo char
 					result.copyAllStr (identifierName, sizeof(identifierName));
-					u32 n = string::utf8::lengthInByte(identifierName);
+					u32 n = string::utf8::length_in_byte(identifierName);
 					if (identifierName[n - 1] != ']')
 						break;
 					identifierName[n - 1] = 0;
@@ -450,7 +450,7 @@ void IniFile::getOrDefault (const char *identifier, const char *defaultValue, ch
 	if (NULL == root)
 	{
 		assert (NULL != defaultValue);
-		u32 n = string::utf8::lengthInByte(defaultValue);
+		u32 n = string::utf8::length_in_byte(defaultValue);
 		if (n>=sizeof_out)
 		{
 			n = sizeof_out-1;
@@ -645,7 +645,7 @@ void IniFile::mergeWith (const IniFile &otherIniFile, bool onConflictUseValueFro
 		}
 
 		//se la sezione di otherIniFile non esiste in this, la creo
-		IniFileSection *sec = getOrCreateSubsection(secB->name.getBuffer());
+		IniFileSection *sec = getOrCreateSubsection(secB->name.get_buffer());
 
 		//per ogni identificatore esistente nella sezione di otherIniFile...
 		const u32 numIdentifierB = secB->getNIdentifier();

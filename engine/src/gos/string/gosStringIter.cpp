@@ -20,7 +20,7 @@ void string::utf8::Iter::setup (const char *utf8_src, u32 firstByteIN, u32 lengh
 
 	utf8_seq = &utf8_src[firstByteIN];
 	if (lenghtInBytesIN == u32MAX)
-		seq_length = string::utf8::lengthInByte(utf8_seq);
+		seq_length = string::utf8::length_in_byte(utf8_seq);
 	else
 		seq_length = lenghtInBytesIN;
 

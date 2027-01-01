@@ -9,18 +9,18 @@ using namespace gos;
 
 
 //********************************************
-IniFileSection::IniFileSection (Allocator *alloc)
+IniFileSection::IniFileSection (Allocator *allocatorIN) :
+	name(allocatorIN)
 {
-	assert (alloc);
-	allocator = alloc;
+	assert (allocatorIN);
+	allocator = allocatorIN;
 	startAtLine = 0;
-	name.set_allocator (allocator);
-	subSection.setup (alloc, 4);
-	identifier.setup (alloc, 32);
-	comments.setup (alloc, 32);
-	blob.setup (alloc, 128);
-	elements.setup (alloc, 128);
-	value.setup (alloc, 64);
+	subSection.setup (allocatorIN, 4);
+	identifier.setup (allocatorIN, 32);
+	comments.setup (allocatorIN, 32);
+	blob.setup (allocatorIN, 128);
+	elements.setup (allocatorIN, 128);
+	value.setup (allocatorIN, 64);
 }
 
 //********************************************
@@ -82,7 +82,7 @@ u32 IniFileSection::priv_simpleIdentifierExists (const char *name) const
 	u32 n = identifier.get_num();
 	for (u32 i=0; i<n; i++)
 	{
-		if (identifier(i).isEqualTo (name, false))
+		if (identifier(i).is_equal_to (name, false))
 			return i;
 	}
 	return u32MAX;
@@ -92,7 +92,7 @@ u32 IniFileSection::priv_simpleIdentifierExists (const char *name) const
 u32 IniFileSection::identifierExists (const char *nameIN) const
 {
 	//identificatori del tipo pippo[3] sono equivalenti a pippo@3@
-	u32 len = string::utf8::lengthInByte(nameIN);
+	u32 len = string::utf8::length_in_byte(nameIN);
 	if (nameIN[len-1] != ']')
 		return priv_simpleIdentifierExists (nameIN);
 
@@ -122,7 +122,7 @@ IniFileSection* IniFileSection::priv_simpleSubsectionExists (const char *name) c
 	u32 n = subSection.get_num();
 	for (u32 i=0; i<n; i++)
 	{
-		if (subSection(i)->name.isEqualTo (name, false))
+		if (subSection(i)->name.is_equal_to (name, false))
 			return subSection.getElem(i);
 	}
 	return NULL;
@@ -136,18 +136,18 @@ void IniFileSection::set (const char *identifierName, const char *valueIN, bool 
 	
 	const UTF8Char cPunto('.');
 	gos::string::utf8::Iter src;
-	src.setup (identifierName, 0, (u32)string::utf8::lengthInByte(identifierName));
+	src.setup (identifierName, 0, (u32)string::utf8::length_in_byte(identifierName));
 	
 	if (!string::utf8::advanceUntil (src, &cPunto, 1))
 	{
 		//non ho trovato il "."
 		u32 index = identifierExists (identifierName);
 		if (u32MAX != index)
-			value[index].set_from (valueIN, (u32)string::utf8::lengthInByte(valueIN));
+			value[index].set_from (valueIN, (u32)string::utf8::length_in_byte(valueIN));
 		else
 		{
 			if (bCreateIfNotFound)
-				priv_set (identifierName, valueIN, string::utf8::lengthInByte(valueIN));
+				priv_set (identifierName, valueIN, string::utf8::length_in_byte(valueIN));
 		}
 		return;
 	}
@@ -220,7 +220,7 @@ const char* IniFileSection::priv_get (const char *identifierName) const
 	assert (NULL != identifierName);
 	
 	gos::string::utf8::Iter src;
-	src.setup (identifierName, 0, (u32)string::utf8::lengthInByte(identifierName));
+	src.setup (identifierName, 0, (u32)string::utf8::length_in_byte(identifierName));
 		
 	const UTF8Char cPunto('.');
 	if (!string::utf8::advanceUntil (src, &cPunto, 1))
@@ -232,7 +232,7 @@ const char* IniFileSection::priv_get (const char *identifierName) const
 			//potrebbe trattarsi di un identifierName che indicizza un array
 			char s[128];
 			strcpy_s (s, sizeof(s), identifierName);
-			if (!IniFile::_resolveInplace_identifierThatMayHaveArrayIndexing (s, string::utf8::lengthInByte(s)))
+			if (!IniFile::_resolveInplace_identifierThatMayHaveArrayIndexing (s, string::utf8::length_in_byte(s)))
 				return NULL;
 
 			index = identifierExists (s);
@@ -249,7 +249,7 @@ const char* IniFileSection::priv_get (const char *identifierName) const
 	src.advanceOneChar(); //skippo il "."
 	
 	//potrebbe trattarsi di un identifierName che indicizza un array
-	IniFile::_resolveInplace_identifierThatMayHaveArrayIndexing (subSectionName, string::utf8::lengthInByte(subSectionName));
+	IniFile::_resolveInplace_identifierThatMayHaveArrayIndexing (subSectionName, string::utf8::length_in_byte(subSectionName));
 
 
 	//la cerco
@@ -299,7 +299,6 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 	const UTF8Char apiciDoppi("\"");
 	char s[512];
 	gos::UTF8String stemp;
-	stemp.set_allocator (gos::get_scrap_allocator());
 
 	char tabs[128];
 	memset (tabs, oneTab[0], sizeof(tabs));
@@ -311,12 +310,12 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 #define BW_WRITE_GRAFFA_TAB					gos::fs::file_write (f, oneTab, 1);
 #define BW_WRITE_SPAZIO_DUEPUNTI_SPAZIO		gos::fs::file_write (f, spazioDuepuntiSpazio, 3);
 	
-	u32 nameLen = name.lengthInByte();
+	u32 nameLen = name.length_in_byte();
 	if (nameLen)
 	{
 		BW_WRITE_TABS
 
-		const char *p = name.getBuffer();
+		const char *p = name.get_buffer();
 		//if (p[nameLen-1] == '@' && p[0] != '@')
 		if (p[nameLen-1] == '@')
 		{
@@ -344,13 +343,13 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 					if (eElem::identifierValue == elements(i).what)
 					{
 						const u32 index = elements(i).index;
-						if (7 == identifier(index).lengthInByte())
+						if (7 == identifier(index).length_in_byte())
 						{
-							if (memcmp(identifier(index).getBuffer(), "__value", 7) == 0)
+							if (memcmp(identifier(index).get_buffer(), "__value", 7) == 0)
 							{
 								gos::fs::file_write (f, p, nameLen);
 								gos::fs::file_write (f, ": ", 2);
-								gos::fs::file_write (f, value(index).getBuffer(), value(index).lengthInByte());
+								gos::fs::file_write (f, value(index).get_buffer(), value(index).length_in_byte());
 								p = NULL;
 								break;
 							}
@@ -398,12 +397,12 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 			break;
 
 		case eElem::blob:
-			gos::fs::file_write (f, blob(elements(i2).index).getBuffer(), blob(elements(i2).index).lengthInByte());
+			gos::fs::file_write (f, blob(elements(i2).index).get_buffer(), blob(elements(i2).index).length_in_byte());
 			break;
 
 		case eElem::comment:
 			BW_WRITE_TABS
-			gos::fs::file_write (f, comments(elements(i2).index).getBuffer(), comments(elements(i2).index).lengthInByte());
+			gos::fs::file_write (f, comments(elements(i2).index).get_buffer(), comments(elements(i2).index).length_in_byte());
 			BW_WRITE_EOL
 			break;
 
@@ -414,8 +413,8 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 		case eElem::identifierValue:
 			{
 				u32 i = elements(i2).index;
-				const char *p = identifier(i).getBuffer();
-				u32 nameLen = identifier(i).lengthInByte();
+				const char *p = identifier(i).get_buffer();
+				u32 nameLen = identifier(i).length_in_byte();
 
 				if (nameLen == 7)
 				{
@@ -448,7 +447,7 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 				}
 				BW_WRITE_SPAZIO_DUEPUNTI_SPAZIO
 
-				if (value(i).lengthInByte() == 0)
+				if (value(i).length_in_byte() == 0)
 				{
 					//se value e' vuoto, salvo ""
 					char c[2] = { '\"', '\"' };
@@ -457,7 +456,7 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 				else if (-1 == value(i).find_first(' '))
 				{
 					//se in value non ci sono spazi, lo salvo cosi' com'e'
-					gos::fs::file_write (f, value(i).getBuffer(), value(i).lengthInByte());
+					gos::fs::file_write (f, value(i).get_buffer(), value(i).length_in_byte());
 				}
 				else
 				{
@@ -468,15 +467,15 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 					if (-1 == value(i).find_first(apiciDoppi))
 						c[0] = '"';
 					gos::fs::file_write (f, c, 1);
-					gos::fs::file_write (f, value(i).getBuffer(), value(i).lengthInByte());
+					gos::fs::file_write (f, value(i).get_buffer(), value(i).length_in_byte());
 					gos::fs::file_write (f, c, 1);
 					*/
 
-					value(i).escapeTo (&stemp);
+					value(i).escape_to (&stemp);
 
 					const char c[2] = { '\"', 0 };
 					gos::fs::file_write (f, c, 1);
-					gos::fs::file_write (f, stemp.getBuffer(), stemp.lengthInByte());
+					gos::fs::file_write (f, stemp.get_buffer(), stemp.length_in_byte());
 					gos::fs::file_write (f, c, 1);
 					
 				}
@@ -487,7 +486,7 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 	}
 	
 
-	if (name.lengthInByte())
+	if (name.length_in_byte())
 	{
 		gos::fs::file_write (f, tabs, tabCount-1);
 		BW_WRITE_GRAFFA_CLOSE
@@ -512,7 +511,7 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 const char* IniFileSection::getValueByIndex (u32 index) const
 {
 	if (index < value.get_num())
-		return value(index).getBuffer();
+		return value(index).get_buffer();
 	else
 	{
 		DBGBREAK;
@@ -524,7 +523,7 @@ const char* IniFileSection::getValueByIndex (u32 index) const
 const char* IniFileSection::getIdentifierByIndex (u32 index) const
 {
 	if (index < identifier.get_num())
-		return identifier(index).getBuffer();
+		return identifier(index).get_buffer();
 	else
 	{
 		DBGBREAK;
@@ -545,7 +544,7 @@ bool IniFileSection::get (const char *identifier, char *out, u32 sizeof_out) con
 	if (NULL == pstr)
 		return false;
 
-	u32 n = (u32)string::utf8::lengthInByte(pstr);
+	u32 n = (u32)string::utf8::length_in_byte(pstr);
 	if (n>=sizeof_out)
 	{
 		n = sizeof_out-1;
@@ -572,7 +571,7 @@ void IniFileSection::getOrDefault (const char *identifier, const char *defaultVa
 		return;
 	
 	assert (NULL != defaultValue);
-	u32 n = (u32)string::utf8::lengthInByte(defaultValue);
+	u32 n = (u32)string::utf8::length_in_byte(defaultValue);
 	if (n>=sizeof_out)
 	{
 		n = sizeof_out-1;
@@ -689,9 +688,9 @@ i32 IniFileSection::getOrDefaultHexToI32 (const char *identifier, const char *de
 	u32 out;
 	const char *s = priv_get(identifier);
 	if (!s)
-		string::ansi::hexToInt ((const char*)defaultValue, &out, (u32)string::utf8::lengthInByte(defaultValue));
+		string::ansi::hexToInt ((const char*)defaultValue, &out, (u32)string::utf8::length_in_byte(defaultValue));
 	else		
-		string::ansi::hexToInt ((const char*)s, &out, (u32)string::utf8::lengthInByte(s));
+		string::ansi::hexToInt ((const char*)s, &out, (u32)string::utf8::length_in_byte(s));
 	return static_cast<i32>(out);
 }
 
@@ -705,14 +704,14 @@ IniFileSection* IniFileSection::getSubsection (const char *identifierName) const
 	}
 
 	gos::string::utf8::Iter src;
-	src.setup (identifierName, 0, (u32)string::utf8::lengthInByte(identifierName));
+	src.setup (identifierName, 0, (u32)string::utf8::length_in_byte(identifierName));
 	
 	const UTF8Char cPunto('.');
 	char subSectionName[128];
 	if (!string::utf8::advanceUntil (src, &cPunto, 1))
 	{
 		strcpy_s (subSectionName, sizeof(subSectionName), identifierName);
-		IniFile::_resolveInplace_identifierThatMayHaveArrayIndexing (subSectionName, string::utf8::lengthInByte(subSectionName));
+		IniFile::_resolveInplace_identifierThatMayHaveArrayIndexing (subSectionName, string::utf8::length_in_byte(subSectionName));
 		return priv_simpleSubsectionExists (subSectionName);
 	}
 
@@ -722,7 +721,7 @@ IniFileSection* IniFileSection::getSubsection (const char *identifierName) const
 	src.advanceOneChar(); //skippo il punto
 
 	//la cerco
-	IniFile::_resolveInplace_identifierThatMayHaveArrayIndexing (subSectionName, string::utf8::lengthInByte(subSectionName));
+	IniFile::_resolveInplace_identifierThatMayHaveArrayIndexing (subSectionName, string::utf8::length_in_byte(subSectionName));
 	IniFileSection *subSection = priv_simpleSubsectionExists (subSectionName);
 	if (NULL == subSection)
 		return NULL;
@@ -739,7 +738,7 @@ IniFileSection* IniFileSection::getOrCreateSubsection (const char *name)
 	}
 
 	gos::string::utf8::Iter src;
-	src.setup (name, 0, (u32)string::utf8::lengthInByte(name));
+	src.setup (name, 0, (u32)string::utf8::length_in_byte(name));
 
 	const UTF8Char cPunto('.');
 	if (!string::utf8::advanceUntil (src, &cPunto, 1))
@@ -767,32 +766,31 @@ IniFileSection* IniFileSection::getOrCreateSubsection (const char *name)
 void IniFileSection::priv_toJSon_writeIdentifierValue (u32 i, BufferLinear &buffer, u32 &ct) const
 {
 	UTF8String temp;
-	temp.set_allocator (gos::get_scrap_allocator());
-	value(i).escapeTo (&temp);
+	value(i).escape_to (&temp);
 
 	char c;
 	c='"'; buffer.write (&c, ct, 1); ct++;
-	buffer.write (identifier(i).getBuffer(), ct, identifier(i).lengthInByte()); ct+=identifier(i).lengthInByte();
+	buffer.write (identifier(i).get_buffer(), ct, identifier(i).length_in_byte()); ct+=identifier(i).length_in_byte();
 	c='"'; buffer.write (&c, ct, 1); ct++;
 		
 	c=':'; buffer.write (&c, ct, 1); ct++;
 		
 	c='"'; buffer.write (&c, ct, 1); ct++;
-	//buffer.write (value(i).getBuffer(), ct, value(i).lengthInByte()); ct+=value(i).lengthInByte();
-	buffer.write (temp.getBuffer(), ct, temp.lengthInByte()); ct+=temp.lengthInByte();
+	//buffer.write (value(i).get_buffer(), ct, value(i).length_in_byte()); ct+=value(i).length_in_byte();
+	buffer.write (temp.get_buffer(), ct, temp.length_in_byte()); ct+=temp.length_in_byte();
 	c='"'; buffer.write (&c, ct, 1); ct++;
 }
 
 //********************************************
 void IniFileSection::toJSon (BufferLinear &buffer, u32 &ct) const
 {
-	u32 totalLen = 5+name.lengthInByte();		// "name": {},
+	u32 totalLen = 5+name.length_in_byte();		// "name": {},
 
 	for (u32 i = 0; i < identifier.get_num(); i++)
 	{
-		totalLen += 3 + identifier(i).lengthInByte();	// "id":
-		//totalLen += 3 + value(i).lengthInByte();		// "value",
-		totalLen += 3 + gos::string::utf8::calcEscapedSeqLength (value(i).getBuffer(), value(i).lengthInByte());		// "value",
+		totalLen += 3 + identifier(i).length_in_byte();	// "id":
+		//totalLen += 3 + value(i).length_in_byte();		// "value",
+		totalLen += 3 + gos::string::utf8::calcEscapedSeqLength (value(i).get_buffer(), value(i).length_in_byte());		// "value",
 	}
 
 	buffer.grow_up_to (ct + totalLen);
@@ -801,7 +799,7 @@ void IniFileSection::toJSon (BufferLinear &buffer, u32 &ct) const
 	
 	//section name
 	c='"'; buffer.write (&c, ct, 1); ct++;
-	buffer.write (name.getBuffer(), ct, name.lengthInByte());	ct+=name.lengthInByte();
+	buffer.write (name.get_buffer(), ct, name.length_in_byte());	ct+=name.length_in_byte();
 	c='"'; buffer.write (&c, ct, 1); ct++;
 	c=':'; buffer.write (&c, ct, 1); ct++;
 	c='{'; buffer.write (&c, ct, 1); ct++;
@@ -871,14 +869,14 @@ bool IniFileSection::fromJSon (gos::string::utf8::Iter &iter)
 		if (iter.getCurChar().isEOF())
 		{
 			//se sono "root", va bene, vuol dire che abbiamo finito
-			if (name.lengthInByte() == 0)
+			if (name.length_in_byte() == 0)
 				return true;
 		}
 
 		if (iter.getCurChar() == chGraffaChiusa)
 		{
 			//se sono "root", va bene, vuol dire che abbiamo finito
-			if (name.lengthInByte() == 0)
+			if (name.length_in_byte() == 0)
 				return true;
 		}
 
@@ -1162,7 +1160,7 @@ void IniFileSection::debug_print (gos::UTF8String &out, u32 indentIN) const
 	const u32 indent = indentIN * 4;
 	for (u32 i=0; i<getNIdentifier(); i++)
 	{
-		out.insertNSpaces (indent);
+		out.insert_spaces (indent);
 		out << getIdentifierByIndex(i) << ": " << getValueByIndex(i) << "\n";
 	}
 
@@ -1170,15 +1168,15 @@ void IniFileSection::debug_print (gos::UTF8String &out, u32 indentIN) const
 	{
 		const IniFileSection *sec = getSubsectionByIndex(i);
 
-		out.insertNSpaces (indent);
+		out.insert_spaces (indent);
 		out << sec->name << "\n";
 		
-		out.insertNSpaces (indent);
+		out.insert_spaces (indent);
 		out << "{\n";
 
 		sec->debug_print (out, indentIN + 1);
 
-		out.insertNSpaces (indent);
+		out.insert_spaces (indent);
 		out << "}\n\n";
 	}
 }

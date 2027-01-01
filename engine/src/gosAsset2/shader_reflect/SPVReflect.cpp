@@ -202,7 +202,7 @@ bool SPVReflect::endParseFromMemory()
     priv_nodeTree_adjustPaddedSize (pushConstant_merged);
 
     //out << "\nMERGED\n"; priv_pushConst_printNode (out, pushConstant_merged, 0);
-    //printf ("%s", out.getBuffer());
+    //printf ("%s", out.get_buffer());
 
     //Creo la blobDef per le push constant
     pushConstant_dataBlobDef = priv_nodeTree_createGosDataBlobDef(localAllocator, pushConstant_merged);
@@ -719,13 +719,13 @@ u8* SPVReflect::priv_nodeTree_createGosDataBlobDef (gos::Allocator *allocator, N
 //***************************************************
 void SPVReflect::priv_printNode_appendUsageInfo (gos::UTF8String &out, const Node *node) const
 {
-    out.fillRowUntilColumn (PRINT_COL1);
+    out.fill_row_until_column (PRINT_COL1);
     out << "[";
     if (node->isUsedByVtxShader())
         out << "VTX ";
     if (node->isUsedByFragShader())
         out << "FRAG";
-    out.fillRowUntilColumn (PRINT_COL1+9);
+    out.fill_row_until_column (PRINT_COL1+9);
     out << "]";
 }
 
@@ -743,7 +743,7 @@ void SPVReflect::priv_printNode (gos::UTF8String &out, const Node *node, u32 ind
     if (node->isType_struct())
     {
         out << "\n" << sIndent << "struct";
-        out.fillRowUntilColumn (PRINT_COL3);
+        out.fill_row_until_column (PRINT_COL3);
         out << "abs-offset=" << STRFMT("% 5d", node->absoluteOffset) << "\n";
         
         out << sIndent << "{\n";
@@ -752,7 +752,7 @@ void SPVReflect::priv_printNode (gos::UTF8String &out, const Node *node, u32 ind
         
         priv_printNode_appendUsageInfo (out, node);
 
-        out.fillRowUntilColumn (PRINT_COL3);
+        out.fill_row_until_column (PRINT_COL3);
         out << "abs-offset=" << STRFMT("% 5d", node->absoluteOffset)
             << ", pad-size=" << STRFMT("% 5d", node->offset)
             << "\n";
@@ -781,7 +781,7 @@ void SPVReflect::priv_printNode (gos::UTF8String &out, const Node *node, u32 ind
 
             priv_printNode_appendUsageInfo (out, node);
 
-            out.fillRowUntilColumn (PRINT_COL3);
+            out.fill_row_until_column (PRINT_COL3);
             out << "abs-offset=" << STRFMT("% 5d", node->absoluteOffset)
                 << ", stride=" << node->other.asArray.sizeOfOneElem
                 << "\n";
@@ -796,7 +796,7 @@ void SPVReflect::priv_printNode (gos::UTF8String &out, const Node *node, u32 ind
 
             priv_printNode_appendUsageInfo (out, node);
 
-            out.fillRowUntilColumn (PRINT_COL3);
+            out.fill_row_until_column (PRINT_COL3);
             out << "abs-offset=" << STRFMT("% 5d", node->absoluteOffset)
                 << ", stride=" << node->other.asArray.sizeOfOneElem
                 << "\n\n";            
@@ -818,7 +818,7 @@ void SPVReflect::priv_printNode (gos::UTF8String &out, const Node *node, u32 ind
             
             priv_printNode_appendUsageInfo (out, node);
 
-            out.fillRowUntilColumn (PRINT_COL3);
+            out.fill_row_until_column (PRINT_COL3);
             out << "abs-offset=" << STRFMT("% 5d", node->absoluteOffset)
                 << ", pad-size=" << STRFMT("% 5d", node->paddedSize)
                 << "\n";
@@ -1119,10 +1119,10 @@ void SPVReflect::printInfo (gos::UTF8String &out) const
             for (u32 i=0; i<vtxDeclList.get_num(); i++)
             {
                 out << utils::enumToString (vtxDeclList(i).fmt);
-                out.fillRowUntilColumn (8);
+                out.fill_row_until_column (8);
 
                 out << vtxDeclList(i).name << ";";
-                out.fillRowUntilColumn (PRINT_COL1);
+                out.fill_row_until_column (PRINT_COL1);
 
                 out << "bindingLoc=" << vtxDeclList(i).bindingLocation
                     << ", offset=" << STRFMT("% 4d", vtxDeclList(i).offsetInBuffer)

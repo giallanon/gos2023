@@ -8,11 +8,11 @@ using namespace gos::gui;
 
 //*******************************************
 Div::Div (GUIHandle hOwner, const Pos2D &posX, const Pos2D &posY, const Dim2D &dimX, const Dim2D &dimY, const char *nomeIN) :
-	Object (hOwner, posX, posY, dimX, dimY, nomeIN)
+	Object (hOwner, posX, posY, dimX, dimY, nomeIN),
+	text(gui::get_allocator())
 {
 	font = gui::font_get_default();
 	text_lastX = text_lastY = -1;
-	text.set_allocator (gui::get_allocator());
 	rcList.setup (gui::get_allocator(), 64);
 
 	style.set_default();
@@ -48,7 +48,7 @@ void Div::set_text (const char *textIN)
 void Div::priv_update_text_cache(BBox2 *out_bbox)
 {
 	rcList.reset();
-	gui::text_render__single_line (font->get_regular(), font->font_size, text.getBuffer(), &rcList, out_bbox);
+	gui::text_render__single_line (font->get_regular(), font->font_size, text.get_buffer(), &rcList, out_bbox);
 
 }
 
@@ -66,7 +66,7 @@ void Div::virt_onRender (u64 timenow_msec, i16 screenX, i16 screenY, gui::Render
 
 
 	//text 
-	if (text.lengthInByte())
+	if (text.length_in_byte())
 	{
 		//se necessario, rebuildo la lista dei char da renderizzare
 		if (0 == rcList.get_num() || text_lastX!=rSC.x || text_lastY!=rSC.y)

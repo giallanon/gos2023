@@ -344,7 +344,7 @@ void Builder::print_dependencies_report (const char *baseFolder, const char *dbN
     out.prealloc (4096);
 
     get_dependencies_report (out, dbName, baseFolder);
-    printf ("%s\n\n", out.getBuffer());
+    printf ("%s\n\n", out.get_buffer());
 }
 
 //***********************************
@@ -361,7 +361,7 @@ void Builder::save_dependencies_report (const char *baseFolder, const char *dbNa
         sprintf_s (s, sizeof(s), "%s/asset_bin/__dependencies.txt", baseFolder);
     else
         sprintf_s (s, sizeof(s), "%s/asset_bin/__dependencies_%s.txt", baseFolder, dbName);
-    fs::file_save_buffer (s, out.getBuffer(), out.lengthInByte());
+    fs::file_save_buffer (s, out.get_buffer(), out.length_in_byte());
 }
 
 
@@ -431,7 +431,7 @@ void Builder::save_asset_manifest (const char *baseFolder, const char *dbName)
         sprintf_s (s, sizeof(s), "%s/__asset_manifest.txt", ctx.folder_assets_bin);
     else
         sprintf_s (s, sizeof(s), "%s/__asset_manifest_%s.txt", ctx.folder_assets_bin, dbName);
-    fs::file_save_buffer (s, out.getBuffer(), out.lengthInByte());    
+    fs::file_save_buffer (s, out.get_buffer(), out.length_in_byte());    
 
     dbcontext_close(ctx);
 }

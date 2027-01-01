@@ -85,7 +85,7 @@ bool ColorHDR::set_from_string (const char* s, u32 lenOfS)
 	}
 
 	if (u32MAX == lenOfS)
-		lenOfS = string::utf8::lengthInByte(s);
+		lenOfS = string::utf8::length_in_byte(s);
 
 	f32 rr, gg, bb, aa;
 	switch (lenOfS)

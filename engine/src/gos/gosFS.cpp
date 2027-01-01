@@ -228,7 +228,7 @@ void fs::path_go_back (const char *pathSenzaSlashIN, char *out, u32 sizeof_out)
 void fs::remove_ext_in_place (char *utf8_filename)
 {
 	assert (NULL != utf8_filename);
-	u32 len = string::utf8::lengthInByte (utf8_filename);
+	u32 len = string::utf8::length_in_byte (utf8_filename);
 	if (0 == len)
 		return;
 
@@ -839,7 +839,7 @@ bool fs::find_first (gos::FileFind *ff, const char *utf8_pathRESOLVABLE, const c
 void fs::find_compose_full_filepath_and_name (const gos::FileFind &ff, const char *pathNoSlash, char *out, u32 sizeofOut)
 {
 	gos::string::utf8::spf (out, sizeofOut, "%s/", pathNoSlash);
-	const u32 n = string::utf8::lengthInByte(out);
+	const u32 n = string::utf8::length_in_byte(out);
 	fs::find_get_filename (ff, &out[n], sizeofOut - n);
 }
 

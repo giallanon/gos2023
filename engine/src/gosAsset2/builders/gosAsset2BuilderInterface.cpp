@@ -48,7 +48,7 @@ bool BuilderInterface::prot_needResolvedSubsection (DBContext &ctx, const gos::I
     for (u32 i=0; i<sec->getNSubsection(); i++)
     {
         const gos::IniFileSection *sub = sec->getSubsectionByIndex (i);
-        if (sub->name.isEqualToWithLen (s, nameLen, false))
+        if (sub->name.is_equal_to_with_len (s, nameLen, false))
         {
             sub->getOrDefault ("__value", "!", s, sizeof(s));
             if (s[0] == '!')

@@ -41,7 +41,7 @@ bool string::utf8::toUTF32 (const UTF8Char &in, UTF32Char *out)
 }
 
 //**************************************************
-u32 string::utf8::lengthInByte (const char *utf8_str)
+u32 string::utf8::length_in_byte (const char *utf8_str)
 {
 	if (NULL == utf8_str)
 		return 0;
@@ -204,7 +204,7 @@ char* string::utf8::allocStr (Allocator *allocator, const char *src, u32 numByte
 	assert (allocator && src);
 
 	if (u32MAX == numBytesDaUtilizzare)
-        numBytesDaUtilizzare = string::utf8::lengthInByte (src);
+        numBytesDaUtilizzare = string::utf8::length_in_byte (src);
 	if (0 == numBytesDaUtilizzare)
 		return NULL;
 	
@@ -232,7 +232,7 @@ u32 string::utf8::copyStr (char *dst, u32 sizeof_dst, const char *src, u32 numBy
 	}
 
 	if (u32MAX == numBytesDaUtilizzare)
-		numBytesDaUtilizzare = utf8::lengthInByte (src);
+		numBytesDaUtilizzare = utf8::length_in_byte (src);
 	
 	if (sizeof_dst > numBytesDaUtilizzare)
 	{
@@ -259,7 +259,7 @@ u32 string::utf8::copyStrAsMuchAsYouCan (char *dst, u32 sizeof_dst, const char *
         return 0;
     }
 
-    u32 srcLen = string::utf8::lengthInByte(src);
+    u32 srcLen = string::utf8::length_in_byte(src);
     if (0 == srcLen)
     {
         dst[0] = 0;
@@ -283,14 +283,14 @@ u32 string::utf8::copyStrAsMuchAsYouCan (char *dst, u32 sizeof_dst, const char *
 u32 string::utf8::concatStr (char *dst, u32 sizeof_dst, const char *src)
 {
 	assert (NULL != dst);
-	u32 nDST = string::utf8::lengthInByte(dst);
+	u32 nDST = string::utf8::length_in_byte(dst);
 
 	if (sizeof_dst <= nDST)
 		return nDST;
 	if (NULL == src)
 		return nDST;
 	
-	u32 nSRC = string::utf8::lengthInByte(src);
+	u32 nSRC = string::utf8::length_in_byte(src);
 	if (nSRC > 0)
 	{
 		if (nDST + nSRC + 1 > sizeof_dst)
@@ -308,7 +308,7 @@ u32 string::utf8::concatStr (char *dst, u32 sizeof_dst, const char *src)
 //**************************************************
 u32 string::utf8::concat (char *dst, u32 sizeof_dst, const UTF8Char &c)
 {
-	u32 n = string::utf8::lengthInByte(dst);
+	u32 n = string::utf8::length_in_byte(dst);
 	if (n + c.length() >= sizeof_dst)
 	{
 		DBGBREAK;
@@ -326,8 +326,8 @@ bool string::utf8::areEqual (const char *a, const char *b, bool bCaseSensitive)
 { 
 	assert (NULL != a && NULL != b);
 	
-	const u32 lenA = string::utf8::lengthInByte (a);
-	if (lenA != string::utf8::lengthInByte (b))
+	const u32 lenA = string::utf8::length_in_byte (a);
+	if (lenA != string::utf8::length_in_byte (b))
 		return false;
 	return string::utf8::areEqualWithLen (a, b, bCaseSensitive, lenA);
 }
@@ -486,7 +486,7 @@ bool string::utf8::find (Iter &src, const char *whatToFind)
 {
 	if (NULL == whatToFind)
 		return false;
-	const u32 whatToFindLEN = utf8::lengthInByte(whatToFind);
+	const u32 whatToFindLEN = utf8::length_in_byte(whatToFind);
 	if (0 == whatToFindLEN)
 		return false;
 
@@ -1043,7 +1043,7 @@ u32 string::utf8::decodeURIinPlace (char *s)
 //*********************************************************
 void string::utf8::appendUTF8Char (char *dst, u32 sizeof_dst, const UTF8Char &ch)
 {
-	u32 currentDSTLen = string::utf8::lengthInByte(dst);
+	u32 currentDSTLen = string::utf8::length_in_byte(dst);
 	const u32 nBytes = ch.length();
 	if (currentDSTLen + nBytes >= sizeof_dst)
 	{
@@ -1285,7 +1285,7 @@ u32 string::utf8::unescapeInPlace (char *src_dst, u32 srcLenInBytes)
 //***************************************************************
 u32 string::utf8::rtrim(char *s)
 {
-	u32 n = utf8::lengthInByte(s);
+	u32 n = utf8::length_in_byte(s);
 	if (n == 0)
 		return 0;
 

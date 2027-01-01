@@ -95,7 +95,7 @@ namespace test1
 {
     void printSectionStartingLine (const gos::IniFileSection *sec)
     {
-        printf ("line %03d\t\t%s\n", sec->getLineStarted(), sec->name.getBuffer());
+        printf ("line %03d\t\t%s\n", sec->getLineStarted(), sec->name.get_buffer());
 
         for (u32 i=0; i<sec->getNSubsection(); i++)
             printSectionStartingLine (sec->getSubsectionByIndex(i));
@@ -232,7 +232,7 @@ namespace test_direttive
             const gos::IniFileSection *sec = ini.getSubsectionByIndex(i);
             TEST_ASSERT(NULL != sec);
 
-            const gos::IniFileSection *sec2 = ini.getSubsection (sec->name.getBuffer());
+            const gos::IniFileSection *sec2 = ini.getSubsection (sec->name.get_buffer());
             TEST_ASSERT(NULL != sec2);
         }
 

@@ -45,7 +45,7 @@ namespace gos
 		bool 	findFirstSetBit (u32 startBit, u32 *out_pos) const;
 
 		u32 	getNumMaxBit() const					{ return numBit; }
-		const u64*	getBuffer() const 					{ return p; }
+		const u64*	get_buffer() const 					{ return p; }
 	private:
 		u64 	*p;
 		u32		numBit;

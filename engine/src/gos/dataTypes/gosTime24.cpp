@@ -40,7 +40,7 @@ void Time24::setFromHHMMSS (const char *hhmmss)
 {
     if (NULL == hhmmss)
         return;
-    if (string::utf8::lengthInByte(hhmmss) < 6)
+    if (string::utf8::length_in_byte(hhmmss) < 6)
         return;
 
     char s[4] = { 0,0,0,0 };

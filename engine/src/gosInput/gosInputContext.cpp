@@ -185,7 +185,7 @@ void Context::log_all_mapped_input() const
 	gos::logger::inc_indent();
 
 
-	gos::UTF8String str(gos::get_scrap_allocator(), 2048);
+	gos::UTF8StringT<2024> str;
 	for (u32 i2=0; i2<actionList.get_num(); i2++)
 	{
 		const sAction *action = &actionList(i2);
@@ -195,7 +195,7 @@ void Context::log_all_mapped_input() const
 		
 		//nome dell'azione
 		str << actionNameList.getStringAtOffset (action->offsetToActionName);
-		str.fillRowUntilColumn(40);
+		str.fill_row_until_column(40);
 		
 		//mostro il key binding se esiste
 		if (priv_getAllMappedInputEvent (action->actionID, eventIDList))
@@ -211,7 +211,7 @@ void Context::log_all_mapped_input() const
 		str << "\n";
 	}
 	str << "\n";
-	logger::log(str.getBuffer());
+	logger::log(str.get_buffer());
 
 
 	// for (u32 i2=0; i2<actionList.get_num(); i2++)

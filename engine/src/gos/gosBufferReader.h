@@ -5,14 +5,13 @@
 
 namespace gos
 {
-    /**
-     * @brief BufferR_interface
-     * classe template di comodo che espone i metodi per la lettura di un buffer
-     * Questa classe e' usata sia nella classe BufferR che nella class BuffeW per
-     * fornire ad entrambe i metori di lettura
+    /************************************************************************************************
+     * @brief	BufferR_interface
+     * 			classe template di comodo che espone i metodi per la lettura di un buffer
+     * 			Questa classe e' usata sia nella classe BufferR che nella class BuffeW per
+     * 			fornire ad entrambe i metori di lettura
      * 
-     * Non e' intesa per uso in solitaria
-     */
+     * 			Non e' intesa per uso in solitaria */
     template<class T>
     class BufferR_interface
     {
@@ -110,11 +109,10 @@ namespace gos
 
     };
 
-    /**
-     * @brief BufferR
-     * Classe di comodo che prende un generico buffer ed espone metodi di lettura sullo
-     * stesso
-     */
+    /************************************************************************************************
+     * @brief	BufferR
+     * 			Classe di comodo che prende un generico buffer ed espone metodi di lettura sullo
+     * 			stesso */
     class BufferR : public BufferR_interface<const u8*>
     {
     public:
