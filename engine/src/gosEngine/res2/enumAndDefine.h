@@ -96,9 +96,9 @@ namespace gos
 		struct ResDescr
 		{
 		public:
-			void 		reset()					{ UID.setInvalid(); res_handle.set_invalid(); refCount = 0; status = eStatus::error; num_child_not_ready=0; list_padri = list_figli = NULL; }
+			void 		reset()					{ UID.set_invalid(); res_handle.set_invalid(); refCount = 0; status = eStatus::error; num_child_not_ready=0; list_padri = list_figli = NULL; }
 			eResType	get_type() const		{ return res_handle.get_res_type(); }
-			bool 		isAnAsset() const		{ return (UID.isValid() && UID.isAnAsset()); }
+			bool 		isAnAsset() const		{ return (UID.is_valid() && UID.isAnAsset()); }
 
 		public:
 			ResHandle			res_handle;		//IMPORTANTE: deve essere il primo elemento della struct

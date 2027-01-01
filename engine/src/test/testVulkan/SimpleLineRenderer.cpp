@@ -6,7 +6,7 @@ using namespace gos;
 SimpleLineRenderer::SimpleLineRenderer ()
 {
     gpu = NULL;
-    localAllocator = gos::getSysHeapAllocator();
+    localAllocator = gos::get_sys_heap_allocator();
     vtxList.setup (localAllocator, 1024);
     idxList.setup (localAllocator, 1024*16);
     bNeedUpdate = false;

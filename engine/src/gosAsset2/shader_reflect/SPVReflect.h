@@ -92,7 +92,7 @@ namespace gos
         class VtxDeclList
         {
         public:
-            VtxDeclList() { list.setup(gos::getSysHeapAllocator(), 16); }
+            VtxDeclList() { list.setup(gos::get_sys_heap_allocator(), 16); }
             ~VtxDeclList() { list.unsetup(); }
 
             void    reset() { list.reset(); }
@@ -255,7 +255,7 @@ namespace gos
         class DescrSetList
         {
         public:
-                    DescrSetList()              { list.setup(gos::getSysHeapAllocator(), 16); dsOptionList.setup(gos::getSysHeapAllocator(), 16); }
+                    DescrSetList()              { list.setup(gos::get_sys_heap_allocator(), 16); dsOptionList.setup(gos::get_sys_heap_allocator(), 16); }
                     ~DescrSetList()             { reset(); list.unsetup(); }
 
             void    reset()

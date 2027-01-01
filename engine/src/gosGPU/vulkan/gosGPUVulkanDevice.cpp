@@ -59,7 +59,7 @@ bool VulkanDevice::setup (const sPhyDeviceInfo &phyInfo, const gos::StringList &
 	this->phyDevInfo = phyInfo;
 
 	bool ret = true;
-	gos::Allocator *allocator = gos::getScrapAllocator();
+	gos::Allocator *allocator = gos::get_scrap_allocator();
 
 	gos::logger::log_3 ("VulkanDevice::setup()\n");
 	gos::logger::inc_indent();
@@ -406,7 +406,7 @@ bool VulkanDevice::swapchain_create (GLFWwindow *glwfWindow, const VkSurfaceKHR 
 	gos::logger::log_3("VulkanDevice::createSwapChain()\n");
 	gos::logger::inc_indent();
 
-	gos::Allocator *allocator = gos::getScrapAllocator();
+	gos::Allocator *allocator = gos::get_scrap_allocator();
 
 	VkSurfaceCapabilitiesKHR vkSurfCapabilities;
 	if (VK_SUCCESS != vkGetPhysicalDeviceSurfaceCapabilitiesKHR(phyDevInfo.vkDev, vkSurfaceKHR, &vkSurfCapabilities))

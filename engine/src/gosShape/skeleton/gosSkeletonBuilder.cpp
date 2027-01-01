@@ -6,7 +6,7 @@ using namespace gos::skeleton;
 //*******************************************
 Builder::Builder()
 {
-    gos::Allocator *allocator = gos::getScrapAllocator();
+    gos::Allocator *allocator = gos::get_scrap_allocator();
 
     nameList.setup (allocator, 1024);
     boneList.setup (allocator, 64);

@@ -54,7 +54,7 @@ u32 IProtocol::write (IProtocolChannel *ch, const u8 *bufferToWrite, u16 nBytesT
 	if (nByteToSend > 0)
 	{
 		assert (nByteToSend <= 0xFFFF);
-		return ch->write(bufferW._getPointer(0), static_cast<u16>(nByteToSend), timeoutMSec);
+		return ch->write(bufferW._get_pointer(0), static_cast<u16>(nByteToSend), timeoutMSec);
 	}
 	return nByteToSend;
 }

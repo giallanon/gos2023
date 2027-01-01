@@ -7,7 +7,7 @@ using namespace gos::datablob;
 //******************************** 
 DefBuilder::DefBuilder()
 {
-    buffer.setup (gos::getSysHeapAllocator(), 256, eEndianess::big);
+    buffer.setup (gos::get_sys_heap_allocator(), 256, eEndianess::big);
     flag.zero();
     flag.set (FLAG__ERROR);
 }
@@ -49,7 +49,7 @@ bool DefBuilder::end()
 }
 
 //******************************** 
-bool DefBuilder::isValid() const
+bool DefBuilder::is_valid() const
 {
     if (flag.isBitSet(FLAG__BEGIN))
         return false;
@@ -61,7 +61,7 @@ bool DefBuilder::isValid() const
 //******************************** 
 bool DefBuilder::memcpyDataBlobDef (void *dst, u32 sizeof_dst) const
 {
-    if (!isValid())
+    if (!is_valid())
         return false;
 
     const u32 size = getDataBlobDefSize();
@@ -77,7 +77,7 @@ bool DefBuilder::memcpyDataBlobDef (void *dst, u32 sizeof_dst) const
 //******************************** 
 u8* DefBuilder::allocDataBlobDef (gos::Allocator *allocator) const
 {
-    if (!isValid())
+    if (!is_valid())
         return NULL;
 
     const u32 size = getDataBlobDefSize();

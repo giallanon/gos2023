@@ -179,7 +179,7 @@ bool shape::buildSphere (const vec3f &center, const vec3f &radius, u32 numPointP
 	assert(out_shape->numVtx == nv);
 	assert(!writer.hasIdxBuffer()  || (writer.hasIdxBuffer() && out_shape->numIdx == writer.getNumCurIndex()));
 
-	if (norm.isValid())
+	if (norm.is_valid())
 	{
 		writer.getPos3 (&vtx);
 		for (u32 i=0; i<out_shape->numVtx; i++)

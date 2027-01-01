@@ -396,7 +396,7 @@ eSocketError platform::socket_UDPbind (OSSocket &sok, int portNumber)
 //***************************************************
 u32 platform::socket_UDPSendTo (OSSocket &sok, const u8 *buffer, u32 nByteToSend, const gos::NetAddr &addrTo)
 {
-    int ret = sendto (sok.socketID, reinterpret_cast<const char*>(buffer), nByteToSend, 0, gos::netaddr::getSockAddr(addrTo), gos::netaddr::getSockAddrLen(addrTo));
+    int ret = sendto (sok.socketID, reinterpret_cast<const char*>(buffer), nByteToSend, 0, gos::netaddr::get_sockaddr(addrTo), gos::netaddr::get_sockaddr_len(addrTo));
     if (-1 == ret)
         return 0;
     return static_cast<u32>(ret);
@@ -405,8 +405,8 @@ u32 platform::socket_UDPSendTo (OSSocket &sok, const u8 *buffer, u32 nByteToSend
 //***************************************************
 u32 platform::socket_UDPReceiveFrom (OSSocket &sok, u8 *buffer, u32 nMaxBytesToRead, gos::NetAddr *out_addrFrom)
 {
-    int	addrLen = gos::netaddr::getSockAddrLen(*out_addrFrom);
-    int ret = recvfrom(sok.socketID, buffer, nMaxBytesToRead, 0, gos::netaddr::getSockAddr(*out_addrFrom), (socklen_t*)&addrLen);
+    int	addrLen = gos::netaddr::get_sockaddr_len(*out_addrFrom);
+    int ret = recvfrom(sok.socketID, buffer, nMaxBytesToRead, 0, gos::netaddr::get_sockaddr(*out_addrFrom), (socklen_t*)&addrLen);
     if (-1 == ret)
         return 0;
     return static_cast<u32>(ret);

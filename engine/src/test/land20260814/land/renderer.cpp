@@ -8,7 +8,7 @@ using namespace land;
 //********************************
 Renderer::Renderer()
 {
-	localAllocator = gos::getSysHeapAllocator();
+	localAllocator = gos::get_sys_heap_allocator();
 	eng = NULL;
 	gpu = NULL;
 	num_instance_to_render = 0;
@@ -54,7 +54,7 @@ bool Renderer::on__attach (const gos::engine::RenderPipe::Context &ctx, u8 rende
 	eng->texture2D_createFromAsset ("tex_lod", &handle_texture_lod, res2::eLoadMode::asap);
 
 	//SBO instance data
-	assert (sbo_instance_data.handle_sbo.isInvalid());
+	assert (sbo_instance_data.handle_sbo.is_invalid());
 	{
     	const u32 size = NUM_MAX_CHUNK_INSTANCE * sizeof(SBO_instance_data::Elem);
 	    gpu->storageBuffer_create (size, eMemAccessMode::shared_cpuW, &sbo_instance_data.handle_sbo);
@@ -93,7 +93,7 @@ void Renderer::bind_map (land::Map *mapIN)
 	cached_chunk_data_list.setup (localAllocator, NUM_MAX_CHUNK_INSTANCE, num_vtx_per_lato * num_vtx_per_lato);
 
 	//SBO chunk data
-	assert (sbo_chunk_data.handle_sbo.isInvalid());
+	assert (sbo_chunk_data.handle_sbo.is_invalid());
 	{
     	const u32 size = NUM_MAX_CHUNK_INSTANCE * sizeof(SBO_chunk_data::Elem) * num_vtx_per_lato * num_vtx_per_lato;
 	    gpu->storageBuffer_create (size, eMemAccessMode::shared_cpuW, &sbo_chunk_data.handle_sbo);
@@ -113,8 +113,8 @@ void Renderer::bind_map (land::Map *mapIN)
 void Renderer::priv__create_block_geometry (u32 num_vtx_per_lato)
 {
 	assert (NULL != gpu);
-	assert (handle_vb.isInvalid());
-	assert (handle_ib.isInvalid());
+	assert (handle_vb.is_invalid());
+	assert (handle_ib.is_invalid());
 
 	struct Vertex
 	{
@@ -133,7 +133,7 @@ void Renderer::priv__create_block_geometry (u32 num_vtx_per_lato)
 	//creazione VB
 	gpu->vertexBuffer_create (SIZEOF_VB, eMemAccessMode::onGPU, &handle_vb);
 	{
-		Vertex *vb = GOSALLOCT(Vertex*, gos::getScrapAllocator(), SIZEOF_VB);
+		Vertex *vb = GOSALLOCT(Vertex*, gos::get_scrap_allocator(), SIZEOF_VB);
 		u32 ct = 0;
 		const f32 tuvInc = 1.0f / (f32)(num_vtx_per_lato-1);
 		f32 tv = 0;
@@ -157,7 +157,7 @@ void Renderer::priv__create_block_geometry (u32 num_vtx_per_lato)
 			.mem_to_buffer (vb, SIZEOF_VB, handle_vb, 0)
 			.submit();
 
-		GOSFREE(gos::getScrapAllocator(), vb);
+		GOSFREE(gos::get_scrap_allocator(), vb);
 	}
 	
 
@@ -165,7 +165,7 @@ void Renderer::priv__create_block_geometry (u32 num_vtx_per_lato)
 	//creo un IB che contiene tutti i lod
 	gpu->indexBuffer_create (SIZEOF_IB, eMemAccessMode::onGPU, &handle_ib);
 	{
-		u16 *ib = GOSALLOCT(u16*, gos::getScrapAllocator(), SIZEOF_IB);
+		u16 *ib = GOSALLOCT(u16*, gos::get_scrap_allocator(), SIZEOF_IB);
 
 		u32 idx_num = 0;
 		for (u32 z=0; z<num_vtx_per_lato-1; z++)
@@ -191,7 +191,7 @@ void Renderer::priv__create_block_geometry (u32 num_vtx_per_lato)
 			.mem_to_buffer (ib, SIZEOF_IB, handle_ib, 0)
 			.submit();
 
-		GOSFREE(gos::getScrapAllocator(), ib);
+		GOSFREE(gos::get_scrap_allocator(), ib);
 	}
 
 }
@@ -216,7 +216,7 @@ void Renderer::add (const land::QTreeCoordList &list)
 		return;
 	}
 
-	const u32 timenow_msec = (u32)gos::getTimeSinceStart_msec();
+	const u32 timenow_msec = (u32)gos::get_time_since_start_msec();
 	for (u32 i=0; i<N; i++)
 	{
 		const land::QTreeCoord cc = list(i);

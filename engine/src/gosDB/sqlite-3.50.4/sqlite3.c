@@ -67299,7 +67299,7 @@ static int walIndexRecover(Wal *pWal){
     int szPage;                   /* Page size according to the log */
     u32 magic;                    /* Magic value read from WAL header */
     u32 version;                  /* Magic value read from WAL header */
-    int isValid;                  /* True if this frame is valid */
+    int is_valid;                  /* True if this frame is valid */
     u32 iPg;                      /* Current 32KB wal-index page */
     u32 iLastFrame;               /* Last frame in wal, based on nSize alone */
 
@@ -67379,8 +67379,8 @@ static int walIndexRecover(Wal *pWal){
         /* Read and decode the next log frame. */
         rc = sqlite3OsRead(pWal->pWalFd, aFrame, szFrame, iOffset);
         if( rc!=SQLITE_OK ) break;
-        isValid = walDecodeFrame(pWal, &pgno, &nTruncate, aData, aFrame);
-        if( !isValid ) break;
+        is_valid = walDecodeFrame(pWal, &pgno, &nTruncate, aData, aFrame);
+        if( !is_valid ) break;
         rc = walIndexAppend(pWal, iFrame, pgno);
         if( NEVER(rc!=SQLITE_OK) ) break;
 

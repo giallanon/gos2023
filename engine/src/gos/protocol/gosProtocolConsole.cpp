@@ -278,14 +278,14 @@ u32 ProtocolConsole::virt_encodeBuffer (const u8 *bufferToEncode, u32 nBytesToEn
 	
 	//alloco memoria se necessario
 	{
-		const u32 bytesFreeInOutBuffer = out_buffer.getTotalSizeAllocated() - out_buffer.getCursor();
+		const u32 bytesFreeInOutBuffer = out_buffer.get_total_size_allocated() - out_buffer.getCursor();
 		if (bytesFreeInOutBuffer < bytesNeeded)
-			out_buffer.growIncremental (bytesNeeded - bytesFreeInOutBuffer);
+			out_buffer.grow_incremental (bytesNeeded - bytesFreeInOutBuffer);
 	}
 
 	//encodo
-	u8 *wBuffer = out_buffer._getPointer(out_buffer.getCursor());
-	const u32 sizeOfOutWBuffer = out_buffer.getTotalSizeAllocated() - out_buffer.getCursor();
+	u8 *wBuffer = out_buffer._get_pointer(out_buffer.getCursor());
+	const u32 sizeOfOutWBuffer = out_buffer.get_total_size_allocated() - out_buffer.getCursor();
 	return priv_encodeAMessage(eOpcode::msg, bufferToEncode, nBytesToEncode, wBuffer, sizeOfOutWBuffer);
 }
 

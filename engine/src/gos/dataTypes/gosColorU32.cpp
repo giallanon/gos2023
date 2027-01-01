@@ -89,7 +89,7 @@ bool gosColorU32_channelFromHex (u8 originalVal, const char* s, u32 len, u32 *ou
 }
 
 //******************************************
-void ColorU32::setFromString (const char* s, u32 lenOfS)
+void ColorU32::set_from_string (const char* s, u32 lenOfS)
 {
 	if (NULL == s || s[0] != '#')
 	{

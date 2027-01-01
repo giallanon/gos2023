@@ -51,39 +51,39 @@ bool console::priv_init ()
     consoleData.curTextColor = eTextColor::grey;
     consoleData.curBGColor = eBgColor::black;
     
-    console::setBgColor (consoleData.curBGColor);
-    console::setTextColor(consoleData.curTextColor);
+    console::set_bg_color (consoleData.curBGColor);
+    console::set_text_color(consoleData.curTextColor);
     return true;
 }
 
 //***************************************
 void console::priv_deinit()
 {
-    console::setBgColor (eBgColor::black);
-    console::setTextColor(eTextColor::grey);
+    console::set_bg_color (eBgColor::black);
+    console::set_text_color(eTextColor::grey);
 }
 
 //***************************************
-void console::setWidthTo80Cols()
+void console::set_width_to_80_cols()
 {
     printf (GOS_CONSOLE_ESC "[80$|");
 }
 
 //***************************************
-void console::setWidthTo132Cols()
+void console::set_width_to_132_cols()
 {
     printf (GOS_CONSOLE_ESC "[132$|");
 }
 
 
 //***************************************
-void console::setWH (u16 w, u16 h)
+void console::set_WH (u16 w, u16 h)
 {
     printf (GOS_CONSOLE_ESC "[8;%d;%dt", h, w);
 }
 
 //***************************************
-eTextColor console::setTextColor (const eTextColor c)
+eTextColor console::set_text_color (const eTextColor c)
 {
     printf (GOS_CONSOLE_ESC "[%dm", static_cast<u8>(c));
     const eTextColor ret = consoleData.curTextColor;
@@ -92,7 +92,7 @@ eTextColor console::setTextColor (const eTextColor c)
 }
 
 //***************************************
-eBgColor console::setBgColor (const eBgColor c)
+eBgColor console::set_bg_color (const eBgColor c)
 {
     printf (GOS_CONSOLE_ESC "[%dm", static_cast<u8>(c));
     const eBgColor ret = consoleData.curBGColor;
@@ -102,33 +102,33 @@ eBgColor console::setBgColor (const eBgColor c)
 
 //***************************************
 void console::clear()               { printf (GOS_CONSOLE_ESC "[2J"); }
-void console::clearLine()           { printf (GOS_CONSOLE_ESC "[2K"); }
-void console::clearEndOfLine()      { printf (GOS_CONSOLE_ESC "[K"); }
-void console::clearStartOfLine()    { printf (GOS_CONSOLE_ESC "[1K"); }
-void console::clearDown()           { printf (GOS_CONSOLE_ESC "[J"); }
-void console::clearUp()             { printf (GOS_CONSOLE_ESC "[1J"); }
+void console::clear_line()           { printf (GOS_CONSOLE_ESC "[2K"); }
+void console::clear_up_to_EOL()      { printf (GOS_CONSOLE_ESC "[K"); }
+void console::clear_start_of_line()    { printf (GOS_CONSOLE_ESC "[1K"); }
+void console::clear_down()           { printf (GOS_CONSOLE_ESC "[J"); }
+void console::clear_up()             { printf (GOS_CONSOLE_ESC "[1J"); }
 
 //***************************************
-void console::cursorMove (u16 x, u16 y)
+void console::cursor_move (u16 x, u16 y)
 {
     printf (GOS_CONSOLE_ESC "[%dG", x);
     printf (GOS_CONSOLE_ESC "[%dd", y);
 }
 
 //***************************************
-void console::cursorMoveX (u16 x)
+void console::cursor_moveX (u16 x)
 {
     printf (GOS_CONSOLE_ESC "[%dG", x);
 }
 
 //***************************************
-void console::cursorMoveY (u16 y)
+void console::cursor_moveY (u16 y)
 {
     printf (GOS_CONSOLE_ESC "[%dd", y);
 }
 
 //***************************************
-void console::setScrollingArea (u16 rowStart, u16 rowEnd)
+void console::set_scrolling_area (u16 rowStart, u16 rowEnd)
 {
     if (rowStart==0 && rowEnd==0)
         printf (GOS_CONSOLE_ESC "[r");  //tutto schermo

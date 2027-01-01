@@ -79,7 +79,7 @@ namespace gos
 						if (bClearListOnStart)
 							out->reset();
 
-						if (!ctx.isValid())
+						if (!ctx.is_valid())
 						{
 							logger::err ("dependency_get_dependecies_list (%" PRIu64 ") => invalid ctx\n",  uid._uid);
 							return false;

@@ -64,9 +64,9 @@ bool gos::init (const gos::sGOSInit &init, const char *appName)
 	{
 	case gos::sGOSInit::eWritableFolder::inTheAppFolder:
 		if (0x00 == init._writableFolder.suffix[0] )
-			gos::string::utf8::spf (s, sizeof(s), "%s/writable", platform::getAppPathNoSlash());
+			gos::string::utf8::spf (s, sizeof(s), "%s/writable", platform::get_app_path());
 		else
-			gos::string::utf8::spf (s, sizeof(s), "%s/writable%s", platform::getAppPathNoSlash(), init._writableFolder.suffix);
+			gos::string::utf8::spf (s, sizeof(s), "%s/writable%s", platform::get_app_path(), init._writableFolder.suffix);
 		break;
 
 	case gos::sGOSInit::eWritableFolder::inUserFolder:
@@ -76,13 +76,13 @@ bool gos::init (const gos::sGOSInit &init, const char *appName)
 			gos::string::utf8::spf (s, sizeof(s), "%s/%s/writable%s", platform::getPhysicalPathToUserFolder(), appName, init._writableFolder.suffix);
 		break;
 	}
-	gos::fs::pathSanitizeInPlace(s);
-	gosGlobals.pathToWritableFolder = gos::string::utf8::allocStr (gos::getSysHeapAllocator(), s);
-	gos::fs::folderCreate (gosGlobals.pathToWritableFolder);
-	gos::fs::addAlias ("@w", gosGlobals.pathToWritableFolder, eAliasPathMode::absolutePath, false);
+	gos::fs::path_sanitize_in_place(s);
+	gosGlobals.pathToWritableFolder = gos::string::utf8::allocStr (gos::get_sys_heap_allocator(), s);
+	gos::fs::folder_create (gosGlobals.pathToWritableFolder);
+	gos::fs::add_alias ("@w", gosGlobals.pathToWritableFolder, eAliasPathMode::absolutePath, false);
 
 
-	gosGlobals.lengthOfAppPathConSlash = gos::string::utf8::lengthInByte (gos::getAppPathNoSlash());
+	gosGlobals.lengthOfAppPathConSlash = gos::string::utf8::lengthInByte (gos::get_app_path());
 	gosGlobals.lengthOfPathToWritableFolder = gos::string::utf8::lengthInByte (gosGlobals.pathToWritableFolder);
 
 	//global error logger
@@ -104,7 +104,7 @@ bool gos::init (const gos::sGOSInit &init, const char *appName)
 		{
 			LoggerStdout *logger = new gos::LoggerStdout();
 			logger->disableStdouLogging();
-			string::utf8::spf (s, sizeof(s), "%s/log", gos::getPhysicalPathToWritableFolder());
+			string::utf8::spf (s, sizeof(s), "%s/log", gos::get_physical_path_to_writable_folder());
 			logger->enableFileLogging (s);
 			gosGlobals.logger = logger;
 		}
@@ -113,7 +113,7 @@ bool gos::init (const gos::sGOSInit &init, const char *appName)
 	case gos::sGOSInit::eLogMode::both_console_and_file:
 		{
 			LoggerStdout *logger = new gos::LoggerStdout();
-			string::utf8::spf (s, sizeof(s), "%s/log", gos::getPhysicalPathToWritableFolder());
+			string::utf8::spf (s, sizeof(s), "%s/log", gos::get_physical_path_to_writable_folder());
 			logger->enableFileLogging (s);
 			gosGlobals.logger = logger;
 		}
@@ -123,7 +123,7 @@ bool gos::init (const gos::sGOSInit &init, const char *appName)
 	gosGlobals.logger->set_visible_level (init._min_visible_log_level);
 	gos::logger::log_3 (eTextColor::white, "%s is starting...\n", appName);
 
-	gosGlobals.appName = reinterpret_cast<char*>(gos::string::utf8::allocStr (gos::getSysHeapAllocator(), appName));
+	gosGlobals.appName = reinterpret_cast<char*>(gos::string::utf8::allocStr (gos::get_sys_heap_allocator(), appName));
 
 
 	//generatore random
@@ -153,8 +153,8 @@ void gos::deinit()
 	gosGlobals.errHandler = NULL;
 
 	thread::internal_deinit();
-	GOSFREE(gos::getSysHeapAllocator(), gosGlobals.appName);
-	GOSFREE(gos::getSysHeapAllocator(), gosGlobals.pathToWritableFolder);
+	GOSFREE(gos::get_sys_heap_allocator(), gosGlobals.appName);
+	GOSFREE(gos::get_sys_heap_allocator(), gosGlobals.pathToWritableFolder);
 
 	console::priv_deinit();
 	fs::priv_deinit();
@@ -169,12 +169,10 @@ void gos::deinit()
 }
 
 //******************************************
-const char* gos::getAppName()						{ return gosGlobals.appName; }
-const char* gos::getPhysicalPathToWritableFolder()	{ return gosGlobals.pathToWritableFolder; }
-u32 gos::getLengthOfAppPathNoSlash ()				{ return gosGlobals.lengthOfAppPathConSlash; }
-u32 gos::getLengthOfPhysicalPathToWritableFolder ()	{ return gosGlobals.lengthOfPathToWritableFolder; }
-u64 gos::getTimeSinceStart_msec()					{ return (platform::getTimeNow_usec() - gosGlobals.timeStarted_usec) / 1000; }
-u64 gos::getTimeSinceStart_usec()					{ return platform::getTimeNow_usec() - gosGlobals.timeStarted_usec; }
+const char* gos::get_app_name()						{ return gosGlobals.appName; }
+const char* gos::get_physical_path_to_writable_folder()	{ return gosGlobals.pathToWritableFolder; }
+u64 gos::get_time_since_start_msec()					{ return (platform::getTimeNow_usec() - gosGlobals.timeStarted_usec) / 1000; }
+u64 gos::get_time_since_start_usec()					{ return platform::getTimeNow_usec() - gosGlobals.timeStarted_usec; }
 f32 gos::random01()									{ return gosGlobalsRnd.get01(); }
 u32 gos::randomU32(u32 iMax)						{ return gosGlobalsRnd.getU32(iMax); }
 f32 gos::random (f32 vMin, f32 vMax)				{ const f32 t = gosGlobalsRnd.get01(); return vMin + (vMax-vMin) * t; }
@@ -219,7 +217,7 @@ void gos::logger::err (const char *format, ...)
 }
 
 //***************************************************
-bool gos::netaddr::getMACAddressAsString (const gos::MacAddress &mac, char *out_macAddress, u32 sizeOfMacAddress, char optionalSeparator)
+bool gos::netaddr::get_MAC_address_as_string (const gos::MacAddress &mac, char *out_macAddress, u32 sizeOfMacAddress, char optionalSeparator)
 {
 	assert (NULL != out_macAddress);
 	if (0x00 == optionalSeparator)
@@ -262,7 +260,7 @@ i8 gos::netaddr::compare (const gos::MacAddress &m1, const gos::MacAddress &m2)
 }
 
 //***************************************************
-void gos::netaddr::ipstrToIPv4  (const char *ip, gos::IPv4 *out)
+void gos::netaddr::ipstr_to_IPv4  (const char *ip, gos::IPv4 *out)
 {
 	assert (NULL != out);
 	memset (out->ips, 0, 4);
@@ -292,15 +290,15 @@ void gos::netaddr::ipstrToIPv4  (const char *ip, gos::IPv4 *out)
 }
 
 //***************************************************
-void gos::netaddr::setInvalid (gos::MacAddress &me)															{ memset(me.b, 0, 6); }
-bool gos::netaddr::isInvalid (const gos::MacAddress &me)													{ return (me.b[0]==0 && me.b[1]==0 && me.b[2]==0 && me.b[3]==0 && me.b[4]==0 && me.b[5]==0); }
-bool gos::netaddr::isValid (const gos::MacAddress &me)														{ return !netaddr::isInvalid(me); }
-bool gos::netaddr::setFromMACString (gos::MacAddress &me, const char *macString, bool bStringHasSeparator)
+void gos::netaddr::set_invalid (gos::MacAddress &me)															{ memset(me.b, 0, 6); }
+bool gos::netaddr::is_invalid (const gos::MacAddress &me)													{ return (me.b[0]==0 && me.b[1]==0 && me.b[2]==0 && me.b[3]==0 && me.b[4]==0 && me.b[5]==0); }
+bool gos::netaddr::is_valid (const gos::MacAddress &me)														{ return !netaddr::is_invalid(me); }
+bool gos::netaddr::set_from_MAC_string (gos::MacAddress &me, const char *macString, bool bStringHasSeparator)
 {
 	if (NULL == macString)
 	{
 		DBGBREAK;
-		netaddr::setInvalid(me);
+		netaddr::set_invalid(me);
 		return false;
 	}
 
@@ -321,7 +319,7 @@ bool gos::netaddr::setFromMACString (gos::MacAddress &me, const char *macString,
 	{
 		//verifica [len], non e' valida!
 		DBGBREAK;
-		netaddr::setInvalid(me);
+		netaddr::set_invalid(me);
 		return false;
 	}
 
@@ -337,7 +335,7 @@ bool gos::netaddr::setFromMACString (gos::MacAddress &me, const char *macString,
 		if (!gos::string::ansi::hexToInt (hex, &num, 2))
 		{
 			DBGBREAK;
-			netaddr::setInvalid(me);
+			netaddr::set_invalid(me);
 			return false;
 		}
 		me.b[i] = static_cast<u8>(num);
@@ -349,18 +347,18 @@ bool gos::MacAddress::operator== (const gos::MacAddress &z) const											{ re
 bool gos::MacAddress::operator!= (const gos::MacAddress &z) const											{ return gos::netaddr::compare (*this, z) != 0; }
 
 //***************************************************
-void gos::netaddr::setInvalid (gos::NetAddr &me)											{ setPort(me, 0); }
-bool gos::netaddr::isInvalid (const gos::NetAddr &me)										{ return (getPort(me) == 0); }
-bool gos::netaddr::isValid (const gos::NetAddr &me)											{ return !netaddr::isInvalid(me); }
-void gos::netaddr::setFromSockAddr(gos::NetAddr &me, const sockaddr_in &addrIN)				{ memcpy(&me.addr, &addrIN, sizeof(sockaddr_in)); }
-void gos::netaddr::setFromAddr(gos::NetAddr &me, const gos::NetAddr &addrIN)				{ memcpy(&me.addr, &addrIN.addr, sizeof(sockaddr_in)); }
-void gos::netaddr::setIPv4(gos::NetAddr &me, const char *ip)								{ me.addr.sin_family = AF_INET; inet_pton (AF_INET, ip, &me.addr.sin_addr.s_addr); }
-void gos::netaddr::setPort(gos::NetAddr &me, u16 port)										{ me.addr.sin_family = AF_INET; me.addr.sin_port = htons(static_cast<unsigned short>(port)); }
-u16 gos::netaddr::getPort (const gos::NetAddr &me)											{ return static_cast<u16>(ntohs(me.addr.sin_port)); }
-sockaddr* gos::netaddr::getSockAddr(const gos::NetAddr &me)									{ return (sockaddr*)(&me.addr); }
-int gos::netaddr::getSockAddrLen(const gos::NetAddr &me)									{ return sizeof(me.addr); }
+void gos::netaddr::set_invalid (gos::NetAddr &me)											{ set_port(me, 0); }
+bool gos::netaddr::is_invalid (const gos::NetAddr &me)										{ return (get_port(me) == 0); }
+bool gos::netaddr::is_valid (const gos::NetAddr &me)											{ return !netaddr::is_invalid(me); }
+void gos::netaddr::set_from_sockaddr(gos::NetAddr &me, const sockaddr_in &addrIN)				{ memcpy(&me.addr, &addrIN, sizeof(sockaddr_in)); }
+void gos::netaddr::set_from_addr(gos::NetAddr &me, const gos::NetAddr &addrIN)				{ memcpy(&me.addr, &addrIN.addr, sizeof(sockaddr_in)); }
+void gos::netaddr::set_IPv4(gos::NetAddr &me, const char *ip)								{ me.addr.sin_family = AF_INET; inet_pton (AF_INET, ip, &me.addr.sin_addr.s_addr); }
+void gos::netaddr::set_port(gos::NetAddr &me, u16 port)										{ me.addr.sin_family = AF_INET; me.addr.sin_port = htons(static_cast<unsigned short>(port)); }
+u16 gos::netaddr::get_port (const gos::NetAddr &me)											{ return static_cast<u16>(ntohs(me.addr.sin_port)); }
+sockaddr* gos::netaddr::get_sockaddr(const gos::NetAddr &me)									{ return (sockaddr*)(&me.addr); }
+int gos::netaddr::get_sockaddr_len(const gos::NetAddr &me)									{ return sizeof(me.addr); }
 
-u8 gos::netaddr::serializeToBuffer (const gos::NetAddr &me, u8 *dst, u32 sizeof_dst, bool bIncludePort)
+u8 gos::netaddr::serialize_to_buffer (const gos::NetAddr &me, u8 *dst, u32 sizeof_dst, bool bIncludePort)
 {
 	if ( (sizeof_dst < 4) || (bIncludePort && sizeof_dst < 6))
 	{
@@ -369,16 +367,16 @@ u8 gos::netaddr::serializeToBuffer (const gos::NetAddr &me, u8 *dst, u32 sizeof_
 	}
 
 	gos::IPv4 ipv4;
-	netaddr::getIPv4 (me, &ipv4);
+	netaddr::get_IPv4 (me, &ipv4);
 
-	ipv4.serializeToBuffer (dst, sizeof_dst);
+	ipv4.serialize_to_buffer (dst, sizeof_dst);
 	if (!bIncludePort)
 		return 4;
-	gos::utils::bufferWriteU16 (&dst[4], netaddr::getPort(me));
+	gos::utils::bufferWriteU16 (&dst[4], netaddr::get_port(me));
 	return 6;
 }
 
-u8 gos::netaddr::deserializeFromBuffer (gos::NetAddr &me, const u8 *src, u32 sizeof_src, bool bIncludePort)
+u8 gos::netaddr::deserialize_from_buffer (gos::NetAddr &me, const u8 *src, u32 sizeof_src, bool bIncludePort)
 {
 	if ( (sizeof_src < 4) || (bIncludePort && sizeof_src < 6))
 	{
@@ -387,25 +385,25 @@ u8 gos::netaddr::deserializeFromBuffer (gos::NetAddr &me, const u8 *src, u32 siz
 	}
 
 	gos::IPv4 ipv4;
-	ipv4.deserializeFromBuffer (src, sizeof_src);
-	netaddr::setIPv4 (me, ipv4);
+	ipv4.deserialize_from_buffer (src, sizeof_src);
+	netaddr::set_IPv4 (me, ipv4);
 
 	if (!bIncludePort)
 		return 4;
-	netaddr::setPort (me, gos::utils::bufferReadU16 (&src[4]));
+	netaddr::set_port (me, gos::utils::bufferReadU16 (&src[4]));
 	return 6;
 }
 
-void gos::netaddr::setIPv4 (gos::NetAddr &me, const gos::IPv4 &ip)
+void gos::netaddr::set_IPv4 (gos::NetAddr &me, const gos::IPv4 &ip)
 {
 	char s[32];
 	sprintf_s (s, sizeof(s), "%d.%d.%d.%d", ip.ips[0], ip.ips[1], ip.ips[2], ip.ips[3]);
-	setIPv4 (me, s);
+	set_IPv4 (me, s);
 }
 
-void gos::netaddr::getIPv4 (const gos::NetAddr &me, gos::IPv4 *out)							{ assert (NULL != out); char s[32]; getIPv4 (me, s, sizeof(s)); ipstrToIPv4 (s, out); }
+void gos::netaddr::get_IPv4 (const gos::NetAddr &me, gos::IPv4 *out)							{ assert (NULL != out); char s[32]; get_IPv4 (me, s, sizeof(s)); ipstr_to_IPv4 (s, out); }
 
-void gos::netaddr::getIPv4 (const gos::NetAddr &me, char *out, u32 sizeof_out)
+void gos::netaddr::get_IPv4 (const gos::NetAddr &me, char *out, u32 sizeof_out)
 {
 	out[0] = 0x00;
 	//const char *ip = inet_ntoa(me.addr.sin_addr);
@@ -419,26 +417,26 @@ void gos::netaddr::getIPv4 (const gos::NetAddr &me, char *out, u32 sizeof_out)
 
 bool gos::netaddr::compare(const gos::NetAddr &a, const gos::NetAddr &b)
 {
-	if (gos::netaddr::getPort(a) != netaddr::getPort(b))
+	if (gos::netaddr::get_port(a) != netaddr::get_port(b))
 		return false;
 	char ipA[32], ipB[32];
-	netaddr::getIPv4(a, ipA, sizeof(ipA));
-	netaddr::getIPv4(b, ipB, sizeof(ipB));
+	netaddr::get_IPv4(a, ipA, sizeof(ipA));
+	netaddr::get_IPv4(b, ipB, sizeof(ipB));
 	if (strcasecmp(ipA, ipB) != 0)
 		return false;
 	return true;
 }
 
 //*************************************************** 
-eSocketError gos::socket::openAsTCPClient (Socket *out_sok, const gos::NetAddr &ipAndPort)
+eSocketError gos::socket::open_as_TCP_client (Socket *out_sok, const gos::NetAddr &ipAndPort)
 {
 	char ip[32];
-	gos::netaddr::getIPv4 (ipAndPort, ip, sizeof(ip));
-	return openAsTCPClient(out_sok, ip, gos::netaddr::getPort(ipAndPort));
+	gos::netaddr::get_IPv4 (ipAndPort, ip, sizeof(ip));
+	return open_as_TCP_client(out_sok, ip, gos::netaddr::get_port(ipAndPort));
 }
 
 //*************************************************** 
-void gos::socket::UDPSendBroadcast(Socket &sok, const u8 *buffer, u32 nByteToSend, const char *ip, int portNumber, const char *subnetMask)
+void gos::socket::UDP_send_broadcast(Socket &sok, const u8 *buffer, u32 nByteToSend, const char *ip, int portNumber, const char *subnetMask)
 {
 	// Abilita il broadcast
 	int i = 1;
@@ -469,7 +467,7 @@ void gos::socket::UDPSendBroadcast(Socket &sok, const u8 *buffer, u32 nByteToSen
 }
 
 //*************************************************** 
-bool gos::runShellScriptAndStoreResult (const char *cmdLine, gos::Allocator *allocator, char **out_result, u32 *out_resultLen)
+bool gos::run_shell_script_and_store_result (const char *cmdLine, gos::Allocator *allocator, char **out_result, u32 *out_resultLen)
 {
 	assert (NULL != out_resultLen);
 	assert (NULL != out_result);
@@ -478,10 +476,10 @@ bool gos::runShellScriptAndStoreResult (const char *cmdLine, gos::Allocator *all
 	bf.setup (allocator, 1024);
 
 	u32 cursor = 0;
-	bf.appendStr (cmdLine, &cursor);
-	bf.appendStr (" 2>&1", &cursor); //appendo 2>&1 per fare redirect di stderr su stdout
+	bf.append_str (cmdLine, &cursor);
+	bf.append_str (" 2>&1", &cursor); //appendo 2>&1 per fare redirect di stderr su stdout
 
-    FILE *fp = platform::gos_popen (reinterpret_cast<const char*>(bf._getPointer(0)), "r");
+    FILE *fp = platform::gos_popen (reinterpret_cast<const char*>(bf._get_pointer(0)), "r");
     if (NULL == fp)
 	{
 		*out_result = NULL;
@@ -494,7 +492,7 @@ bool gos::runShellScriptAndStoreResult (const char *cmdLine, gos::Allocator *all
 	memset (s, 0, sizeof(s));
 	while (fgets(s, sizeof(s), fp) != NULL)
 	{
-		bf.appendStr (s, &cursor);
+		bf.append_str (s, &cursor);
 	}
 	platform::gos_pclose(fp);
 
@@ -507,7 +505,7 @@ bool gos::runShellScriptAndStoreResult (const char *cmdLine, gos::Allocator *all
 	{
 		*out_resultLen = cursor+1;
 		*out_result = GOSALLOCT (char*, allocator, cursor+1);
-		memcpy (*out_result, bf._getPointer(0), cursor +1);
+		memcpy (*out_result, bf._get_pointer(0), cursor +1);
 	}
 	
 	return true;
@@ -529,15 +527,15 @@ void gos::err::add (const char *format, ...)
 }
 
 //******************************************
-u32 gos::err::anyError()
+u32 gos::err::any_error()
 {
 	return gosGlobals.errHandler->getErrCount(gos::thread::get_current_threadID());
 }
 
 //******************************************
-const char* gos::err::getErrByIndex (u32 i)
+const char* gos::err::get_err_by_index (u32 i)
 {
-	return gosGlobals.errHandler->getErrByIndex(gos::thread::get_current_threadID(), i);
+	return gosGlobals.errHandler->get_err_by_index(gos::thread::get_current_threadID(), i);
 }
 
 //******************************************

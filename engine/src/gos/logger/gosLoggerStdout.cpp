@@ -67,7 +67,7 @@ void LoggerStdout::priv_out (u8 level, const char *what)
     {
         char hhmmss[16];
         if (flag.isBitSet(FLAG__USE_HHMMSSMsec))
-            utils::format_time_msec_as_HHMMSSMS (gos::getTimeSinceStart_msec(), hhmmss, sizeof(hhmmss), ':');
+            utils::format_time_msec_as_HHMMSSMS (gos::get_time_since_start_msec(), hhmmss, sizeof(hhmmss), ':');
         else
         {
             gos::Time24 dt;
@@ -119,9 +119,9 @@ void LoggerStdout::vlog (u8 level, const eTextColor col, const char *format, va_
 {
     gos::thread::mutex_lock(mutex);
     {
-        const eTextColor prevColor = console::setTextColor(col);
+        const eTextColor prevColor = console::set_text_color(col);
         priv_log (level, NULL, format, argptr);
-        console::setTextColor(prevColor);
+        console::set_text_color(prevColor);
     }
     gos::thread::mutex_unlock(mutex);
 }
@@ -147,9 +147,9 @@ void LoggerStdout::vlog_with_prefix (u8 level, const eTextColor col, const char 
 {
     gos::thread::mutex_lock(mutex);
     {
-        const eTextColor prevColor = console::setTextColor(col);
+        const eTextColor prevColor = console::set_text_color(col);
         priv_log (level, prefix, format, argptr);
-        console::setTextColor(prevColor);
+        console::set_text_color(prevColor);
     }
     gos::thread::mutex_unlock(mutex);
 }
@@ -235,11 +235,11 @@ LoggerStdout::LogToFile::LogToFile(const char *fullFolderPathAndNameIN, bool bCl
     flushCounter = 0;
     fullFolderPathAndName = priv_allocString (fullFolderPathAndNameIN);
 
-    gos::fs::folderCreate (fullFolderPathAndName);
+    gos::fs::folder_create (fullFolderPathAndName);
 	if (bClearFolder)
 	{
 		//elimina tutti i file dal folder
-		fs::folderDeleteAllFileRecursively (fullFolderPathAndName, eFolderDeleteMode::doNotDeleteAnyFolder);
+		fs::folder_delete_all_file_recursively (fullFolderPathAndName, eFolderDeleteMode::doNotDeleteAnyFolder);
 	}
 	else
 	{
@@ -249,7 +249,7 @@ LoggerStdout::LogToFile::LogToFile(const char *fullFolderPathAndNameIN, bool bCl
 
     //apro un nuovo file oppure uso l'ultimo gia' esistente
     bool bCreateNew = true;
-    gos::FastArray<u64> elenco (gos::getScrapAllocator(), 20);
+    gos::FastArray<u64> elenco (gos::get_scrap_allocator(), 20);
     priv_getLogFileList (elenco);
     if (elenco.get_num())
     {
@@ -257,7 +257,7 @@ LoggerStdout::LogToFile::LogToFile(const char *fullFolderPathAndNameIN, bool bCl
 
         char s[1024];
         gos::string::utf8::spf (s, sizeof(s), "%s/%" PRIu64 ".goslog", fullFolderPathAndName, elenco(0));
-        if (gos::fs::fileLength (s) < ((MAX_FILE_SIZE_BYTE * 80) / 100) )
+        if (gos::fs::file_length (s) < ((MAX_FILE_SIZE_BYTE * 80) / 100) )
         {
             bCreateNew = false;
             filename = priv_allocString (s);
@@ -293,7 +293,7 @@ LoggerStdout::LogToFile::~LogToFile()
 
 void LoggerStdout::LogToFile::priv_openForAppend ()
 { 
-    bIsOpen = gos::fs::fileOpenForWriteAppend (&f, filename); 
+    bIsOpen = gos::fs::file_open_forWA (&f, filename); 
     flushCounter = 0;
     checkFileSizeCounter = 0;
 }
@@ -352,7 +352,7 @@ void LoggerStdout::LogToFile::log (const char *format, ...)
     if (checkFileSizeCounter >= CHECK_SIZE_COUNTER)
     {
         checkFileSizeCounter = 0;
-        if (gos::fs::fileLength (f) >= MAX_FILE_SIZE_BYTE)
+        if (gos::fs::file_length (f) >= MAX_FILE_SIZE_BYTE)
         {
             priv_closeAndFlush();
             priv_createNewLogFileAndOpenForAppend();
@@ -368,8 +368,8 @@ void LoggerStdout::LogToFile::priv_closeAndFlush()
     if (!bIsOpen) 
         return;
     bIsOpen = false;
-    gos::fs::fileFlush(f);
-    gos::fs::fileClose (f);
+    gos::fs::file_flush(f);
+    gos::fs::file_close (f);
 }
 
 void LoggerStdout::LogToFile::priv_createNewLogFileAndOpenForAppend()
@@ -389,12 +389,12 @@ void LoggerStdout::LogToFile::priv_createNewLogFileAndOpenForAppend()
     gos::string::utf8::spf (s, sizeof(s), "%s/%s.goslog", fullFolderPathAndName, yyyymmddhhmmss);
 
     gos::File f2;
-    if (!gos::fs::fileOpenForW (&f2, s, true))
+    if (!gos::fs::file_open_forW (&f2, s, true))
     {
         DBGBREAK;
         return;
     }
-    gos::fs::fileClose(f2);
+    gos::fs::file_close(f2);
 
     filename = priv_allocString (s);
 
@@ -408,19 +408,19 @@ void LoggerStdout::LogToFile::priv_getLogFileList (gos::FastArray<u64> &elenco) 
 {
     //elenco dei file di log nella directory
     gos::FileFind ff;
-    if (gos::fs::findFirst (&ff, fullFolderPathAndName, "*.goslog"))
+    if (gos::fs::find_first (&ff, fullFolderPathAndName, "*.goslog"))
     {
         //elenco dei file di log nella directory
         char s[1024];
         do
         {
-            if (!gos::fs::findIsDirectory(ff))
+            if (!gos::fs::find_is_directory(ff))
             {
-                gos::fs::extractFileNameWithoutExt (gos::fs::findGetFileName(ff), s, sizeof(s));
+                gos::fs::extract_filename_without_ext (gos::fs::find_get_filename(ff), s, sizeof(s));
                 elenco.append (gos::string::utf8::toU64(s));
             }
-        } while (gos::fs::findNext(ff));
-        gos::fs::findClose(ff);
+        } while (gos::fs::find_next(ff));
+        gos::fs::find_close(ff);
     }
 }
 
@@ -430,7 +430,7 @@ void LoggerStdout::LogToFile::priv_getLogFileList (gos::FastArray<u64> &elenco) 
 */
 void LoggerStdout::LogToFile::priv_clearLogFolder()
 {
-    gos::FastArray<u64> elenco (gos::getScrapAllocator(), 20);
+    gos::FastArray<u64> elenco (gos::get_scrap_allocator(), 20);
     priv_getLogFileList (elenco);
         
 
@@ -446,7 +446,7 @@ void LoggerStdout::LogToFile::priv_clearLogFolder()
         {
             char s[1024];
             gos::string::utf8::spf (s, sizeof(s), "%s/%" PRIu64 ".goslog", fullFolderPathAndName, elenco(i));
-            gos::fs::fileDelete(s);
+            gos::fs::file_delete(s);
         }
     }
 

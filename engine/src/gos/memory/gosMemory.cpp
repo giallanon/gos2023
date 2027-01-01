@@ -32,8 +32,8 @@ void mem::priv_deinit()
 }
 
 //***************************************************
-gos::Allocator* mem::getSysHeapAllocator()	{ return systemHeapAllocator; }
-gos::Allocator* mem::getScrapAllocator()	{ return systemScrapAllocator; }
+gos::Allocator* mem::get_sys_heap_allocator()	{ return systemHeapAllocator; }
+gos::Allocator* mem::get_scrap_allocator()	{ return systemScrapAllocator; }
 
 //***************************************************
 u32 mem::calcAlignAdjustment(const void *mem, u32 alignmentPowerOfTwo)

@@ -9,7 +9,7 @@ using namespace gos::image;
 bool BufferRGBA::loadFromFile (Allocator *allocator, const char* filePathAndName)
 {
 	u32 size = 0;
-	u8 *buffer = fs::fileLoadInMemory (gos::getScrapAllocator(), filePathAndName, &size);
+	u8 *buffer = fs::file_load_in_memory (gos::get_scrap_allocator(), filePathAndName, &size);
 	if (NULL == buffer)
 	{
 		gos::logger::err ("image::BufferRGBA::loadFromFile() => file not found [%s]\n", filePathAndName);
@@ -17,7 +17,7 @@ bool BufferRGBA::loadFromFile (Allocator *allocator, const char* filePathAndName
 	}
 
 	bool ret = loadFromFileInMemory (allocator, buffer, size);
-	GOSFREE(mem::getScrapAllocator(), buffer);
+	GOSFREE(mem::get_scrap_allocator(), buffer);
 	return ret;	
 }
 
@@ -730,7 +730,7 @@ void BufferRGBA::bltMask (BufferRGBA &dst, i16 xDST, i16 yDST, const u8 *srcBuff
 bool BufferRGBA::save_as_TGA (const char *filename) const
 {
 	gos::File f;
-	if (!fs::fileOpenForW (&f, filename))
+	if (!fs::file_open_forW (&f, filename))
 		return false;
 
 	//preparo il tga
@@ -765,8 +765,8 @@ bool BufferRGBA::save_as_TGA (const char *filename) const
 		tga[ctDST++] = a;
 	}
 	
-	fs::fileWrite (f, tga, 18 + imgSizeInByte);
-	fs::fileClose(f);
+	fs::file_write (f, tga, 18 + imgSizeInByte);
+	fs::file_close(f);
 
 	GOSFREE_SCRAP(tga);
 	return true;

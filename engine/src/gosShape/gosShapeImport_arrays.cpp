@@ -7,9 +7,9 @@ using namespace gos::shape;
 //********************************************
 ArraysImporter::ArraysImporter()
 {
-	finalVtxList.setup (gos::getScrapAllocator(), 1024);
-	sortedFinalVtxList.setup (gos::getScrapAllocator(), 1024);
-	finalIdxList.setup (gos::getScrapAllocator(), 1024);
+	finalVtxList.setup (gos::get_scrap_allocator(), 1024);
+	sortedFinalVtxList.setup (gos::get_scrap_allocator(), 1024);
+	finalIdxList.setup (gos::get_scrap_allocator(), 1024);
 }
 
 //********************************************
@@ -39,7 +39,7 @@ void ArraysImporter::priv_extractVertex (const sTupla &tupla, sVertex *out) cons
 	const u32 n = importData.channels.get_num();
 	for (u32 i=0; i<n; i++)
 	{
-		if (importData.channels(i)->isValid())
+		if (importData.channels(i)->is_valid())
 		{
 			//out->numIndices++;
 			//out->idx[importData.channels(i)->getOffsetInVtx()] = tupla.idx[importData.channels(i)->getOffsetInTupla()];

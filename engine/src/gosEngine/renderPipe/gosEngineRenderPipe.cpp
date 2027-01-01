@@ -13,11 +13,11 @@ RenderPipe::RenderPipe()
 	ctx.allocator = NULL;
 	ctx.engine = NULL;
 	ctx.frame_number = 0;
-	ctx.handle_rt0.setInvalid();
-	ctx.handle_zbuffer.setInvalid();
-	ctx.handle_descrSet0.setInvalid();
-	ctx.handle_descrPool.setInvalid();
-	ctx.handle_ubo_scene.setInvalid();
+	ctx.handle_rt0.set_invalid();
+	ctx.handle_zbuffer.set_invalid();
+	ctx.handle_descrSet0.set_invalid();
+	ctx.handle_descrPool.set_invalid();
+	ctx.handle_ubo_scene.set_invalid();
 
 	renderer_gui = NULL;
 }
@@ -111,7 +111,7 @@ bool RenderPipe::priv_setup (gos::Allocator *allocatorIN, Engine *engineIN)
 		.addPool_sampler(2)
 		.addPool_texture(NUM_MAX_TEXTURE)
 		.end();
-	if (ctx.handle_descrPool.isInvalid())
+	if (ctx.handle_descrPool.is_invalid())
 	{
 		gos::logger::err ("RenderPipe::setup() => can't create descriptor pool\n");
 		return false;
@@ -195,7 +195,7 @@ bool RenderPipe::internal__texture_add_reserved (GPUTextureHandle texHandle, u32
 //*******************************************
 u32	RenderPipe::internal__texture_add_if_dont_exists (GPUTextureHandle texHandle)
 { 
-	assert (ctx.handle_descrSet0.isValid());
+	assert (ctx.handle_descrSet0.is_valid());
 
     bool bWasNew;
     const u32 texture_index = texture_array.add_if_dont_exists(texHandle, &bWasNew);

@@ -8,7 +8,7 @@ using namespace gos::string;
 //************************************ 
 IncludeDetector::IncludeDetector()
 {
-    list.setup (gos::getSysHeapAllocator(), 128);
+    list.setup (gos::get_sys_heap_allocator(), 128);
 }
 
 //************************************ 

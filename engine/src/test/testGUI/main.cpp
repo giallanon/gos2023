@@ -33,7 +33,7 @@ int main()
 			div->font = gui::font_create("aaa", "default-font-family", 18, false);
 
 
-			div = desktop->add<gui::Div>(400, 15, 400, 30);
+			div = desktop->add<gui::Div>(400, 15, "auto", "auto");
 			div->set_text("Heljo World. \"L'aria in città, è molto sporca\"");
 
 
@@ -56,7 +56,7 @@ int main()
 			div->style.rounded_corner__set_bottom_right();
 
 			App app;
-			app.enable_asset_monitor();
+			//app.enable_asset_monitor();
 			app.run (&engine, true);
         }
     }

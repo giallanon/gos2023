@@ -89,7 +89,7 @@ bool VulkanExample2::virtual_onInit ()
 //************************************
 void VulkanExample2::moveVertex()
 {
-    const u64 timeNow_msec = gos::getTimeSinceStart_msec();
+    const u64 timeNow_msec = gos::get_time_since_start_msec();
     if (timeNow_msec < nextTimeMoveVtx_msec)
         return;
     nextTimeMoveVtx_msec = timeNow_msec + 15;

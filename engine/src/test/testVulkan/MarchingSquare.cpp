@@ -124,13 +124,13 @@ void MarchingSquare::run (gos::Allocator  *allocator, const VkEx5MarchingSquare:
         posQuadPieni = GOSALLOCT(gos::vec2u16*, localAllocator, sizeof(gos::vec2u16) * numQuadPieni);
 
     //preparo un array che contenga tutti i perimetri che trovo
-    FastArray<sPerimetro> listaPerimetri (gos::getScrapAllocator(), stimaNumeroDiPerimetri);
+    FastArray<sPerimetro> listaPerimetri (gos::get_scrap_allocator(), stimaNumeroDiPerimetri);
 
 
     //ricerca dei perimetri
     {
         //so che un perimetro non potra' mai essere piu' lungo di <numQuadDiConfine> quad
-        LineaList  linea (gos::getScrapAllocator(), numQuadDiConfine);
+        LineaList  linea (gos::get_scrap_allocator(), numQuadDiConfine);
 
 
         //cerco di connettere i quad, ovvero di determinare quali quad fanno parte di un certo perimetro
@@ -163,9 +163,9 @@ void MarchingSquare::run (gos::Allocator  *allocator, const VkEx5MarchingSquare:
         numInfo = listaPerimetri.get_num();
         infoList = GOSALLOCT(sInfo*, localAllocator, sizeof(sInfo) * numInfo);
 
-        FastArray<gos::vec2f>   tempVtxList (gos::getScrapAllocator(), numMaxQuadPerPerimetro);
-        FastArray<gos::vec2f>   tempSegmentNormList (gos::getScrapAllocator(), numMaxQuadPerPerimetro * SMOOTH_LEVEL);
-        FastArray<sVertex2>     tempVtxList2 (gos::getScrapAllocator(), numMaxQuadPerPerimetro * SMOOTH_LEVEL);
+        FastArray<gos::vec2f>   tempVtxList (gos::get_scrap_allocator(), numMaxQuadPerPerimetro);
+        FastArray<gos::vec2f>   tempSegmentNormList (gos::get_scrap_allocator(), numMaxQuadPerPerimetro * SMOOTH_LEVEL);
+        FastArray<sVertex2>     tempVtxList2 (gos::get_scrap_allocator(), numMaxQuadPerPerimetro * SMOOTH_LEVEL);
         for (u32 i=0; i<numInfo; i++)
         {
             infoList[i].numQuad = listaPerimetri(i).numQuad;
@@ -209,8 +209,8 @@ void MarchingSquare::run (gos::Allocator  *allocator, const VkEx5MarchingSquare:
     //free dei perimetri
     for (u32 i=0; i<listaPerimetri.get_num(); i++)
     {
-        GOSFREE(gos::getScrapAllocator(), listaPerimetri[i].quadIndexList);
-        GOSFREE(gos::getScrapAllocator(), listaPerimetri[i].quadTypeList);
+        GOSFREE(gos::get_scrap_allocator(), listaPerimetri[i].quadIndexList);
+        GOSFREE(gos::get_scrap_allocator(), listaPerimetri[i].quadTypeList);
     }
     listaPerimetri.unsetup();
 }
@@ -357,8 +357,8 @@ void MarchingSquare::priv_perimetro_store (gos::FastArray<sPerimetro> &listaPeri
     const u32 n = listaPerimetri.get_num();
     listaPerimetri[n].numQuad = numQuad;
     listaPerimetri[n].bSiChiudeSuSeStesso = bSiChiudeSuSeStesso;
-    listaPerimetri[n].quadIndexList = GOSALLOCT(u32*, gos::getScrapAllocator(), sizeof(u32) * numQuad);
-    listaPerimetri[n].quadTypeList = GOSALLOCT(u8*, gos::getScrapAllocator(), sizeof(u8) * numQuad);
+    listaPerimetri[n].quadIndexList = GOSALLOCT(u32*, gos::get_scrap_allocator(), sizeof(u32) * numQuad);
+    listaPerimetri[n].quadTypeList = GOSALLOCT(u8*, gos::get_scrap_allocator(), sizeof(u8) * numQuad);
     for (u32 i=0; i<numQuad; i++)
     {
         listaPerimetri[n].quadIndexList[i] = linea(i).quadIndex;

@@ -6,7 +6,7 @@ using namespace gos;
 
 
 //************************** 
-bool model::isValid (const Model &m)
+bool model::is_valid (const Model &m)
 {
 	if (NULL == m.allocator)
 		return false;
@@ -149,7 +149,7 @@ static void model__do_set_name (Model &m, u16 index, const char *name__can_be_NU
 //************************** 
 bool model::set_skeleton (Model &m, SkeletonH handle)
 {
-	assert (model::isValid(m));
+	assert (model::is_valid(m));
 	utils::bufferWriteU32 (&m.blob[Reader::SKELETON], handle.viewAsU32());
 	return true;
 }
@@ -157,7 +157,7 @@ bool model::set_skeleton (Model &m, SkeletonH handle)
 //************************** 
 bool model::set_gpushape (Model &m, u32 shape_num, GPUShapeH handle, const char *name__can_be_NULL)
 {
-	assert (model::isValid(m));
+	assert (model::is_valid(m));
 
 	const u32 num_shape = utils::bufferReadU16 (&m.blob[Reader::NUM_SHAPES]);
 	assert (shape_num < num_shape);
@@ -176,7 +176,7 @@ bool model::set_gpushape (Model &m, u32 shape_num, GPUShapeH handle, const char 
 //************************** 
 bool model::set_material (Model &m, u32 material_num, MaterialPBRH handle, const char *name__can_be_NULL)
 {
-	assert (model::isValid(m));
+	assert (model::is_valid(m));
 
 	const u32 num_materials = utils::bufferReadU16 (&m.blob[Reader::NUM_MATERIAL]);
 	assert (material_num < num_materials);
@@ -197,7 +197,7 @@ bool model::set_material (Model &m, u32 material_num, MaterialPBRH handle, const
 //************************** 
 bool model::set_mesh  (Model &m, u32 mesh_num, u16 shape_indexIN, u16 bone_indexIN, u16 material_indexIN, const char *name__can_be_NULL)
 {
-	assert (model::isValid(m));
+	assert (model::is_valid(m));
 
 	const u32 num_meshes = utils::bufferReadU16 (&m.blob[Reader::NUM_MESHES]);
 	const u16 num_shapes = utils::bufferReadU16 (&m.blob[Reader::NUM_SHAPES]);

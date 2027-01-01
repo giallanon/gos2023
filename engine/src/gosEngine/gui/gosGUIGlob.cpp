@@ -73,7 +73,7 @@ void Glob::unsetup()
 	handleList.unsetup();
 	childThatNeedAResolve.unsetup();
 	childThatNeedAResolve2.unsetup();
-	hObjThatCapturedTheMouse.setInvalid();
+	hObjThatCapturedTheMouse.set_invalid();
 	quarti_di_cerchio_pieno.unsetup();
 	quarti_di_circonferenza.unsetup();
 	quarti_di_rect.unsetup();
@@ -149,10 +149,10 @@ void Glob::input_toggle()
 u32  Glob::priv_add_white_image_to_atlas()
 {
 	image::BufferA alpha_buffer;
-	alpha_buffer.alloc (gos::getScrapAllocator(), 32, 32);
+	alpha_buffer.alloc (gos::get_scrap_allocator(), 32, 32);
 	alpha_buffer.clear(0xFF);
 	const u32 key = atlas.image_add(alpha_buffer);
-	alpha_buffer.free(gos::getScrapAllocator());
+	alpha_buffer.free(gos::get_scrap_allocator());
 	return key;
 }
 
@@ -166,7 +166,7 @@ bool Glob::atlas_get_image_quarto_di_cerchio_pieno (u8 radius, gos::Rect2 *out)
 			return atlas.image_get(quarti_di_cerchio_pieno(i).atlas_key, out);
 	}
 
-	gos::Allocator *allocator = gos::getScrapAllocator();
+	gos::Allocator *allocator = gos::get_scrap_allocator();
 	image::BufferA alpha_buffer;
 	alpha_buffer.alloc(allocator, radius, radius);
 	alpha_buffer.clear (0);
@@ -190,7 +190,7 @@ bool Glob::atlas_get_image_quarto_di_circonferenza (u8 radius, u8 spessore_bordo
 			return atlas.image_get(quarti_di_circonferenza(i).atlas_key, out);
 	}
 
-	Allocator *allocator = gos::getScrapAllocator();
+	Allocator *allocator = gos::get_scrap_allocator();
 	image::BufferA alpha_buffer;
 
 	alpha_buffer.alloc(allocator, radius, radius);
@@ -214,7 +214,7 @@ bool Glob::atlas_get_image_quarto_di_rect (u8 lato, u8 spessore_bordo, gos::Rect
 			return atlas.image_get(quarti_di_rect(i).atlas_key, out);
 	}
 
-	Allocator *allocator = gos::getScrapAllocator();
+	Allocator *allocator = gos::get_scrap_allocator();
 	image::BufferA alpha_buffer;
 
 	alpha_buffer.alloc(allocator, lato, lato);
@@ -238,7 +238,7 @@ bool Glob::atlas_get_image_line_ori (u8 spessore_bordo, gos::Rect2*out)
 			return atlas.image_get(line_ori(i).atlas_key, out);
 	}
 
-	Allocator *allocator = gos::getScrapAllocator();
+	Allocator *allocator = gos::get_scrap_allocator();
 	image::BufferA alpha_buffer;
 
 	alpha_buffer.alloc(allocator, 126, spessore_bordo);
@@ -434,7 +434,7 @@ void Glob::text_render__single_line (FontData *fd, u8 font_size, const char *str
 void Glob::object_delete (const GUIHandle h)
 {
 	if (h == hObjThatCapturedTheMouse)
-		hObjThatCapturedTheMouse.setInvalid();
+		hObjThatCapturedTheMouse.set_invalid();
 
 	gui::Object *o = object_get_from_handle(h);
 	if (o)
@@ -449,7 +449,7 @@ void Glob::object_delete (const GUIHandle h)
 //********************************************
 gui::Object* Glob::object_get_from_handle(const GUIHandle h)
 {
-	if (h.isInvalid()) 
+	if (h.is_invalid()) 
 		return NULL; 
 	gui::Object **ret;
 	if (handleList.fromHandleToPointer (h, &ret))
@@ -461,7 +461,7 @@ gui::Object* Glob::object_get_from_handle(const GUIHandle h)
 bool Glob::object_bind (gui::Object *o)
 {
 	assert (o); 
-	assert (o->handle.isInvalid());
+	assert (o->handle.is_invalid());
 
 	gui::Object **pObject = NULL;
 	pObject = handleList.reserve(&o->handle);
@@ -494,7 +494,7 @@ gui::Object* Glob::object_unbind (const GUIHandle h)
 //********************************************
 bool Glob::mouse_capture (GUIHandle h)
 {
-	if (hObjThatCapturedTheMouse.isInvalid())
+	if (hObjThatCapturedTheMouse.is_invalid())
 	{
 		hObjThatCapturedTheMouse = h;
 		return true;
@@ -509,7 +509,7 @@ void Glob::mouse_release_capture (GUIHandle h)
 {
 	if (h == hObjThatCapturedTheMouse)
 	{
-		hObjThatCapturedTheMouse.setInvalid();
+		hObjThatCapturedTheMouse.set_invalid();
 		return;
 	}
 	DBGBREAK;
@@ -557,7 +557,7 @@ void Glob::priv_handle_resolve ()
 	if (n == 0)
 		return;
 
-	childThatNeedAResolve2.copyFrom (childThatNeedAResolve);
+	childThatNeedAResolve2.copy_from (childThatNeedAResolve);
 	childThatNeedAResolve.reset();
 
 	for (u32 i=0; i<n; i++)
@@ -580,7 +580,7 @@ void Glob::handle_input ()
 	//processo input
 	if (input_is_enabled())
 	{
-		if (hObjThatCapturedTheMouse.isValid())
+		if (hObjThatCapturedTheMouse.is_valid())
 		{
 			Object *o = object_get_from_handle(hObjThatCapturedTheMouse);
 			if (o)
@@ -606,7 +606,7 @@ void Glob::on__render(gui::Renderer *renderer)
 
 
 	renderer->begin(handle_texture_atlas);
-	desktop->internal_handle_render (gos::getTimeSinceStart_msec(), 0, 0, renderer, this, 255);
+	desktop->internal_handle_render (gos::get_time_since_start_msec(), 0, 0, renderer, this, 255);
 	renderer->end();
 }
 

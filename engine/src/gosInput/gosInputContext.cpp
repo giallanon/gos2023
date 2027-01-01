@@ -179,13 +179,13 @@ void Context::log_all_mapped_input() const
 {
 	u8 buffer[1024];
 	FastArray<EventID> eventIDList;
-	eventIDList.setupWithBase (buffer, sizeof(buffer), gos::getScrapAllocator());
+	eventIDList.setup_with_base (buffer, sizeof(buffer), gos::get_scrap_allocator());
 
 	gos::logger::log (eTextColor::yellow, "CONTEXT: %s\n", get_name());
 	gos::logger::inc_indent();
 
 
-	gos::UTF8String str(gos::getScrapAllocator(), 2048);
+	gos::UTF8String str(gos::get_scrap_allocator(), 2048);
 	for (u32 i2=0; i2<actionList.get_num(); i2++)
 	{
 		const sAction *action = &actionList(i2);

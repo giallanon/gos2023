@@ -428,7 +428,7 @@ namespace gos
 		RESOURCE*		res2__get_or_create_from_signatureUID (asset2::UID signatureUID)
 						{
 							//using RESOURCE = typename RES2_TYPE::Resource;
-							assert (signatureUID.isValid() && signatureUID.isASignature());
+							assert (signatureUID.is_valid() && signatureUID.isASignature());
 
 							//se la signatureUID esiste gia'...
 							res2::ResHandle hh;
@@ -460,8 +460,8 @@ namespace gos
 							using ASSET = typename RES2_TYPE::Asset;
 
 							//questa viene chiamata solo sugli asset
-							assert (asset_descr->UID.isValid() && asset_descr->UID.isAnAsset());
-							assert (new_signatureUID.isValid() && new_signatureUID.isASignature());
+							assert (asset_descr->UID.is_valid() && asset_descr->UID.isAnAsset());
+							assert (new_signatureUID.is_valid() && new_signatureUID.isASignature());
 
 							RESOURCE *new_child_res = res2__get_or_create_from_signatureUID<RESOURCE> (new_signatureUID);
 							assert (NULL != new_child_res);

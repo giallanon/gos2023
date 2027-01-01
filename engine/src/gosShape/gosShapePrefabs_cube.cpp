@@ -45,14 +45,14 @@ bool shape::buildCube24 (const vec3f &center, const vec3f &size, const VtxLayout
 		writer.addTris ((nv - 4), (nv - 3), (nv - 2));
 		writer.addTris ((nv - 2), (nv - 1), (nv - 4));
 	}
-	if (norm.isValid())
+	if (norm.is_valid())
 	{
 		norm().set (0,0,-1);	norm.next();
 		norm().set (0,0,-1);	norm.next();
 		norm().set (0,0,-1);	norm.next();
 		norm().set (0,0,-1);	norm.next();
 	}
-	if (tex.isValid())
+	if (tex.is_valid())
 	{
 		tex().set (0,0);	tex.next();
 		tex().set (1,0);	tex.next();
@@ -71,14 +71,14 @@ bool shape::buildCube24 (const vec3f &center, const vec3f &size, const VtxLayout
 		writer.addTris ((nv - 4), (nv - 3), (nv - 2));
 		writer.addTris ((nv - 2), (nv - 1), (nv - 4));
 	}
-	if (norm.isValid())
+	if (norm.is_valid())
 	{
 		norm().set (0,0,1);	norm.next();
 		norm().set (0,0,1);	norm.next();
 		norm().set (0,0,1);	norm.next();
 		norm().set (0,0,1);	norm.next();
 	}
-	if (tex.isValid())
+	if (tex.is_valid())
 	{
 		tex().set (0,0);	tex.next();
 		tex().set (1,0);	tex.next();
@@ -97,14 +97,14 @@ bool shape::buildCube24 (const vec3f &center, const vec3f &size, const VtxLayout
 		writer.addTris ((nv - 4), (nv - 3), (nv - 2));
 		writer.addTris ((nv - 2), (nv - 1), (nv - 4));
 	}
-	if (norm.isValid())
+	if (norm.is_valid())
 	{
 		norm().set (1,0,0);	norm.next();
 		norm().set (1,0,0);	norm.next();
 		norm().set (1,0,0);	norm.next();
 		norm().set (1,0,0);	norm.next();
 	}
-	if (tex.isValid())
+	if (tex.is_valid())
 	{
 		tex().set (0,0);	tex.next();
 		tex().set (1,0);	tex.next();
@@ -123,14 +123,14 @@ bool shape::buildCube24 (const vec3f &center, const vec3f &size, const VtxLayout
 		writer.addTris ((nv - 4), (nv - 3), (nv - 2));
 		writer.addTris ((nv - 2), (nv - 1), (nv - 4));
 	}
-	if (norm.isValid())
+	if (norm.is_valid())
 	{
 		norm().set (-1,0,0);	norm.next();
 		norm().set (-1,0,0);	norm.next();
 		norm().set (-1,0,0);	norm.next();
 		norm().set (-1,0,0);	norm.next();
 	}
-	if (tex.isValid())
+	if (tex.is_valid())
 	{
 		tex().set (0,0);	tex.next();
 		tex().set (1,0);	tex.next();
@@ -149,14 +149,14 @@ bool shape::buildCube24 (const vec3f &center, const vec3f &size, const VtxLayout
 		writer.addTris ((nv - 4), (nv - 3), (nv - 2));
 		writer.addTris ((nv - 2), (nv - 1), (nv - 4));
 	}
-	if (norm.isValid())
+	if (norm.is_valid())
 	{
 		norm().set (0,1,0);	norm.next();
 		norm().set (0,1,0);	norm.next();
 		norm().set (0,1,0);	norm.next();
 		norm().set (0,1,0);	norm.next();
 	}
-	if (tex.isValid())
+	if (tex.is_valid())
 	{
 		tex().set (0,0);	tex.next();
 		tex().set (1,0);	tex.next();
@@ -175,14 +175,14 @@ bool shape::buildCube24 (const vec3f &center, const vec3f &size, const VtxLayout
 		writer.addTris ((nv - 4), (nv - 3), (nv - 2));
 		writer.addTris ((nv - 2), (nv - 1), (nv - 4));
 	}
-	if (norm.isValid())
+	if (norm.is_valid())
 	{
 		norm().set (0,-1,0);	norm.next();
 		norm().set (0,-1,0);	norm.next();
 		norm().set (0,-1,0);	norm.next();
 		norm().set (0,-1,0);	norm.next();
 	}
-	if (tex.isValid())
+	if (tex.is_valid())
 	{
 		tex().set (0,0);	tex.next();
 		tex().set (1,0);	tex.next();

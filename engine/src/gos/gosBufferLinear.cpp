@@ -4,7 +4,7 @@
 using namespace gos;
 
 //******************************************
-void BufferLinear::priv_FreeCurBuffer ()
+void BufferLinear::priv_free_cur_buffer ()
 {
 	if (bFreeMemBlock && mem)
 		GOSFREE_AND_NULL(allocator, mem);
@@ -14,7 +14,7 @@ void BufferLinear::priv_FreeCurBuffer ()
 void BufferLinear::unsetup ()
 { 
 	if (allocator)
-		priv_FreeCurBuffer(); 
+		priv_free_cur_buffer(); 
 	mem = NULL; 
 	allocatedSize = 0;
 	bFreeMemBlock = 0;
@@ -23,7 +23,7 @@ void BufferLinear::unsetup ()
 
 
 //******************************************
-void BufferLinear::setupWithBase (void *startingBlock, u32 sizeOfStartingBlock, Allocator *backingallocator)
+void BufferLinear::setup_with_base (void *startingBlock, u32 sizeOfStartingBlock, Allocator *backingallocator)
 {
 	assert (NULL == mem);
 	allocator = backingallocator;
@@ -72,7 +72,7 @@ bool BufferLinear::write  (const void *src, u32 offset, u32 nBytesTowrite, bool 
 	{
 		if (!bCangrow)
 			return false;
-		if (!growUpTo (offset + nBytesTowrite))
+		if (!grow_up_to (offset + nBytesTowrite))
 			return false;
 	}
 	memcpy (&mem[offset], src, nBytesTowrite);
@@ -89,7 +89,7 @@ bool BufferLinear::append (const void *src, u32 *in_out_offset, u32 nBytesTowrit
 }
 
 //******************************************
-bool BufferLinear::appendStr (const char *s, u32 *in_out_offset, bool bCangrow)
+bool BufferLinear::append_str (const char *s, u32 *in_out_offset, bool bCangrow)
 {
 	const u32 n = gos::string::utf8::lengthInByte (s);
 	if (0 == n)
@@ -100,15 +100,15 @@ bool BufferLinear::appendStr (const char *s, u32 *in_out_offset, bool bCangrow)
 }
 
 //******************************************
-bool BufferLinear::growUpTo (u32 finalSize)
+bool BufferLinear::grow_up_to (u32 finalSize)
 {
 	if (allocatedSize >= finalSize)
 		return true;
-	return growIncremental (finalSize - allocatedSize);
+	return grow_incremental (finalSize - allocatedSize);
 }
 
 //******************************************
-bool BufferLinear::growIncremental (u32 howManyBytesToAdd)
+bool BufferLinear::grow_incremental (u32 howManyBytesToAdd)
 {
 	if (howManyBytesToAdd == 0)
 		return true;
@@ -122,7 +122,7 @@ bool BufferLinear::growIncremental (u32 howManyBytesToAdd)
 	if (allocatedSize)
 		memcpy (newBuffer, mem, allocatedSize);
 
-	priv_FreeCurBuffer();
+	priv_free_cur_buffer();
 	mem = newBuffer;
 	bFreeMemBlock = 1;
 	allocatedSize += howManyBytesToAdd;
@@ -130,12 +130,12 @@ bool BufferLinear::growIncremental (u32 howManyBytesToAdd)
 }
 
 //******************************************
-bool BufferLinear::copyFrom (const BufferLinear &src, u32 srcOffset, u32 nBytesToCopy, u32 dstOffset, bool bCangrow)
+bool BufferLinear::copy_from (const BufferLinear &src, u32 srcOffset, u32 nBytesToCopy, u32 dstOffset, bool bCangrow)
 {
 	if (nBytesToCopy == 0)
 		return true;
-	assert (srcOffset < src.getTotalSizeAllocated());
-	assert (srcOffset + nBytesToCopy <= src.getTotalSizeAllocated());
+	assert (srcOffset < src.get_total_size_allocated());
+	assert (srcOffset + nBytesToCopy <= src.get_total_size_allocated());
 
 	assert (dstOffset < allocatedSize);
 
@@ -143,7 +143,7 @@ bool BufferLinear::copyFrom (const BufferLinear &src, u32 srcOffset, u32 nBytesT
 	{
 		if (!bCangrow)
 			return false;
-		if (!growUpTo (dstOffset + nBytesToCopy))
+		if (!grow_up_to (dstOffset + nBytesToCopy))
 			return false;
 	}
 

@@ -46,15 +46,17 @@ namespace gos
 
 			const Rect2&	getRectLocalCoord () const							{ return resolvedRectLocalCoord; }
 
+			
 			//======================= eventi
 			virtual	void	virt_onRender (u64 timenow_msec, i16 screenX, i16 screenY, gui::Renderer *renderer, gui::Glob *glob, u8 owner_alfa255)		{ }
-			virtual	void	virt_onAcquireFocus();//								{ }
-			virtual	void	virt_onLostFocus();//									{ }
-			virtual	void	virt_onMouseEnter()	;//								{ }
-			virtual	void	virt_onMouseLeave()	;//								{ }
+			virtual	void	virt_onAcquireFocus()												{ }
+			virtual	void	virt_onLostFocus()													{ }
+			virtual	void	virt_onMouseEnter()													{ }
+			virtual	void	virt_onMouseLeave()													{ }
 			virtual	void	virt_onLMBPressed(Engine *eng, i16 xWC, i16 yWC)					{ }
-			virtual	void	virt_onLMBReleased(Engine *eng, i16 xWC, i16 yWC);//					{ }
+			virtual	void	virt_onLMBReleased(Engine *eng, i16 xWC, i16 yWC)					{ }
 			virtual	void	virt_handle_captured_mouse (Engine *eng)							{ }			
+
 		public:
 			GUIHandle		handle;
 

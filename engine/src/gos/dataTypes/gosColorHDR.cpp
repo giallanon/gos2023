@@ -76,7 +76,7 @@ bool gosColorHDR_channelFromHex (f32 originalVal, const char* s, u32 len, f32 *o
 }
 
 //******************************************
-bool ColorHDR::setFromString (const char* s, u32 lenOfS)
+bool ColorHDR::set_from_string (const char* s, u32 lenOfS)
 {
 	if (NULL == s || s[0] != '#')
 	{

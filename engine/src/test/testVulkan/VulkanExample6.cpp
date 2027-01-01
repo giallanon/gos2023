@@ -11,7 +11,7 @@ using namespace gos;
 //************************************
 VulkanExample6::VulkanExample6()
 {
-    shapeList.setup (gos::getSysHeapAllocator(), 64);
+    shapeList.setup (gos::get_sys_heap_allocator(), 64);
     nextTimeSwapRT_msec = 0;
 }
 
@@ -28,7 +28,7 @@ void VulkanExample6::virtual_onCleanup()
 {
     for (u32 i=0; i<shapeList.get_num(); i++)
     {
-        shape::shapeFree (gos::getSysHeapAllocator(), &shapeList[i]);
+        shape::shapeFree (gos::get_sys_heap_allocator(), &shapeList[i]);
     }
     shapeList.unsetup();
 
@@ -36,7 +36,7 @@ void VulkanExample6::virtual_onCleanup()
     {
         theHub.unload (assetPipe);
         theHub.unload (assetPipe2);
-        theHub.flush(gos::getTimeSinceStart_msec());
+        theHub.flush(gos::get_time_since_start_msec());
     }
 
 
@@ -65,16 +65,16 @@ bool VulkanExample6::priv_loadModel()
         .addNorm3(offsetof(Vertex, normal))
     .end();
 
-    //if (!gos::shape::importFrom_glTF ("@common_assets/model3d/cubo-normal.mapped/cubo.glb", vtxLayot, gos::getSysHeapAllocator(), shapeList)) return false;
-    if (!gos::shape::importFrom_glTF ("@common_assets/model3d/omino/omino.glb", vtxLayot, gos::getSysHeapAllocator(), shapeList)) return false;
-    //if (!gos::shape::importFrom_glTF ("@common_assets/model3d/albero/albero.glb", vtxLayot, gos::getSysHeapAllocator(), shapeList)) return false;
-    //if (!gos::shape::importFrom_glTF ("@common_assets/model3d/esempio2.glb", vtxLayot, gos::getSysHeapAllocator(), shapeList)) return false;
+    //if (!gos::shape::importFrom_glTF ("@common_assets/model3d/cubo-normal.mapped/cubo.glb", vtxLayot, gos::get_sys_heap_allocator(), shapeList)) return false;
+    if (!gos::shape::importFrom_glTF ("@common_assets/model3d/omino/omino.glb", vtxLayot, gos::get_sys_heap_allocator(), shapeList)) return false;
+    //if (!gos::shape::importFrom_glTF ("@common_assets/model3d/albero/albero.glb", vtxLayot, gos::get_sys_heap_allocator(), shapeList)) return false;
+    //if (!gos::shape::importFrom_glTF ("@common_assets/model3d/esempio2.glb", vtxLayot, gos::get_sys_heap_allocator(), shapeList)) return false;
     
-    //if (!gos::shape::importFrom_glTF ("@common_assets/model3d/sponza/sponza.glb", vtxLayot, gos::getSysHeapAllocator(), shapeList)) return false;
-    //if (!gos::shape::importFrom_glTF ("/home/giallanon/Desktop/info/Blender/modelli/models_from_glTF_repo/Sponza/glTF/Sponza.glb", vtxLayot, gos::getSysHeapAllocator(), shapeList)) return false;
-    //if (!gos::shape::importFrom_glTF ("/home/giallanon/Desktop/info/Blender/modelli/models_from_glTF_repo/DamagedHelmet/glTF/DamagedHelmet.glb", vtxLayot, gos::getSysHeapAllocator(), shapeList)) return false;
-    //if (!gos::shape::importFrom_glTF ("/home/giallanon/Desktop/info/Blender/modelli/models_from_glTF_repo/Duck/glTF-Binary/Duck.glb", vtxLayot, gos::getSysHeapAllocator(), shapeList)) return false;
-    //if (!gos::shape::importFrom_glTF ("/home/giallanon/Desktop/info/Blender/modelli/models_from_glTF_repo/BrainStem/glTF-Binary/BrainStem.glb", vtxLayot, gos::getSysHeapAllocator(), shapeList)) return false;
+    //if (!gos::shape::importFrom_glTF ("@common_assets/model3d/sponza/sponza.glb", vtxLayot, gos::get_sys_heap_allocator(), shapeList)) return false;
+    //if (!gos::shape::importFrom_glTF ("/home/giallanon/Desktop/info/Blender/modelli/models_from_glTF_repo/Sponza/glTF/Sponza.glb", vtxLayot, gos::get_sys_heap_allocator(), shapeList)) return false;
+    //if (!gos::shape::importFrom_glTF ("/home/giallanon/Desktop/info/Blender/modelli/models_from_glTF_repo/DamagedHelmet/glTF/DamagedHelmet.glb", vtxLayot, gos::get_sys_heap_allocator(), shapeList)) return false;
+    //if (!gos::shape::importFrom_glTF ("/home/giallanon/Desktop/info/Blender/modelli/models_from_glTF_repo/Duck/glTF-Binary/Duck.glb", vtxLayot, gos::get_sys_heap_allocator(), shapeList)) return false;
+    //if (!gos::shape::importFrom_glTF ("/home/giallanon/Desktop/info/Blender/modelli/models_from_glTF_repo/BrainStem/glTF-Binary/BrainStem.glb", vtxLayot, gos::get_sys_heap_allocator(), shapeList)) return false;
     
 
 
@@ -133,7 +133,7 @@ bool VulkanExample6::virtual_onInit ()
         .setMaxNumDescriptorSet(4)
         .addPool_uniformBuffer()
         .end();
-    if (descrPoolHandle.isInvalid())
+    if (descrPoolHandle.is_invalid())
     {
         gos::logger::err ("VulkanApp::init() => can't create descriptor pool\n");
         return false;
@@ -285,9 +285,9 @@ bool VulkanExample6::priv_recordCommandBuffer_v2 (gos::gpu::CmdBufferWriter2 &cw
 
 
     //copio RT1/RT2 nella immagine di swapchain corrente a turno
-    if (gos::getTimeSinceStart_msec() > nextTimeSwapRT_msec)
+    if (gos::get_time_since_start_msec() > nextTimeSwapRT_msec)
     {
-        nextTimeSwapRT_msec = static_cast<u32>(gos::getTimeSinceStart_msec() + 2000);
+        nextTimeSwapRT_msec = static_cast<u32>(gos::get_time_since_start_msec() + 2000);
         if (rt1 == rtToShow)
             rtToShow = rt2;
         else
@@ -360,7 +360,7 @@ void VulkanExample6::doCPUStuff ()
         printf ("A\n");
         
     //gestione del movimento
-    const u64 timeNow_msec = gos::getTimeSinceStart_msec();
+    const u64 timeNow_msec = gos::get_time_since_start_msec();
     movement.update(timeNow_msec);
     cam.mark_updated();
 }
@@ -382,7 +382,7 @@ void VulkanExample6::mainLoop()
     while (bQuitApp == false)
     {
         mainLoop.stat_onCPUFrameBegin();
-        theHub.update (gos::getTimeSinceStart_msec());
+        theHub.update (gos::get_time_since_start_msec());
         doCPUStuff ();
         mainLoop.stat_onCPUFrameEnd();
 

@@ -118,13 +118,13 @@ bool platform::FS_fileRename(const char *utf8_pathNoSlash, const char *utf8_oldF
 
 	wchar_t temp1[512];
 	gos::string::utf8::spf (utf8_temp, sizeof(utf8_temp), "%s/%s", utf8_pathNoSlash, utf8_oldFilename);
-	gos::fs::pathSanitizeInPlace(utf8_temp);
+	gos::fs::path_sanitize_in_place(utf8_temp);
 	if (!win32::utf8_towchar(utf8_temp, u32MAX, temp1, sizeof(temp1)))
 		return false;
 
 	wchar_t temp2[512];
 	gos::string::utf8::spf (utf8_temp, sizeof(utf8_temp), "%s/%s", utf8_pathNoSlash, utf8_newFilename);
-	gos::fs::pathSanitizeInPlace(utf8_temp);
+	gos::fs::path_sanitize_in_place(utf8_temp);
 	if (!win32::utf8_towchar(utf8_temp, u32MAX, temp2, sizeof(temp2)))
 		return false;
 
@@ -401,7 +401,7 @@ static bool FS_findFile_doesMatch (platform::OSFileFind &ff)
                 return false;
 
 			//il filename matcha?
-			if (fs::doesFileNameMatchJolly(ff.utf8_curFilename, ff.utf8_jolly))
+			if (fs::does_filename_match_jolly(ff.utf8_curFilename, ff.utf8_jolly))
 				return true;
 		}
 

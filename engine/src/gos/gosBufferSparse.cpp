@@ -50,7 +50,7 @@ BufferSparse::sBuffer* BufferSparse::priv_setupBufferFromMem (void *mem, u32 siz
 }
 
 //******************************************
-void BufferSparse::setupWithBase (void *startingBlock, u32 sizeOfStartingBlock, Allocator *backingallocator, u32 minSizeOfBlocksWhengrowingIN)
+void BufferSparse::setup_with_base (void *startingBlock, u32 sizeOfStartingBlock, Allocator *backingallocator, u32 minSizeOfBlocksWhengrowingIN)
 {
 	assert (NULL == bufferList && totalAvailableBufferSpace == 0 && minSizeOfBlocksWhengrowingIN > sizeof(sBuffer));
 	assert (sizeOfStartingBlock >= sizeof(sBuffer));
@@ -73,7 +73,7 @@ void BufferSparse::setup (Allocator *backingallocator, u32 preallocNumBytes, u32
 	bufferList = lastBuffer = NULL;
 	
 	if (preallocNumBytes)
-		growIncremental (preallocNumBytes);
+		grow_incremental (preallocNumBytes);
 }
 
 //******************************************
@@ -88,15 +88,15 @@ void BufferSparse::zero()
 }
 
 //******************************************
-bool BufferSparse::growUpTo (u32 finalSize)
+bool BufferSparse::grow_up_to (u32 finalSize)
 {
 	if (totalAvailableBufferSpace >= finalSize)
 		return true;
-	return growIncremental (finalSize - totalAvailableBufferSpace);
+	return grow_incremental (finalSize - totalAvailableBufferSpace);
 }
 
 //******************************************
-bool BufferSparse::growIncremental (u32 howManyBytesToAdd)
+bool BufferSparse::grow_incremental (u32 howManyBytesToAdd)
 {
 	if (howManyBytesToAdd == 0)
 		return true;
@@ -128,7 +128,7 @@ void* BufferSparse::getBufferAtOffset (u32 offset, u32 nBytesRequested) const
 {
 	if (nBytesRequested == 0)
 		return NULL;
-	if (offset + nBytesRequested > getTotalSizeAllocated())
+	if (offset + nBytesRequested > get_total_size_allocated())
 		return NULL;
 
 	sBuffer *p = bufferList;
@@ -158,7 +158,7 @@ bool BufferSparse::read  (void *destIN, u32 offset, u32 nBytesToread) const
 	assert (destIN);
 	if (nBytesToread == 0)
 		return true;
-	if (offset + nBytesToread > getTotalSizeAllocated())
+	if (offset + nBytesToread > get_total_size_allocated())
 		return false;
 
 	sBuffer *p = bufferList;
@@ -201,11 +201,11 @@ bool BufferSparse::write  (const void *srcIN, u32 offset, u32 nBytesTowrite, boo
 {
 	if (nBytesTowrite == 0)
 		return true;
-	if (offset + nBytesTowrite > getTotalSizeAllocated())
+	if (offset + nBytesTowrite > get_total_size_allocated())
 	{
 		if (!bCangrow)
 			return false;
-		if (!growUpTo (offset + nBytesTowrite))
+		if (!grow_up_to (offset + nBytesTowrite))
 			return false;
 	}
 
@@ -254,7 +254,7 @@ bool BufferSparse::append (const void *src, u32 *in_out_offset, u32 nBytesTowrit
 }
 
 //******************************************
-bool BufferSparse::appendStr (const char *s, u32 *in_out_offset, bool bCangrow)
+bool BufferSparse::append_str (const char *s, u32 *in_out_offset, bool bCangrow)
 {
 	const u32 n = gos::string::utf8::lengthInByte (s);
 	if (0 == n)

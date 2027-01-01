@@ -60,9 +60,9 @@ namespace gos
             u64 _uid;
 
         public:
-            void        setInvalid()                                            { _uid=0; }
-            bool        isValid() const                                         { return (_uid != 0); }
-			bool 		isInvalid() const 										{ return !isValid(); }
+            void        set_invalid()                                            { _uid=0; }
+            bool        is_valid() const                                         { return (_uid != 0); }
+			bool 		is_invalid() const 										{ return !is_valid(); }
 
             bool        isAResource() const                                     { return ( priv_extractResourceType() != 0); }
             eResType    getResourceType() const                                 { return static_cast<eResType>(priv_extractResourceType()); }
@@ -109,7 +109,7 @@ namespace gos
 		{
 		public:
 						DBContext()							{ baseFolder = dbName = folder_assets_bin = folder_assets_src = NULL; }
-			bool        isValid() const						{ return (baseFolder != NULL); }
+			bool        is_valid() const						{ return (baseFolder != NULL); }
 
 		public:
 			char        *baseFolder;
@@ -125,7 +125,7 @@ namespace gos
         struct sBuildResult
         {
         public:
-            void            reset()     				{ signatureUID.setInvalid(); assetUID.setInvalid(); result=eBuildResult::error; }
+            void            reset()     				{ signatureUID.set_invalid(); assetUID.set_invalid(); result=eBuildResult::error; }
         
         public:
             UID             signatureUID;

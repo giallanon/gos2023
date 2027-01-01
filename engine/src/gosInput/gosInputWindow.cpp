@@ -131,9 +131,9 @@ u32 Window::resolveEvents_nextActionID (i16 *out_value)
                     sBtnEvent info;
                     input::event_toButtonEvent (eventID, &info);
                     if (eButtonStatus::pressed == info.status)
-                        resolving.mouseStatus.internal__on_pressed(info.id, (u32)gos::getTimeSinceStart_msec());
+                        resolving.mouseStatus.internal__on_pressed(info.id, (u32)gos::get_time_since_start_msec());
                     else
-                        resolving.mouseStatus.internal__on_released(info.id, (u32)gos::getTimeSinceStart_msec());
+                        resolving.mouseStatus.internal__on_released(info.id, (u32)gos::get_time_since_start_msec());
                 }
                 break;
             }

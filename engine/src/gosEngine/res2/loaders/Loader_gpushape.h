@@ -18,7 +18,7 @@ namespace gos
 				asset2::signature_manufacture_fullFilename (*loaderInfo.ctx, descrIN->UID, s, sizeof(s));
 
 				u32 fsize;
-				u8 *buffer = gos::fs::fileLoadInMemory (thread_allocator, s, &fsize);
+				u8 *buffer = gos::fs::file_load_in_memory (thread_allocator, s, &fsize);
 				if (NULL == buffer)
 				{
 					logger::err ("Loader_gpushape::load() => file not found %s\n", s);

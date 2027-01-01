@@ -9,13 +9,13 @@ using namespace gos::model;
 void Reader::setup (const Model *mIN)
 {
 	m = mIN;
-	assert (model::isValid(*m));
+	assert (model::is_valid(*m));
 }
 
 //*******************************************
 SkeletonH Reader::skeleton_get_handle() const
 {
-	assert (model::isValid(*m));
+	assert (model::is_valid(*m));
 	
 	SkeletonH ret;
 	ret.setFromU32 ( utils::bufferReadU32 (&m->blob[SKELETON]) );
@@ -25,7 +25,7 @@ SkeletonH Reader::skeleton_get_handle() const
 //*******************************************
 u32 Reader::mesh_get_num() const
 {
-	assert (model::isValid(*m));
+	assert (model::is_valid(*m));
 	return utils::bufferReadU16 (&m->blob[NUM_MESHES]);
 }
 
@@ -50,7 +50,7 @@ const char* Reader::mesh_get_name_by_index (u32 index) const
 //*******************************************
 u32 Reader::gpushape_get_num() const
 {
-	assert (model::isValid(*m));
+	assert (model::is_valid(*m));
 	return utils::bufferReadU16 (&m->blob[NUM_SHAPES]);
 }
 
@@ -86,7 +86,7 @@ const char* Reader::gpushape_get_name_by_index (u32 index) const
 //*******************************************
 u32 Reader::material_get_num() const
 {
-	assert (model::isValid(*m));
+	assert (model::is_valid(*m));
 	return utils::bufferReadU16 (&m->blob[NUM_MATERIAL]);
 }
 

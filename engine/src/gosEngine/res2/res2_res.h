@@ -17,7 +17,7 @@ namespace gos
 
 			struct Data
 			{
-				void 	reset()		{ vbHandle.setInvalid(); }
+				void 	reset()		{ vbHandle.set_invalid(); }
 				GPUVtxBufferHandle	vbHandle;
 			};
 
@@ -45,7 +45,7 @@ namespace gos
 
 			struct Data
 			{
-				void 	reset()		{ ibHandle.setInvalid(); }
+				void 	reset()		{ ibHandle.set_invalid(); }
 				GPUIdxBufferHandle	ibHandle;
 			};
 
@@ -74,7 +74,7 @@ namespace gos
 
 			struct Data
 			{
-				void 	reset()		{ texHandle.setInvalid(); index=u32MAX; }
+				void 	reset()		{ texHandle.set_invalid(); index=u32MAX; }
 				GPUTextureHandle	texHandle;
 				u32					index;
 			};
@@ -146,7 +146,7 @@ namespace gos
 
 			struct Data
 			{
-				void 	reset()		{ vtxshader_handle.setInvalid(); }
+				void 	reset()		{ vtxshader_handle.set_invalid(); }
 				GPUShaderHandle		vtxshader_handle;
 			};
 
@@ -176,7 +176,7 @@ namespace gos
 
 			struct Data
 			{
-				void 	reset()		{ pxlshader_handle.setInvalid(); }
+				void 	reset()		{ pxlshader_handle.set_invalid(); }
 				GPUShaderHandle		pxlshader_handle;
 			};
 
@@ -206,7 +206,7 @@ namespace gos
 
 			struct Data
 			{
-				void 	reset()		{ pipe_handle.setInvalid(); }
+				void 	reset()		{ pipe_handle.set_invalid(); }
 				GPUPipelineHandle	pipe_handle;
 			};
 
@@ -237,8 +237,8 @@ namespace gos
 			{
 				void 	reset()
 				{ 
-					vbHandle.setInvalid();
-					ibHandle.setInvalid();
+					vbHandle.set_invalid();
+					ibHandle.set_invalid();
 					numIndices = 0;
 					numVertex=0;
 					alloc_vtxbuf_offset = 0;

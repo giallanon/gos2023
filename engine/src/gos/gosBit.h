@@ -35,7 +35,7 @@ namespace gos
 		void	clearMany_MSB_LSB (void *dst, u32 sizeof_dst, u32 pos, u32 nBitToClear);	
 
 		/**
-		 * @brief 	findFirst..
+		 * @brief 	find_first..
 		 * 			ritorna il primo bit a zero/uno. La ricerca parte dal bit <pos>
 		 * 			ritorna u32MAX se non trova nessun bit a zero/uno
 		 * 

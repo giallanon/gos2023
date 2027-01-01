@@ -113,7 +113,7 @@ StageHelper& StageHelper::mem_to_stgBuffer (const void *src, u32 sizeof_src, u32
 void StageHelper::submit()
 {
 	cw.end();
-	assert (false == cw.anyError());
+	assert (false == cw.any_error());
 
 	job.submit (handle_cmdBuffer);
 

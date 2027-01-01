@@ -71,11 +71,11 @@ void Engine::unsetup()
 	GOSWinHandle mainWin = gpu->getWindow();
 	
 	gpu->deinit();
-	GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), gpu);
+	GOSDELETE_AND_NULL(gos::get_sys_heap_allocator(), gpu);
 
 	//input
-	GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), input_ctx_global);
-	GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), input_ctx_stack);
+	GOSDELETE_AND_NULL(gos::get_sys_heap_allocator(), input_ctx_global);
+	GOSDELETE_AND_NULL(gos::get_sys_heap_allocator(), input_ctx_stack);
 
 	gos::input::window_destroy (mainWin);
 	gos::input::deinit();
@@ -83,7 +83,7 @@ void Engine::unsetup()
 	GOSDELETE_AND_NULL(allocator, asset_logger);
 
 	//engine allocator
-	GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), allocator);
+	GOSDELETE_AND_NULL(gos::get_sys_heap_allocator(), allocator);
 }
 
 //******************************** 
@@ -97,15 +97,15 @@ bool Engine::setup (const InitParam &init_param)
 
 	//main win
 	GOSWinHandle mainWin;
-	if (!gos::input::window_create (init_param.mainWin_w, init_param.mainWin_h, gos::getAppName(), &mainWin))
+	if (!gos::input::window_create (init_param.mainWin_w, init_param.mainWin_h, gos::get_app_name(), &mainWin))
 	{
 		logger::err ("Engine::setup() => input::window_create failed\n");
 		return false;
 	}
-	gos::input::window_setTitle (mainWin, gos::getAppName());
+	gos::input::window_setTitle (mainWin, gos::get_app_name());
 
 	//GPU
-	gpu = GOSNEW(gos::getSysHeapAllocator(), gos::GPU)();
+	gpu = GOSNEW(gos::get_sys_heap_allocator(), gos::GPU)();
 	if (!gpu->init (mainWin, false))
 	{
 		logger::err ("Engine::setup() => gpu->init() failed\n");
@@ -113,7 +113,7 @@ bool Engine::setup (const InitParam &init_param)
 	}
 
 	//Creo un allocatore dedicato
-	GOSENGINEMemAllocatorTS *engAllocator = GOSNEW(gos::getSysHeapAllocator(), GOSENGINEMemAllocatorTS)("ENG");
+	GOSENGINEMemAllocatorTS *engAllocator = GOSNEW(gos::get_sys_heap_allocator(), GOSENGINEMemAllocatorTS)("ENG");
 	engAllocator->setup (1024 * 1024 * 128); //128MB
 	this->allocator = engAllocator;
 
@@ -244,7 +244,7 @@ bool Engine::setup (const InitParam &init_param)
 void Engine::priv_setup_input_ctx()
 {
 	//global ctx
-	input_ctx_global = GOSNEW(gos::getSysHeapAllocator(), input::Context)("global");
+	input_ctx_global = GOSNEW(gos::get_sys_heap_allocator(), input::Context)("global");
 	{
 		(*input_ctx_global)
 			.action_add ("app_terminate")
@@ -262,7 +262,7 @@ void Engine::priv_setup_input_ctx()
 	}
 
 	//ctx stack
-	input_ctx_stack = GOSNEW(gos::getSysHeapAllocator(), input::ContextStack)();
+	input_ctx_stack = GOSNEW(gos::get_sys_heap_allocator(), input::ContextStack)();
 	input_ctx_stack->set_global_context (input_ctx_global);
 }
 
@@ -278,10 +278,10 @@ bool Engine::priv_setup_renderPipe()
 	//creo la "tex_bianca"
 	u16 dimx = 64;
 	u16 dimy = 64;
-	u8 *srcDATA = GOSALLOCT(u8*, gos::getScrapAllocator(), dimx*dimy*sizeof(u32));
+	u8 *srcDATA = GOSALLOCT(u8*, gos::get_scrap_allocator(), dimx*dimy*sizeof(u32));
 	memset (srcDATA, 0xFF, dimx*dimy*sizeof(u32));
 	priv_texture2D_create_ex (dimx, dimy, 1, eImageFormat::U8_RGBA, eMemAccessMode::onGPU, srcDATA, &handle_texture_bianca, engine::RenderPipe::SPECIAL_TEXTURE__BIANCA, TexChannelSwizzle());
-	GOSFREE(gos::getScrapAllocator(), srcDATA);
+	GOSFREE(gos::get_scrap_allocator(), srcDATA);
 
 	return true;
 }
@@ -625,12 +625,12 @@ eRes2LoadResult Engine::res2__textureRes_callback_on_load (const res2::CallbackD
 void Engine::res2__textureRes_callback_on_destroy (res2::ResDescr *descr)
 {
 	//questa viene chiamata solo sulle risorse, non sugli asset
-	assert (descr->UID.isInvalid() ||  descr->UID.isASignatureOfType(eAssetType::tex2D));
+	assert (descr->UID.is_invalid() ||  descr->UID.isASignatureOfType(eAssetType::tex2D));
 
 	res2::Texture2d::Resource *res = reinterpret_cast<res2::Texture2d::Resource*>( descr );
 	priv_texture2D__remove_from_mega_array (&res->data);
 	
-	if (res->data.texHandle.isValid())
+	if (res->data.texHandle.is_valid())
 	{
 		gpu->deleteResource (res->data.texHandle);
 		res->data.reset();
@@ -813,7 +813,7 @@ bool Engine::materialPBR_update_renderer_binding (MaterialPBRDataUpd *dataIN, u8
 bool Engine::priv_materialPBR_bind_texture (res2::ResDescr *res_materialPRB, asset2::UID texture_uid, TextureData **out_data)
 {
 	res2::ResDescr *tex_descr = NULL;
-	if (texture_uid.isInvalid())
+	if (texture_uid.is_invalid())
 	{
 		res2::Texture2d::Resource *res_tex_bianca = res2MemManager.getT<res2::Texture2d::Resource>(handle_texture_bianca);
 		assert (NULL != res_tex_bianca);
@@ -885,7 +885,7 @@ eRes2LoadResult Engine::res2__materialPBR_callback_on_load (const res2::Callback
 void Engine::res2__materialPBR_callback_on_destroy (res2::ResDescr *descr)
 {
 	//questa viene chiamata solo sulle risorse, non sugli asset
-	assert (descr->UID.isInvalid() ||  descr->UID.isASignatureOfType(eAssetType::materialPBR));
+	assert (descr->UID.is_invalid() ||  descr->UID.isASignatureOfType(eAssetType::materialPBR));
 
 	//non devo fare nulla di che dato che sui miei figli viene fatto automaticamente il release
 	//TODO: forse devo informare i "renderer" del fatto che sono morto?	
@@ -957,10 +957,10 @@ eRes2LoadResult Engine::res2__vtxShaderRes_callback_on_load (const res2::Callbac
 void Engine::res2__vtxShaderRes_callback_on_destroy (res2::ResDescr *descr)
 {
 	//questa viene chiamata solo sulle risorse, non sugli asset
-	assert (descr->UID.isInvalid() ||  descr->UID.isASignatureOfType(eAssetType::vtx_shader));
+	assert (descr->UID.is_invalid() ||  descr->UID.isASignatureOfType(eAssetType::vtx_shader));
 
 	res2::VtxShader::Resource *res = reinterpret_cast<res2::VtxShader::Resource*>( descr );
-	if (res->data.vtxshader_handle.isValid())
+	if (res->data.vtxshader_handle.is_valid())
 	{
 		gpu->deleteResource (res->data.vtxshader_handle);
 		res->data.reset();
@@ -1033,10 +1033,10 @@ eRes2LoadResult Engine::res2__pxlShaderRes_callback_on_load (const res2::Callbac
 void Engine::res2__pxlShaderRes_callback_on_destroy (res2::ResDescr *descr)
 {
 	//questa viene chiamata solo sulle risorse, non sugli asset
-	assert (descr->UID.isInvalid() ||  descr->UID.isASignatureOfType(eAssetType::pxl_shader));
+	assert (descr->UID.is_invalid() ||  descr->UID.isASignatureOfType(eAssetType::pxl_shader));
 
 	res2::PxlShader::Resource *res = reinterpret_cast<res2::PxlShader::Resource*>( descr );
-	if (res->data.pxlshader_handle.isValid())
+	if (res->data.pxlshader_handle.is_valid())
 	{
 		gpu->deleteResource (res->data.pxlshader_handle);
 		res->data.reset();
@@ -1143,10 +1143,10 @@ eRes2LoadResult Engine::res2__pipelineRes_callback_on_load (const res2::Callback
 void Engine::res2__pipelineRes_callback_on_destroy (res2::ResDescr *descr)
 {
 	//questa viene chiamata solo sulle risorse, non sugli asset
-	assert (descr->UID.isInvalid() ||  descr->UID.isASignatureOfType(eAssetType::pipe));
+	assert (descr->UID.is_invalid() ||  descr->UID.isASignatureOfType(eAssetType::pipe));
 
 	res2::Pipeline::Resource *res = reinterpret_cast<res2::Pipeline::Resource*>( descr );
-	if (res->data.pipe_handle.isValid())
+	if (res->data.pipe_handle.is_valid())
 	{
 		gpu->deleteResource (res->data.pipe_handle);
 		res->data.reset();
@@ -1223,21 +1223,21 @@ eRes2LoadResult Engine::res2__gpushapeRes_callback_on_load (const res2::Callback
 	u8 *file_buffer = (u8*)callback_data->user_data_pt;
 
 	gos::Shape shape;
-	if (!shape::deserialize (file_buffer, fsize, gos::getScrapAllocator(), &shape))
+	if (!shape::deserialize (file_buffer, fsize, gos::get_scrap_allocator(), &shape))
 	{
 		logger::err ("res2__gpushapeRes_callback_on_load() => error deserializing shape\n");
 		return eRes2LoadResult::fail;
 	}
 
 	priv_gpushape_build (&shape, &res->data);
-	shape::shapeFree (gos::getScrapAllocator(), &shape);
+	shape::shapeFree (gos::get_scrap_allocator(), &shape);
 	return eRes2LoadResult::success;
 }
 
 void Engine::res2__gpushapeRes_callback_on_destroy (res2::ResDescr *descr)
 {
 	//questa viene chiamata solo sulle risorse, non sugli asset
-	assert (descr->UID.isInvalid() ||  descr->UID.isASignatureOfType(eAssetType::shape));
+	assert (descr->UID.is_invalid() ||  descr->UID.isASignatureOfType(eAssetType::shape));
 
 	res2::GPUShape::Resource *res = reinterpret_cast<res2::GPUShape::Resource*>( descr );
 	GPUShapeData *data = &res->data;
@@ -1317,7 +1317,7 @@ eRes2LoadResult Engine::res2__skeletonRes_callback_on_load (const res2::Callback
 void Engine::res2__skeletonRes_callback_on_destroy (res2::ResDescr *descr)
 {
 	//questa viene chiamata solo sulle risorse, non sugli asset
-	assert (descr->UID.isInvalid() ||  descr->UID.isASignatureOfType(eAssetType::skeleton));
+	assert (descr->UID.is_invalid() ||  descr->UID.isASignatureOfType(eAssetType::skeleton));
 
 	res2::Skeleton::Resource *res = reinterpret_cast<res2::Skeleton::Resource*>( descr );
 	skeleton::free (res->data.skeleton);
@@ -1481,7 +1481,7 @@ eRes2LoadResult	Engine::res2__modelRes_callback_on_load (const res2::CallbackDat
 void Engine::res2__modelRes_callback_on_destroy (res2::ResDescr *descr)
 {
 	//questa viene chiamata solo sulle risorse, non sugli asset
-	assert (descr->UID.isInvalid() ||  descr->UID.isASignatureOfType(eAssetType::model3d));
+	assert (descr->UID.is_invalid() ||  descr->UID.isASignatureOfType(eAssetType::model3d));
 
 	res2::Model3d::Resource *res = reinterpret_cast<res2::Model3d::Resource*>( descr );
 	model::free (res->data.model);
@@ -1669,7 +1669,7 @@ void Engine::res2__modelInst_callback_on_destroy (res2::ResDescr *descr)
 {
 	//questa viene chiamata solo sulle risorse, non sugli asset. Essendo pero' che modelInstance
 	//e' sempre una risorsa, il suo UID deve sempre essere invalido
-	assert (descr->UID.isInvalid());
+	assert (descr->UID.is_invalid());
 
 	res2::ModelInstance::Resource *res = reinterpret_cast<res2::ModelInstance::Resource*>( descr );
 	if (NULL != res->data.listof_bones)
@@ -1682,7 +1682,7 @@ void Engine::res2__modelInst_callback_on_destroy (res2::ResDescr *descr)
 void Engine::res2__modelInst_callback_on_become_rdy (res2::ResDescr *descr)
 {
 	//Essendo pero' che modelInstance e' sempre una risorsa, il suo UID deve sempre essere invalido
-	assert (descr->UID.isInvalid());
+	assert (descr->UID.is_invalid());
 	res2::ModelInstance::Resource *res_mi = reinterpret_cast<res2::ModelInstance::Resource*>( descr );
 
 	//sono diventato ready, il che vuol dire che il mio unico figlio (che e' un model) e' diventato

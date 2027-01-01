@@ -36,7 +36,7 @@ namespace gos
 		void			close (IProtocolChannel *ch)
 						{
 							
-							if (ch->isOpen())
+							if (ch->is_open())
 								virt_sendCloseMessage(ch);
 						}
 

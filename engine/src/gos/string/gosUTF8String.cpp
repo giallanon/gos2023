@@ -14,8 +14,8 @@ void UTF8String::priv_constructor()
 }
 
 //*******************************************
-UTF8String::UTF8String (const UTF8String &b)		{ priv_constructor(); set_allocator(gos::getScrapAllocator()); append(b); }
-UTF8String::UTF8String(const char* s)				{ priv_constructor(); set_allocator(gos::getScrapAllocator()); append(s); }
+UTF8String::UTF8String (const UTF8String &b)		{ priv_constructor(); set_allocator(gos::get_scrap_allocator()); append(b); }
+UTF8String::UTF8String(const char* s)				{ priv_constructor(); set_allocator(gos::get_scrap_allocator()); append(s); }
 
 
 //*******************************************
@@ -44,7 +44,7 @@ void UTF8String::prealloc (u32 newSizeInByte)
 	if (NULL == buffer)
 	{
 		if (NULL == allocator)
-			allocator =  gos::getScrapAllocator();
+			allocator =  gos::get_scrap_allocator();
 		buffer = GOSALLOCT(char*,allocator, allocatedSize);
 		buffer[0] = 0;
 	}
@@ -99,7 +99,7 @@ void UTF8String::insertNSpaces (u32 numSpaceToInsert)
 }
 
 //*******************************************
-i32 UTF8String::findFirst (const gos::UTF8Char &ch, u32 startIndex) const
+i32 UTF8String::find_first (const gos::UTF8Char &ch, u32 startIndex) const
 {
 	if (startIndex >= curSize)
 		return -1;
@@ -260,7 +260,7 @@ void UTF8String::sanitizePath()
 {
 	if (curSize == 0)
 		return;
-	gos::fs::pathSanitizeInPlace (this->buffer, curSize);
+	gos::fs::path_sanitize_in_place (this->buffer, curSize);
 	curSize = gos::string::utf8::lengthInByte(this->buffer);	
 }
 

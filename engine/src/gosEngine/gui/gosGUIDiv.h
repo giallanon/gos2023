@@ -26,15 +26,18 @@ namespace gos
 
 
 		public:
-			void			virt_onRender (u64 timenow_msec, i16 screenX, i16 screenY, gui::Renderer *renderer, gui::Glob *glob, u8 owner_alfa255);
-			void			virt_onLMBPressed(Engine *eng, i16 xWC, i16 yWC);
-			void			virt_handle_captured_mouse (Engine *eng);
+			void			virt_onRender (u64 timenow_msec, i16 screenX, i16 screenY, gui::Renderer *renderer, gui::Glob *glob, u8 owner_alfa255) final;
+			void			virt_onLMBPressed(Engine *eng, i16 xWC, i16 yWC) final;
+			void			virt_handle_captured_mouse (Engine *eng) final;
+
+		private:
+			void 			priv_update_text_cache(BBox2 *out_bbox);
 
 		private:
 			UTF8String		text;
 			RCharList		rcList;
-			i16				textRectLastX;
-			i16				textRectLastY;
+			i16				text_lastX;
+			i16				text_lastY;
 		};
 		
 	}; //namespace gui

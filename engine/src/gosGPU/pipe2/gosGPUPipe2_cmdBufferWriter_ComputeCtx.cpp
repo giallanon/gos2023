@@ -40,7 +40,7 @@ void ComputeCtx::priv_setError()
 //*********************************
 ComputeCtx& ComputeCtx::bindPipeline (const GPUPipelineHandle pipelineHandle)
 {
-    if (anyError())
+    if (any_error())
         return *this;
 
     const gpu::Pipeline2 *pipe = gpu->get_info (pipelineHandle);
@@ -58,7 +58,7 @@ ComputeCtx& ComputeCtx::bindPipeline (const GPUPipelineHandle pipelineHandle)
 //*********************************
 ComputeCtx& ComputeCtx::bindDescriptorSet (const GPUDescrSetInstanceHandle handle, u8 set, u32 dynamicOffset)
 {
-    if (anyError())
+    if (any_error())
         return *this;
 
     if (NULL == cache_curPipeline)

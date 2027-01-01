@@ -181,7 +181,7 @@ namespace gos
 
             bool            end();
 
-            bool            isValid() const;
+            bool            is_valid() const;
 
                             //ritorna la dimensione inbyte dell'interno DataBlobDef
             u16             getDataBlobDefSize() const                  { return buffer.readU16At (4); }

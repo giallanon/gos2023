@@ -30,7 +30,7 @@ namespace gos
 		gos::Socket&        getSocket ()																	{ return sok; }
 
 	protected:
-		bool				virt_isOpen () const															{ return gos::socket::isOpen(sok); }
+		bool				virt_isOpen () const															{ return gos::socket::is_open(sok); }
 		void				virt_close ()																	{ gos::socket::close(sok); }
 		u32					virt_read (u8 *buffer, u32 nMaxBytesToRead, u32 timeoutMSec);
 		u32					virt_write (const u8 *bufferToWrite, u32 nBytesToWrite);

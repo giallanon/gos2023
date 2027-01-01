@@ -25,8 +25,8 @@ namespace gos
 
             void        setup (gos::Allocator *allocator);
             void        unsetup();
-            bool        addAlias (const char *alias, const char *realPathNoSlash);
-            void        removeAlias (const char *alias);
+            bool        add_alias (const char *alias, const char *realPathNoSlash);
+            void        remove_alias (const char *alias);
             void        resolve (const char *path, char *out, u32 sizeof_out) const;
 
         private:

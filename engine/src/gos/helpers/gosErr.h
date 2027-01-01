@@ -24,7 +24,7 @@ namespace gos
 		void 			add (u32 threadID, const char *format, ...)                 { va_list argptr; va_start (argptr, format); vadd (threadID, format, argptr); va_end (argptr); }
         void            vadd (u32 threadID, const char *format, va_list argptr);
 		u32				getErrCount (u32 threadID);
-		const char*		getErrByIndex (u32 threadID, u32 i);
+		const char*		get_err_by_index (u32 threadID, u32 i);
 
         void            deleteThisHandlerIfExists (u32 threadID);
 
@@ -42,7 +42,7 @@ namespace gos
             void            vadd (const char *format, va_list argptr);
 
             u32             getCount() const                                { return errCount; }
-            const char*     getErrByIndex (u32 i) const;
+            const char*     get_err_by_index (u32 i) const;
 
         private:
             

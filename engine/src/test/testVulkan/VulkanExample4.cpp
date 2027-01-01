@@ -22,7 +22,7 @@ void VulkanExample4::virtual_explain()
 //************************************
 void VulkanExample4::virtual_onCleanup() 
 {
-    shape::shapeFree (gos::getSysHeapAllocator(), &myShape);
+    shape::shapeFree (gos::get_sys_heap_allocator(), &myShape);
     gpu->deleteResource (idxBufferHandle);
     stageHelper.unsetup();
     gpu->deleteResource (vtxBufferHandle);
@@ -57,7 +57,7 @@ bool VulkanExample4::virtual_onInit ()
         .end();
 
         myShape.reset();
-        gos::shape::buildCube24 (vec3f(0,0,0), vec3f(4,2,3), vtxLayout, gos::getSysHeapAllocator(), &myShape);
+        gos::shape::buildCube24 (vec3f(0,0,0), vec3f(4,2,3), vtxLayout, gos::get_sys_heap_allocator(), &myShape);
         Vertex *vertexList = reinterpret_cast<Vertex*>(myShape.vtxBuffer);
 
         //front face (green)
@@ -91,27 +91,27 @@ bool VulkanExample4::virtual_onInit ()
         gos::Image im;
 /*        gos::image::Builder builder;
 
-        builder.begin (gos::getScrapAllocator(), &im)
+        builder.begin (gos::get_scrap_allocator(), &im)
             .beginTexture (eImageFormat::U8_RGBA_sRGB, 512, 512, 2)
             .setMipMapDataFromFile (0, "texture/faccia512x512.jpg")
             .setMipMapDataFromFile (1, "texture/faccia256x256.png")
             .endTexture()
         .end();
-        if (builder.anyError())
+        if (builder.any_error())
         {
             gos::logger::err ("VulkanApp::init() => can't build image'\n");
             return false;
         }
         image::save (im, "texture/faccia_2mipmap.gosimage");
 */
-        if (!image::load (gos::getScrapAllocator(), "texture/faccia_2mipmap.gosimage", &im))
-        //if (!image::load (gos::getScrapAllocator(), "shader/example7/assets/bin/000400019D760073.gosasset", &im))
+        if (!image::load (gos::get_scrap_allocator(), "texture/faccia_2mipmap.gosimage", &im))
+        //if (!image::load (gos::get_scrap_allocator(), "shader/example7/assets/bin/000400019D760073.gosasset", &im))
         {
             gos::logger::err ("VulkanApp::init() => can't load image'\n");
             return false;
         }
         gpu->texture_create2D (&im, 0, eMemAccessMode::onGPU, &texHandle, stageHelper);
-        image::free (gos::getScrapAllocator(), im);
+        image::free (gos::get_scrap_allocator(), im);
     }
 
     //creo il sampler
@@ -140,7 +140,7 @@ bool VulkanExample4::virtual_onInit ()
 
 
     //carico gli shader
-    fs::addAlias ("@shader", "shader/example4", eAliasPathMode::relativeToAppFolder);
+    fs::add_alias ("@shader", "shader/example4", eAliasPathMode::relativeToAppFolder);
     if (!gpu->vtxshader_createFromFile ("@shader/shader.vert.spv", "main", &vtxShaderHandle))
     {
         gos::logger::err ("VulkanApp::init() => can't create vert shader\n");
@@ -199,7 +199,7 @@ bool VulkanExample4::virtual_onInit ()
         .addPool_uniformBuffer()
         .addPool_combinedTextureAndSampler()
         .end();
-    if (descrPoolHandle.isInvalid())
+    if (descrPoolHandle.is_invalid())
     {
         gos::logger::err ("VulkanApp::init() => can't create descriptor pool\n");
         return false;
@@ -263,7 +263,7 @@ void VulkanExample4::doCPUStuff ()
 
     //prepare frame
     {
-        const u64 timeNow_msec = gos::getTimeSinceStart_msec();
+        const u64 timeNow_msec = gos::get_time_since_start_msec();
         if (timeNow_msec >= anim.nextTimeRotate_msec)
         {
             mat4x4f matT;
@@ -327,7 +327,7 @@ void VulkanExample4::doCPUStuff ()
 
 
     //gestione del movimento
-    const u64 timeNow_msec = gos::getTimeSinceStart_msec();
+    const u64 timeNow_msec = gos::get_time_since_start_msec();
     ctrl_free_move.update(timeNow_msec, ctrl_action);
 	cam.mark_updated();
 }

@@ -86,8 +86,8 @@ bool platform::internal_init ()
 	
 	char temp_utf8[512];
 	win32::wchar_to_utf8 (wcString, u32MAX, temp_utf8, sizeof(temp_utf8));
-	gos::fs::pathSanitizeInPlace (temp_utf8);
-	gos::fs::extractFilePathWithOutSlash (temp_utf8, win32PlatformData.applicationPathNoSlash, sizeof(win32PlatformData.applicationPathNoSlash));
+	gos::fs::path_sanitize_in_place (temp_utf8);
+	gos::fs::extract_filepath_without_slash (temp_utf8, win32PlatformData.applicationPathNoSlash, sizeof(win32PlatformData.applicationPathNoSlash));
 
 
 	//user folder path
@@ -99,9 +99,9 @@ bool platform::internal_init ()
 		win32::wchar_to_utf8 (winPathToUserFolder, u32MAX, win32PlatformData.userFolderPathNoSlash, sizeof(win32PlatformData.userFolderPathNoSlash));
 		CoTaskMemFree (winPathToUserFolder);
 
-		gos::fs::pathSanitizeInPlace (win32PlatformData.userFolderPathNoSlash);
+		gos::fs::path_sanitize_in_place (win32PlatformData.userFolderPathNoSlash);
 		strcat_s((char*)win32PlatformData.userFolderPathNoSlash, sizeof(win32PlatformData.userFolderPathNoSlash), "/gos/");
-		gos::fs::folderCreate(win32PlatformData.userFolderPathNoSlash);
+		gos::fs::folder_create(win32PlatformData.userFolderPathNoSlash);
 	}
 
 	//initialize Winsock
@@ -155,7 +155,7 @@ void platform::memory_alignedFree (void *p)
 
 
 //**********************************************
-const char *platform::getAppPathNoSlash()					{ return win32PlatformData.applicationPathNoSlash; }
+const char *platform::get_app_path()					{ return win32PlatformData.applicationPathNoSlash; }
 const char *platform::getPhysicalPathToUserFolder()			{ return win32PlatformData.userFolderPathNoSlash; }
 void platform::sleep_msec(size_t msec)						{ ::Sleep((u32)msec); }
 
@@ -209,7 +209,7 @@ gos::NetworkAdapterInfo* platform::NET_getListOfAllNerworkAdpaterIPAndNetmask (g
 {
 	*out_nRecordFound = 0;
 
-	gos::Allocator *tempAllocator = gos::getScrapAllocator();
+	gos::Allocator *tempAllocator = gos::get_scrap_allocator();
 
 	// Before calling AddIPAddress we use GetIpAddrTable to get an adapter to which we can add the IP.
 	DWORD dwTableSize = sizeof(MIB_IPADDRTABLE);
@@ -296,7 +296,7 @@ bool platform::NET_getMACAddress (gos::MacAddress *outMAC, gos::IPv4 *outIP)
 	memset (outMAC, 0, sizeof(gos::MacAddress));
 	memset (outIP, 0, sizeof(gos::IPv4));
 
-	gos::Allocator *allocator = gos::getScrapAllocator();
+	gos::Allocator *allocator = gos::get_scrap_allocator();
 
 	PIP_ADAPTER_INFO AdapterInfo;
 	AdapterInfo = (IP_ADAPTER_INFO *)GOSALLOC(allocator, sizeof(IP_ADAPTER_INFO));
@@ -370,7 +370,7 @@ bool platform::NET_getMACAddress (gos::MacAddress *outMAC, gos::IPv4 *outIP)
 								outMAC->b[5] = 0;
 							}
 
-							gos::netaddr::ipstrToIPv4 (pAdapterInfo->IpAddressList.IpAddress.String, outIP);
+							gos::netaddr::ipstr_to_IPv4 (pAdapterInfo->IpAddressList.IpAddress.String, outIP);
 						}
 					}
 				}

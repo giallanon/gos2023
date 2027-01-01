@@ -33,7 +33,7 @@ eSocketError ServerTCP::start (u16 portNumber)
     logger->log ("ProtocolServer::start() on port %d... ", portNumber);
     logger->inc_indent();
 
-    eSocketError err = gos::socket::openAsTCPServer(&sok, portNumber);
+    eSocketError err = gos::socket::open_as_TCP_server(&sok, portNumber);
     if (err != eSocketError::none)
     {
         logger->log ("FAIL, error code=%d\n", err);
@@ -42,8 +42,8 @@ eSocketError ServerTCP::start (u16 portNumber)
     }
     logger->log ("OK\n");
 
-    gos::socket::setReadTimeoutMSec  (sok, 0);
-    gos::socket::setWriteTimeoutMSec (sok, 10000);
+    gos::socket::set_read_timeout_msec  (sok, 0);
+    gos::socket::set_write_timeout_msec (sok, 10000);
 
     logger->log ("listen... ");
     if (!gos::socket::listen(sok))
@@ -72,7 +72,7 @@ eSocketError ServerTCP::start (u16 portNumber)
 //****************************************************
 void ServerTCP::close()
 {
-    if (!gos::socket::isOpen(sok))
+    if (!gos::socket::is_open(sok))
         return;
 
     logger->log ("ProtocolServer::close()\n");

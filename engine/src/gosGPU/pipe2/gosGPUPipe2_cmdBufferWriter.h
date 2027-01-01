@@ -72,7 +72,7 @@ namespace gos
 
             bool        end_render_ctx();
 
-            bool        anyError() const                                                    { return flag.isBitSet (FLAG__ANY_ERROR); }
+            bool        any_error() const                                                    { return flag.isBitSet (FLAG__ANY_ERROR); }
 
         public:
             bool        internal__reset  (GPU *gpuIN, VkCommandBuffer vkCommandBufferIN, const RenderCtx::Props &propsIN);
@@ -120,7 +120,7 @@ namespace gos
 			ComputeCtx&  dispatch (u32 group_count_x, u32 group_count_y, u32 group_count_z);
 
             CmdBufferWriter2&	compute_end();
-            bool        anyError() const                                                    { return flag.isBitSet (FLAG__ANY_ERROR); }
+            bool        any_error() const                                                    { return flag.isBitSet (FLAG__ANY_ERROR); }
 
         private:
 			bool        priv_setup  (CmdBufferWriter2 *owner, GPU *gpuIN, VkCommandBuffer vkCommandBufferIN);
@@ -217,7 +217,7 @@ namespace gos
 
             bool                end();    
 
-            bool                anyError() const                            { return flag.isBitSet (FLAG__ANY_ERROR); }
+            bool                any_error() const                            { return flag.isBitSet (FLAG__ANY_ERROR); }
             
         private:
             static constexpr u8    FLAG__ANY_ERROR              = 0;

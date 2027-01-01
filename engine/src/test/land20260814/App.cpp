@@ -7,7 +7,7 @@ using namespace gos;
 App::App()
 {
 	query_cam = NULL;
-	ccList.setup (gos::getScrapAllocator(), 1024);
+	ccList.setup (gos::get_scrap_allocator(), 1024);
 
 	ctrl_entity.set_zoom_limits (0.1f, 100000.0f);
 }
@@ -251,7 +251,7 @@ void App::on__update (u64 timenow_msec)
 	case NAV_MODE__ENTITY:
 	case NAV_MODE__ENTITY_FIXED_CAM:
 		{
-			ctrl_entity.update (gos::getTimeSinceStart_msec(), ctrl_action);
+			ctrl_entity.update (gos::get_time_since_start_msec(), ctrl_action);
 			mat4x4f matW;
 			ctrl_entity.entity_pos->getMatrix4x4(&matW);
 			engine->modelinst_applyTransform (handle_mi_cubo1x1x1, matW);

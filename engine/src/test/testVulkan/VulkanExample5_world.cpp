@@ -7,7 +7,7 @@ using namespace gos;
 //*******************************************************
 VulkanExample5::World::World (gos::GPU *gpuIN)
 {
-    localAllocator = gos::getSysHeapAllocator();
+    localAllocator = gos::get_sys_heap_allocator();
     gpu = gpuIN;
     map2 = NULL;
     dimx = dimy = 0;
@@ -196,7 +196,7 @@ void VulkanExample5::World::updateInstanceVB (gos::gpu::StageHelper &stageHelper
         return;
     }    
 
-    sPerInstanceData *perInstanceData = GOSALLOCT(sPerInstanceData*, gos::getScrapAllocator(), sizeof(sPerInstanceData) * numInstances);
+    sPerInstanceData *perInstanceData = GOSALLOCT(sPerInstanceData*, gos::get_scrap_allocator(), sizeof(sPerInstanceData) * numInstances);
     u32 ct = 0;
     const f32 startX = -((dimx/2) * SPACE);
     f32 zz = (dimy/2) * SPACE;
@@ -223,6 +223,6 @@ void VulkanExample5::World::updateInstanceVB (gos::gpu::StageHelper &stageHelper
 		.mem_to_buffer (perInstanceData, sizeof(sPerInstanceData) * numInstances, hVBInstance, 0)
 		.submit();
 
-    GOSFREE(gos::getScrapAllocator(), perInstanceData);
+    GOSFREE(gos::get_scrap_allocator(), perInstanceData);
 }
 

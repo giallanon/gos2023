@@ -55,7 +55,7 @@ namespace gos
 
     namespace skeleton
     {
-        bool    isValid (const Skeleton &sk);
+        bool    is_valid (const Skeleton &sk);
         void    free (Skeleton &sk);
 
 		u32 	get_blob_size (const Skeleton &sk);

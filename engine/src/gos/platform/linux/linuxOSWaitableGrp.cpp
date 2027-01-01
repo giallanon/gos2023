@@ -26,7 +26,7 @@ OSWaitableGrp::~OSWaitableGrp()
 bool OSWaitableGrp::clean_all()
 {
     bool ret = false;
-    gos::Allocator *allocator = gos::getSysHeapAllocator();
+    gos::Allocator *allocator = gos::get_sys_heap_allocator();
 
     while (base)
     {
@@ -43,7 +43,7 @@ bool OSWaitableGrp::clean_all()
 //***********************************************
 OSWaitableGrp::sRecord* OSWaitableGrp::priv_newRecord (u32 flags)
 {
-    gos::Allocator *allocator = gos::getSysHeapAllocator();
+    gos::Allocator *allocator = gos::get_sys_heap_allocator();
     sRecord *r = GOSALLOCSTRUCT(allocator,sRecord);
 
     r->next = base;
@@ -80,7 +80,7 @@ int OSWaitableGrp::priv_getFd (const sRecord *s) const
 //***********************************************
 void OSWaitableGrp::priv_findAndRemoveRecordByFD (int fd)
 {
-    gos::Allocator *allocator = gos::getSysHeapAllocator();
+    gos::Allocator *allocator = gos::get_sys_heap_allocator();
 
     sRecord *q = NULL;
     sRecord *p = base;

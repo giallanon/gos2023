@@ -62,7 +62,7 @@ bool VulkanExample3::virtual_onInit ()
     copyIntoVtxBuffer ();
 
     //carico gli shader
-    fs::addAlias ("@shader", "shader/example3", eAliasPathMode::relativeToAppFolder);
+    fs::add_alias ("@shader", "shader/example3", eAliasPathMode::relativeToAppFolder);
     if (!gpu->vtxshader_createFromFile ("@shader/shader.vert.spv", "main", &vtxShaderHandle))
     {
         gos::logger::err ("VulkanApp::init() => can't create vert shader\n");
@@ -141,7 +141,7 @@ bool VulkanExample3::copyIntoVtxBuffer()
 //************************************
 void VulkanExample3::moveVertex()
 {
-    const u64 timeNow_msec = gos::getTimeSinceStart_msec();
+    const u64 timeNow_msec = gos::get_time_since_start_msec();
     if (timeNow_msec < nextTimeMoveVtx_msec)
         return;
     nextTimeMoveVtx_msec = timeNow_msec + 15;

@@ -110,16 +110,16 @@ namespace gos
                 BufferW_linear()                                        { }
                 ~BufferW_linear()                                       { unsetup(); }
 
-		void	setupWithBase (void *startingBlock, u32 sizeOfStartingBlock, Allocator *backingallocator, eEndianess endianessIN = eEndianess::big)
+		void	setup_with_base (void *startingBlock, u32 sizeOfStartingBlock, Allocator *backingallocator, eEndianess endianessIN = eEndianess::big)
         {
-            bufLinear.setupWithBase (startingBlock, sizeOfStartingBlock, backingallocator);
-            BufferW_interface::prot_setup (bufLinear._getPointer(0), bufLinear.getTotalSizeAllocated(), endianessIN);
+            bufLinear.setup_with_base (startingBlock, sizeOfStartingBlock, backingallocator);
+            BufferW_interface::prot_setup (bufLinear._get_pointer(0), bufLinear.get_total_size_allocated(), endianessIN);
         }
 
 		void	setup (Allocator *backingallocator, u32 preallocNumBytes, eEndianess endianessIN = eEndianess::big)
         {
             bufLinear.setup (backingallocator, preallocNumBytes);
-            BufferW_interface::prot_setup (bufLinear._getPointer(0), bufLinear.getTotalSizeAllocated(), endianessIN);
+            BufferW_interface::prot_setup (bufLinear._get_pointer(0), bufLinear.get_total_size_allocated(), endianessIN);
         }    
 
         void    unsetup()                                               { bufLinear.unsetup(); }
@@ -128,14 +128,14 @@ namespace gos
         bool    advanceCursor (i32 howManyByte)                         { return BufferW_interface::prot_advanceCursor (howManyByte); }
         bool    moveCursorTo (u32 absOffset)                            { return BufferW_interface::prot_moveCursorTo (absOffset); }
 
-        const u8*   getPointer (u32 absOffset) const                    { return bufLinear._getPointer(absOffset); }
+        const u8*   getPointer (u32 absOffset) const                    { return bufLinear._get_pointer(absOffset); }
         
     protected:
         bool    virt_growUpTo(u32 newSize, u8 **out_newBuffer, u32 *out_newBufferSize)
         { 
-            bufLinear.growUpTo (newSize);
-            *out_newBuffer = bufLinear._getPointer(0);
-            *out_newBufferSize = bufLinear.getTotalSizeAllocated();
+            bufLinear.grow_up_to (newSize);
+            *out_newBuffer = bufLinear._get_pointer(0);
+            *out_newBufferSize = bufLinear.get_total_size_allocated();
             return true;
         }
 

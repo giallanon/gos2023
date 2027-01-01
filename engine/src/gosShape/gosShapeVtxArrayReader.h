@@ -45,7 +45,7 @@ namespace gos
 				void 		gotoElem (u32 iVtx)					{ curVtx = iVtx; curOffset = curVtx * sizeof_aVtx; }
 
 				u32 		getcurElemNum() const				{ return curVtx; }
-				bool		isValid() const 					{ return (NULL != pt); }
+				bool		is_valid() const 					{ return (NULL != pt); }
 
 			protected:
 				void		_setInvalid() 					{ pt = NULL; }
@@ -88,7 +88,7 @@ namespace gos
 							out->_setup (&vtxBuffer[offset], sizeof_aVtx, numVtx);
 						else
 							out->_setInvalid();
-						return out->isValid();
+						return out->is_valid();
 					}
 
 			bool 	getPos3 (Elem<vec3f> *out)							{ return get<vec3f> (eVtxLayoutSemantic::position, 0, eDataFormat::_3f32, out); }

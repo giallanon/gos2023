@@ -40,7 +40,7 @@ namespace gos
 
 			bool		end();
 
-			bool 		anyError() const 															{ return (error!=0); }
+			bool 		any_error() const 															{ return (error!=0); }
 
 		private:
 			struct sElem

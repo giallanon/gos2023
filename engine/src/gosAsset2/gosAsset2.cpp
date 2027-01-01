@@ -132,7 +132,7 @@ abspath VARCHAR(512) NOT NULL)\
     }
 
     db::close(db);
-    fs::fileDelete (dbFile);
+    fs::file_delete (dbFile);
     return false;
 }
 
@@ -149,7 +149,7 @@ static int asset2_open_or_create_DB (DBHandle &db, const char *baseFolder, const
     char fullDBFilePathAndName[1024];
     sprintf_s (fullDBFilePathAndName, sizeof(fullDBFilePathAndName), "%s/%s", baseFolder, dbName);
 
-    if (!fs::fileExists(fullDBFilePathAndName))
+    if (!fs::file_exists(fullDBFilePathAndName))
     {
         if (!bCreateANewDBIfNotExists)
             return -1;
@@ -197,21 +197,21 @@ int asset2::dbcontext_open_ex2 (const char *baseFolderIN, const char *dbName, bo
 
     static const char FOLDER__ASSET_BIN[] = {"asset_bin"};
     static const char FOLDER__ASSET_SRC[] = {"asset_src"};
-    if (out->isValid())
+    if (out->is_valid())
         return -1;
 
     char baseFolder[1024];
-    fs::resolvePath (baseFolderIN, baseFolder, sizeof(baseFolder));
+    fs::resolve_path (baseFolderIN, baseFolder, sizeof(baseFolder));
 
     //se necessario, crea la struttura di directory
     char s[1024];
     if (bCreateANewDBIfNotExists)
     {
         sprintf_s (s, sizeof(s), "%s/%s", baseFolder, FOLDER__ASSET_BIN);
-        fs::folderCreate (s);
+        fs::folder_create (s);
 
         sprintf_s (s, sizeof(s), "%s/%s", baseFolder, FOLDER__ASSET_SRC);
-        fs::folderCreate (s);
+        fs::folder_create (s);
     }
 
     //apre il db o lo crea se non esiste gia'
@@ -230,16 +230,16 @@ int asset2::dbcontext_open_ex2 (const char *baseFolderIN, const char *dbName, bo
 
 
 
-    out->dbName = string::utf8::allocStr (gos::getSysHeapAllocator(), dbName);
-    out->baseFolder = string::utf8::allocStr (gos::getSysHeapAllocator(), baseFolder);
+    out->dbName = string::utf8::allocStr (gos::get_sys_heap_allocator(), dbName);
+    out->baseFolder = string::utf8::allocStr (gos::get_sys_heap_allocator(), baseFolder);
   
     
     sprintf_s (s, sizeof(s), "%s/%s", baseFolder, FOLDER__ASSET_BIN);
-    out->folder_assets_bin = string::utf8::allocStr (gos::getSysHeapAllocator(), s);
+    out->folder_assets_bin = string::utf8::allocStr (gos::get_sys_heap_allocator(), s);
     
 
     sprintf_s (s, sizeof(s), "%s/%s", baseFolder, FOLDER__ASSET_SRC);
-    out->folder_assets_src = string::utf8::allocStr (gos::getSysHeapAllocator(), s);
+    out->folder_assets_src = string::utf8::allocStr (gos::get_sys_heap_allocator(), s);
     
     return 0; 
 }
@@ -247,20 +247,20 @@ int asset2::dbcontext_open_ex2 (const char *baseFolderIN, const char *dbName, bo
 //*********************************************** 
 void asset2::dbcontext_close (DBContext &ctx)
 {
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
         return;
 
-    GOSFREE_AND_NULL (gos::getSysHeapAllocator(), ctx.baseFolder);
-    GOSFREE_AND_NULL (gos::getSysHeapAllocator(), ctx.dbName);
-    GOSFREE_AND_NULL (gos::getSysHeapAllocator(), ctx.folder_assets_bin);
-    GOSFREE_AND_NULL (gos::getSysHeapAllocator(), ctx.folder_assets_src);
+    GOSFREE_AND_NULL (gos::get_sys_heap_allocator(), ctx.baseFolder);
+    GOSFREE_AND_NULL (gos::get_sys_heap_allocator(), ctx.dbName);
+    GOSFREE_AND_NULL (gos::get_sys_heap_allocator(), ctx.folder_assets_bin);
+    GOSFREE_AND_NULL (gos::get_sys_heap_allocator(), ctx.folder_assets_src);
     db::close (ctx.db);
 }
 
 //*******************************************************
 bool asset2::dbcontext_query  (DBContext &ctx, const char *query, db::RST &in_out_rst)
 {
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("dbcontext_query (%s) => invalid ctx\n", query);
         return false;
@@ -275,7 +275,7 @@ bool asset2::res_createUID (eResType resTypeIN, const char *absFilenameIN, asset
 {
     assert (NULL != absFilenameIN);
     assert (NULL != out);
-    assert (fs::isPathAbsolute(absFilenameIN));
+    assert (fs::path_is_absolute(absFilenameIN));
 
     char s[128];
     sprintf_s (s, sizeof(s), "%02d_%s", static_cast<u8>(resTypeIN), absFilenameIN);
@@ -294,7 +294,7 @@ bool asset2::res_createUID (eResType resTypeIN, const char *absFilenameIN, asset
 //********************************************************** 
 bool asset2::res_insert (DBContext &ctx, eResType resTypeIN, const char *absFilenameIN, u64 lastTimeMod, UID *out_CAN_BE_NULL_uid)
 {
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("asset2::res_insert('%s') => invalid ctx\n",  absFilenameIN);
         return false;
@@ -325,7 +325,7 @@ bool asset2::res_update (DBContext &ctx, UID uid, u64 lastTimeMod)
 {
     assert (uid.isAResource());
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("asset2::res_update(%" PRIu64 ") => invalid ctx\n",  uid._uid);
         return false;
@@ -345,7 +345,7 @@ bool asset2::res_update (DBContext &ctx, UID uid, u64 lastTimeMod)
 //********************************************************** 
 bool asset2::res_exists (DBContext &ctx, eResType resType, const char *absFilenameIN, UID *out_CAN_BE_NULL_resourceUID, u64 *out_CAN_BE_NULL_lastTimeMod)
 {
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("asset2::res_exists(\"%s\") => invalid ctx\n", absFilenameIN);
         return false;
@@ -371,7 +371,7 @@ bool asset2::res_get_info (DBContext &ctx, UID uid, char *out_CAN_BE_NULL_abspat
 {
     assert (uid.isAResource());
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("asset2::res_get_info(%" PRIu64 ") => invalid ctx\n",  uid._uid);
         return false;
@@ -399,7 +399,7 @@ bool asset2::res_is_still_in_use (DBContext &ctx, UID uid)
 {
     assert (uid.isAResource());
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("res_is_still_in_use (%" PRIu64 ") => invalid ctx\n",  uid._uid);
         return false;
@@ -422,7 +422,7 @@ bool asset2::res_delete (DBContext &ctx, const UID &uid)
 {
     assert (uid.isAResource());
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("res_delete (%" PRIu64 ") => invalid ctx\n",  uid._uid);
         return false;
@@ -452,7 +452,7 @@ bool asset2::alias_insert (DBContext &ctx, UID uid_of_inifile, const char *alias
     assert (NULL != alias);
     assert (NULL != absPath);
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("alias_insert () => invalid ctx\n");
         return false;
@@ -472,7 +472,7 @@ bool asset2::alias_insert (DBContext &ctx, UID uid_of_inifile, const char *alias
 //*******************************************************
 bool asset2::alias_get_info (DBContext &ctx, const char *alias, char *out_CAN_BE_NULL_path, u32 sizeof__out_path, UID *out_CAN_BE_NULL_uid_of_inifile)
 {
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("alias_get_info() => invalid ctx\n");
         return false;
@@ -503,7 +503,7 @@ bool asset2::asset_insert (DBContext &ctx, eAssetType assType, const char *rtnam
     assert (NULL != out_uid);
     assert (NULL != rtname);
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("asset_insert () => invalid ctx\n");
         return false;
@@ -558,7 +558,7 @@ bool asset2::asset_get_info (DBContext &ctx, UID uid, UID *out_CAN_BE_NULL_uid_i
 {
     assert (uid.isAnAsset());
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("asset_get_info(%" PRIu64 ") => invalid ctx\n",  uid._uid);
         return false;
@@ -585,7 +585,7 @@ bool asset2::asset_delete (DBContext &ctx, const UID &uid)
 {
     assert (uid.isAnAsset());
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("asset_delete (%" PRIu64 ") => invalid ctx\n",  uid._uid);
         return false;
@@ -607,7 +607,7 @@ bool asset2::asset_rtname_exists (DBContext &ctx, const char *rtname, UID *out__
 {
     assert (NULL != out__assetUID);
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("asset_rtname_exists() => invalid ctx\n");
         return false;
@@ -679,7 +679,7 @@ bool asset2::signature_exists (DBContext &ctx, UID signatureUID)
 {
     assert (signatureUID.isASignature());
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("signature_exists (%" PRIu64 ") => invalid ctx\n",  signatureUID._uid);
         return 0;
@@ -702,7 +702,7 @@ bool asset2::signature_insert (DBContext &ctx, UID signatureUID)
 {
     assert (signatureUID.isASignature());
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("signature_insert (%" PRIu64 ") => invalid ctx\n",  signatureUID._uid);
         return false;
@@ -729,7 +729,7 @@ bool asset2::signature_is_still_in_use (DBContext &ctx, UID signatureUID)
 {
     assert (signatureUID.isASignature());
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("signature_is_still_in_use (%" PRIu64 ") => invalid ctx\n",  signatureUID._uid);
         return false;
@@ -752,7 +752,7 @@ bool asset2::signature_delete (DBContext &ctx, UID signatureUID)
 {
     assert (signatureUID.isASignature());
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("signature_delete (%" PRIu64 ") => invalid ctx\n",  signatureUID._uid);
         return false;
@@ -766,7 +766,7 @@ bool asset2::signature_delete (DBContext &ctx, UID signatureUID)
     db::exec (ctx.db, s);
 
     signature_manufacture_fullFilename (ctx, signatureUID, s, sizeof(s));
-    fs::fileDelete(s);
+    fs::file_delete(s);
 	
 
     //gli shader sono buildati anche con la versione "d" e ".reflect"
@@ -774,16 +774,16 @@ bool asset2::signature_delete (DBContext &ctx, UID signatureUID)
     if (signatureUID.isASignatureOfType(eAssetType::vtx_shader) || signatureUID.isASignatureOfType(eAssetType::pxl_shader))
     {
         sprintf_s (s2, sizeof(s2), "%sd", s);	
-		fs::fileDelete(s2);
+		fs::file_delete(s2);
 
         sprintf_s (s2, sizeof(s2), "%s.reflect", s);	
-		fs::fileDelete(s2);
+		fs::file_delete(s2);
 	}
 
     if (signatureUID.isASignatureOfType(eAssetType::model3d))
     {
         sprintf_s (s2, sizeof(s2), "%s.model_info.txt", s);
-		fs::fileDelete(s2);
+		fs::file_delete(s2);
 	}	
     return true;
 }
@@ -794,7 +794,7 @@ bool asset2::signature_getBy_rtname (DBContext &ctx, const char *rtname, UID *ou
 {
     assert (NULL != out__signatureUID);
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("signature_getBy_rtname (%s) => invalid ctx\n", rtname);
         return false;
@@ -814,7 +814,7 @@ bool asset2::signature_getBy_rtname (DBContext &ctx, const char *rtname, UID *ou
         return true;
     }
 
-    out__signatureUID->setInvalid();
+    out__signatureUID->set_invalid();
     return false;
 }
 
@@ -826,7 +826,7 @@ bool asset2::dependency_get_requireBy_list (DBContext &ctx, const asset2::UID &u
     if (bClearListOnStart)
         out->reset();
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("dependency_get_requireBy_list (%" PRIu64 ") => invalid ctx\n",  uid._uid);
         return false;
@@ -856,10 +856,10 @@ bool asset2::dependency_get_requireBy_list (DBContext &ctx, const asset2::UID &u
 //********************************************************** 
 bool asset2::dependency_exists (DBContext &ctx, UID father, UID child)
 {
-    assert (father.isValid());
-    assert (child.isValid());
+    assert (father.is_valid());
+    assert (child.is_valid());
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("asset2::dependency_exists(%" PRIu64 ",%" PRIu64 ") => invalid ctx\n", father._uid, child._uid);
         return false;
@@ -881,10 +881,10 @@ bool asset2::dependency_exists (DBContext &ctx, UID father, UID child)
 //********************************************************** 
 bool asset2::dependency_add (DBContext &ctx, UID father, UID child)
 {
-    assert (father.isValid());
-    assert (child.isValid());
+    assert (father.is_valid());
+    assert (child.is_valid());
 
-    if (!ctx.isValid())
+    if (!ctx.is_valid())
     {
         logger::err ("asset2::dependency_add(%" PRIu64 ",%" PRIu64 ") => invalid ctx\n", father._uid, child._uid);
         return false;

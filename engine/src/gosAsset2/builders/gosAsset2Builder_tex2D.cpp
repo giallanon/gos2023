@@ -11,7 +11,7 @@ using namespace gos::asset2;
 Builder_tex2D::Builder_tex2D () : BuilderInterface (eAssetType::tex2D)
 { 
     gpu = NULL;
-    samplerHandle.setInvalid();
+    samplerHandle.set_invalid();
 }
 
 //************************************
@@ -26,7 +26,7 @@ bool Builder_tex2D::priv_create_GPUResourceOnce()
 {
     assert (NULL != gpu);
 
-    if (samplerHandle.isValid())
+    if (samplerHandle.is_valid())
         return true;
 
     if (!gpu->sampler_create (gpu::SamplerDesc(), &samplerHandle))
@@ -35,7 +35,7 @@ bool Builder_tex2D::priv_create_GPUResourceOnce()
         return false;
     }
 
-    if (pipeHandle.isInvalid())
+    if (pipeHandle.is_invalid())
     {
         bool ret = true;
 
@@ -92,7 +92,7 @@ bool Builder_tex2D::priv_create_GPUResourceOnce()
         .setMaxNumDescriptorSet(1)
         .addPool_combinedTextureAndSampler(1)
         .end();
-    if (descrPoolHandle.isInvalid())
+    if (descrPoolHandle.is_invalid())
     {
         gos::logger::err ("gpu->descrPool_createNew() => failed\n");
         return false;
@@ -238,7 +238,7 @@ bool Builder_tex2D::priv_extractParams (DBContext &ctx, const UniqueUIDList *lis
 //************************************
 bool Builder_tex2D::build_begin (DBContext &ctx, const UniqueUIDList *listof_UID_of_known_ini_file, const char *absFilename, UID uid_of_iniFileIN, const gos::IniFileSection *secIN)
 {
-    assert (ctx.isValid());
+    assert (ctx.is_valid());
     assert (NULL != secIN);
 	uid_of_iniFile = uid_of_iniFileIN;
 	sec = secIN;
@@ -336,7 +336,7 @@ bool Builder_tex2D::build_exe (DBContext &ctx, bool doCreateAnAssetFile, bool *o
 void Builder_tex2D::build_end()
 {
 	if (NULL != srcImage.getBuffer())
-		srcImage.free (gos::getSysHeapAllocator());
+		srcImage.free (gos::get_sys_heap_allocator());
 }
 
 //************************************
@@ -347,7 +347,7 @@ bool Builder_tex2D::priv_load_and_process_src_image()
 
 	if (0 == imagesrc_size_in_file)
 	{
-		if (!srcImage.loadFromFile (gos::getSysHeapAllocator(), imagesrc_filename))
+		if (!srcImage.loadFromFile (gos::get_sys_heap_allocator(), imagesrc_filename))
 		{
 			logger->log (eTextColor::red, "image type not supported: '%s'\n", imagesrc_filename);
 			return false;
@@ -356,18 +356,18 @@ bool Builder_tex2D::priv_load_and_process_src_image()
 	else
 	{
 		gos::File f;
-		if (!fs::fileOpenForR(&f, imagesrc_filename))
+		if (!fs::file_open_forR(&f, imagesrc_filename))
 		{
 			logger->log (eTextColor::red, "can't open file %s\n", imagesrc_filename);
 			return false;
 		}
 
-		fs::fileSeek (f, imagesrc_offset_in_file, eSeek::start);
+		fs::file_seek (f, imagesrc_offset_in_file, eSeek::start);
 		u8 *buffer = GOSALLOC_SCRAPT(u8*, imagesrc_size_in_file);
-		fs::fileRead (f, buffer, imagesrc_size_in_file);
-		fs::fileClose(f);
+		fs::file_read (f, buffer, imagesrc_size_in_file);
+		fs::file_close(f);
 
-		const bool result = srcImage.loadFromFileInMemory (gos::getSysHeapAllocator(), buffer, imagesrc_size_in_file);
+		const bool result = srcImage.loadFromFileInMemory (gos::get_sys_heap_allocator(), buffer, imagesrc_size_in_file);
 		GOSFREE_SCRAP(buffer);
 
 		if (!result)
@@ -503,7 +503,7 @@ bool Builder_tex2D::priv_do_create_assetFile (DBContext &ctx, UID signatureUID, 
         //preparo image::builder
         gos::Image  image;
         image::Builder builder;
-        builder.begin (gos::getSysHeapAllocator(), &image);
+        builder.begin (gos::get_sys_heap_allocator(), &image);
         builder.beginTexture2D (params.dstFmt, srcImg_dimx, srcImg_dimy, numMipMap);
 
         //aggiorno il descriptor-set con la texture
@@ -541,7 +541,7 @@ bool Builder_tex2D::priv_do_create_assetFile (DBContext &ctx, UID signatureUID, 
                     .withRT (rt1, eAttachmentLoadOp::clear, eAttachmentStoreOp::dont_care, gos::ColorHDR(0, 1.0f, 0))
                     .define_end();
 
-                assert (!rctx.anyError());
+                assert (!rctx.any_error());
                 rctx.bindPipeline (pipeHandle)
                     .bindDescriptorSet(descrSetInstanceHandle, 0)
                     .pushConstant (0, &screenWH, sizeof(screenWH))
@@ -587,7 +587,7 @@ bool Builder_tex2D::priv_do_create_assetFile (DBContext &ctx, UID signatureUID, 
         //salvo l'asset
         if (result)
             gos::image::save (image, filenameDST);
-        gos::image::free (gos::getSysHeapAllocator(), image);
+        gos::image::free (gos::get_sys_heap_allocator(), image);
     }
 
 
@@ -603,7 +603,7 @@ bool Builder_tex2D::priv_do_create_assetFile (DBContext &ctx, UID signatureUID, 
 //************************************
 bool Builder_tex2D::priv_save (const gpu::sMappedImage &src, gos::image::Builder &imgBuilder, eImageFormat dstFmt, u32 srcW, u32 srcH, u32 mipMapNum_0toN, u32 numPallini)
 {
-    gos::Allocator *allocator = gos::getSysHeapAllocator();
+    gos::Allocator *allocator = gos::get_sys_heap_allocator();
     image::BufferRGBA rgba;
 
     rgba.alloc (allocator, (u16)srcW, (u16)srcH);

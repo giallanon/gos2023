@@ -21,7 +21,7 @@ namespace gos
 		virtual				~IProtocolChannel();
 
         /* true se il canale è fisicamente aperto ed è quindi legale usare read/write*/
-		bool				isOpen() const														{ return virt_isOpen(); }
+		bool				is_open() const														{ return virt_isOpen(); }
 
         /* chiude fisicamente il canale di comunicazione */
 		void				close()																{ virt_close(); }
@@ -43,7 +43,7 @@ namespace gos
 		u32					write (const u8 *bufferToWrite, u32 nBytesToWrite, u32 timeoutMSec);
 
 
-		const u8*			getReadBuffer() const												{ return bufferR._getPointer(0); }
+		const u8*			getReadBuffer() const												{ return bufferR._get_pointer(0); }
 		u32					getNumBytesInReadBuffer() const										{ return bufferR.getCursor(); }
 		
         //Shifta il read buffer eliminando i primi nBytes. 

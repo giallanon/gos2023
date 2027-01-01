@@ -18,13 +18,13 @@ bool Map::create (const char *save_path, const CreateData &create)
 	assert (create.default_map__resolution <= create.resolution_max);
 	
 	char s[1024];
-	gos::Allocator *localAllocator = gos::getSysHeapAllocator();
+	gos::Allocator *localAllocator = gos::get_sys_heap_allocator();
 	gos::err::clear();
 
 
 	//se esiste gia' un folder in <save_path>, elimino tutto e poi lo ricreo
-	fs::folderDeleteAllFileRecursively (save_path, eFolderDeleteMode::deleteAlsoTheSubfolder);
-	if (!fs::folderCreate (save_path))
+	fs::folder_delete_all_file_recursively (save_path, eFolderDeleteMode::deleteAlsoTheSubfolder);
+	if (!fs::folder_create (save_path))
 	{
 		logger::err ("Unable to create folder %s\n", save_path);
 		return false;
@@ -149,7 +149,7 @@ bool Map::create (const char *save_path, const CreateData &create)
 	{
 		sprintf_s (s, sizeof(s), "%s/map", save_path);
 		gos::File f;
-		if (!fs::fileOpenForW (&f, s))
+		if (!fs::file_open_forW (&f, s))
 		{
 			logger::err ("Unable to create file %s\n", s);
 			return false;
@@ -172,21 +172,21 @@ bool Map::create (const char *save_path, const CreateData &create)
 		}
 
 		assert (ct <= sizeof(buffer));
-		fs::fileWrite (f, buffer, ct);
-		fs::fileClose(f);
+		fs::file_write (f, buffer, ct);
+		fs::file_close(f);
 	}
 	
 	
 
 	//fine
-	return !err::anyError();
+	return !err::any_error();
 }
 
 
 //********************************
 Map::Map()
 {
-	LandMapMemAllocator *myAllocator = GOSNEW(gos::getSysHeapAllocator(), LandMapMemAllocator)("LandMap");
+	LandMapMemAllocator *myAllocator = GOSNEW(gos::get_sys_heap_allocator(), LandMapMemAllocator)("LandMap");
 	myAllocator->setup (1024 * 1024 * 128); //128MB
 	this->localAllocator = myAllocator;
 
@@ -204,7 +204,7 @@ Map::~Map()
 	priv__free();
 	ccList.unsetup();
 
-	GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), localAllocator);
+	GOSDELETE_AND_NULL(gos::get_sys_heap_allocator(), localAllocator);
 	localAllocator = NULL;
 }
 
@@ -249,7 +249,7 @@ bool Map::open (const char *folder_path)
 	sprintf_s (s, sizeof(s), "%s/map", folder_path);
 	{
 		u32 fsize;
-		u8 *buffer = fs::fileLoadInMemory (gos::getScrapAllocator(), s, &fsize);
+		u8 *buffer = fs::file_load_in_memory (gos::get_scrap_allocator(), s, &fsize);
 		if (NULL == buffer)
 		{
 			logger::err ("Map => can't open %s\n", s);
@@ -261,7 +261,7 @@ bool Map::open (const char *folder_path)
 		ct+=4;
 		if (!magic::signatureMatch(ver, Map::VERSION) || !magic::versionMatch(ver, Map::VERSION))
 		{
-			GOSFREE(gos::getScrapAllocator(), buffer);
+			GOSFREE(gos::get_scrap_allocator(), buffer);
 			logger::err ("Map => Invalid magic or version [%s]\n", s);
 			return false;
 		}
@@ -293,7 +293,7 @@ bool Map::open (const char *folder_path)
 			mapInfo[i].chunkData = GOSNEW(localAllocator, BigFile)();
 		}
 
-		GOSFREE(gos::getScrapAllocator(), buffer);
+		GOSFREE(gos::get_scrap_allocator(), buffer);
 	}
 
 	//centro la mappa
@@ -369,7 +369,7 @@ void Map::apply_heightmap (const char *filename, land::Resol resol, f32 scaleY__
 	}
 
 	image::BufferRGBA image;
-	if (!image.loadFromFile (gos::getScrapAllocator(), filename))
+	if (!image.loadFromFile (gos::get_scrap_allocator(), filename))
 	{
 		DBGBREAK;
 		return;
@@ -398,7 +398,7 @@ void Map::apply_heightmap (const char *filename, land::Resol resol, f32 scaleY__
 			map__update (px + x, py + y, h);
 		}
 	}
-	image.free (gos::getScrapAllocator());
+	image.free (gos::get_scrap_allocator());
 	map__end_update();
 }
 
@@ -679,7 +679,7 @@ void Map::priv__map_end_update (UpdateInfo *upd, bool bPropagaPrevLOD, bool bPro
 	const u8  mi_lod = priv__from_resol_to_mapInfoIndex (mi->resolution);
 	const u32 hmap_num_pt_per_row = mi->chunk__num_point_per_row + 2;
 	const u32 hmap_sizeof = sizeof(PointData) * hmap_num_pt_per_row * hmap_num_pt_per_row;
-	PointData *hmap = GOSALLOCT(PointData*, gos::getScrapAllocator(), hmap_sizeof);
+	PointData *hmap = GOSALLOCT(PointData*, gos::get_scrap_allocator(), hmap_sizeof);
 
 
 	//se devo propagare al LOD successivo...
@@ -829,7 +829,7 @@ void Map::priv__map_end_update (UpdateInfo *upd, bool bPropagaPrevLOD, bool bPro
 
 		}
 	}
-	GOSFREE(gos::getScrapAllocator(), hmap);
+	GOSFREE(gos::get_scrap_allocator(), hmap);
 
 	//salvo tutti i chunk
 	upd->mi->chunkData->save_all_updated_chunk();

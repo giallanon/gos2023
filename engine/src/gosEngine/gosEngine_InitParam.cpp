@@ -22,9 +22,9 @@ void Engine::InitParam::priv_find_commonAsset_folder() const
 	{
 		char s[1024];
 		sprintf_s (s, sizeof(s), "%scommon_assets", rel_path);
-		if (fs::folderExists(s))
+		if (fs::folder_exists(s))
 		{
-			fs::addAlias ("@common", s, eAliasPathMode::relativeToAppFolder);
+			fs::add_alias ("@common", s, eAliasPathMode::relativeToAppFolder);
 			return;
 		}
 

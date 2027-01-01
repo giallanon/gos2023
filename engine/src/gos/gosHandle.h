@@ -46,7 +46,7 @@ namespace gos
 		typedef HandleT<A, B, C> ThisHandle;
 
 	public:
-		static ThisHandle			INVALID()								{ static ThisHandle hINVALID; hINVALID.setInvalid(); return hINVALID; }
+		static ThisHandle			INVALID()								{ static ThisHandle hINVALID; hINVALID.set_invalid(); return hINVALID; }
 		
 		static constexpr u8			getNumBitsIndex()						{ return A; }
 		static constexpr u8			getNumBitsChunk()						{ return B; }
@@ -59,15 +59,15 @@ namespace gos
 		static constexpr u32		getNumMaxHandlePerChunk()				{ return (getNumMaxHandle() >> B); }
 
 	public:
-					HandleT()								{ setInvalid(); }
+					HandleT()								{ set_invalid(); }
 
 		bool		operator== (const ThisHandle b) const  	{ return (id == b.id); }
 		bool		operator!= (const ThisHandle b) const  	{ return (id != b.id); }
 		int			compare (const ThisHandle b) const 		{ if (id==b.id) return 0; if (id>b.id) return 1; return -1; }
 					
-		void		setInvalid()							{ id = u32MAX; }
-		bool		isInvalid() const						{ return (id == u32MAX); }
-		bool		isValid() const							{ return (id != u32MAX); }
+		void		set_invalid()							{ id = u32MAX; }
+		bool		is_invalid() const						{ return (id == u32MAX); }
+		bool		is_valid() const							{ return (id != u32MAX); }
 
 		void		setFromU32 (u32 u)						{ id = u; }
 		u32			viewAsU32() const						{ return id; }
@@ -168,7 +168,7 @@ namespace gos
 		typedef gos::HandleT<A,B,C> MYHANDLE_TYPE;\
 	\
 	public:\
-		static HANDLE_TYPENAME		INVALID()								{ static HANDLE_TYPENAME hINVALID; hINVALID.setInvalid(); return hINVALID; }\
+		static HANDLE_TYPENAME		INVALID()								{ static HANDLE_TYPENAME hINVALID; hINVALID.set_invalid(); return hINVALID; }\
 	\
 		static constexpr u8			getNumBitsIndex()						{ return MYHANDLE_TYPE::getNumBitsIndex(); }\
 		static constexpr u8			getNumBitsChunk()						{ return MYHANDLE_TYPE::getNumBitsChunk(); }\
@@ -181,9 +181,9 @@ namespace gos
 		static constexpr u32		getNumMaxHandlePerChunk()				{ return MYHANDLE_TYPE::getNumMaxHandlePerChunk(); }\
 	\
 	public:\
-		void		setInvalid()											{ _handle.setInvalid(); }\
-		bool		isInvalid() const										{ return _handle.isInvalid(); }\
-		bool		isValid() const											{ return _handle.isValid(); }\
+		void		set_invalid()											{ _handle.set_invalid(); }\
+		bool		is_invalid() const										{ return _handle.is_invalid(); }\
+		bool		is_valid() const											{ return _handle.is_valid(); }\
 	\
 		bool		operator== (const HANDLE_TYPENAME b) const  			{ return (_handle == b._handle); }\
 		bool		operator!= (const HANDLE_TYPENAME b) const  			{ return (_handle != b._handle); }\
@@ -295,7 +295,7 @@ namespace gos
 				}
 			}
 
-			out_handle->setInvalid();
+			out_handle->set_invalid();
 			return NULL;
 		}
 
@@ -305,7 +305,7 @@ namespace gos
 			if (NULL == r)
 			{
 				DBGBREAK;
-				handle.setInvalid();
+				handle.set_invalid();
 				return;
 			}
 
@@ -313,7 +313,7 @@ namespace gos
 			const u32 index = handle._handle.get_indexValue();
 			r->curCounter = (u16)handle._handle.inc_counterValue();
 			r->nextFree = (u16)firstFree[chunk];
-			handle.setInvalid();
+			handle.set_invalid();
 
 			firstFree[chunk] = index;
 		}
@@ -363,7 +363,7 @@ namespace gos
 
 		sRecord*	priv_getRecordFromHandle (const HANDLE &h) const
 					{
-						if (h.isInvalid())
+						if (h.is_invalid())
 							return NULL;
 						const u32	chunk = h._handle.get_chunkValue();
 						const u32	index = h._handle.get_indexValue();

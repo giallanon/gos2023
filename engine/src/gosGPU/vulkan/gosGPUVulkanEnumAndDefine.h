@@ -86,7 +86,7 @@ namespace gos
     public:
                 sPhyDeviceInfo()            { reset(); }
         void    reset()                     { vkDev=VK_NULL_HANDLE; devIndex=u32MAX; queue_gfx.reset(); queue_compute.reset(); queue_transfer.reset(); }
-        bool    isValid() const             { return (vkDev!=VK_NULL_HANDLE); }
+        bool    is_valid() const             { return (vkDev!=VK_NULL_HANDLE); }
 
     public:
         struct sQueueInfo

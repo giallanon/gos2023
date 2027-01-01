@@ -27,7 +27,7 @@ bool OSWaitableGrp::clean_all()
 {
 	bool	ret = false;
 
-	gos::Allocator *allocator = gos::getSysHeapAllocator();
+	gos::Allocator *allocator = gos::get_sys_heap_allocator();
 	while (base)
 	{
 		sRecord *p = base;
@@ -44,7 +44,7 @@ bool OSWaitableGrp::clean_all()
 //***********************************************
 OSWaitableGrp::sRecord* OSWaitableGrp::priv_newRecord ()
 {
-    gos::Allocator *allocator = gos::getSysHeapAllocator();
+    gos::Allocator *allocator = gos::get_sys_heap_allocator();
     sRecord *r = GOSALLOCSTRUCT(allocator,sRecord);
     r->next = base;
     base = r;
@@ -55,7 +55,7 @@ OSWaitableGrp::sRecord* OSWaitableGrp::priv_newRecord ()
 void OSWaitableGrp::socket__remove (const gos::Socket &sok)
 { 
 	assert (debug_bWaiting == 0);
-	gos::Allocator *allocator = gos::getSysHeapAllocator();
+	gos::Allocator *allocator = gos::get_sys_heap_allocator();
 
 
 	sRecord *q = NULL;
@@ -117,7 +117,7 @@ void OSWaitableGrp::signal__remove (const gos::Signal &evt)
 {
 	assert(debug_bWaiting == 0);
 
-	gos::Allocator *allocator = gos::getSysHeapAllocator();
+	gos::Allocator *allocator = gos::get_sys_heap_allocator();
 
 	sRecord *q = NULL;
 	sRecord *p = base;
@@ -179,7 +179,7 @@ OSWaitableGrp::sRecord* OSWaitableGrp::priv_addMsgQ (const HThreadMsgR &hRead)
 void OSWaitableGrp::msgQ__remove (const HThreadMsgR &hRead)
 {
 	assert(debug_bWaiting == 0);
-	gos::Allocator *allocator = gos::getSysHeapAllocator();
+	gos::Allocator *allocator = gos::get_sys_heap_allocator();
 
 	gos::Signal hMsgQEvent;
 	gos::thread::msgQ_getHEvent (hRead, &hMsgQEvent);
@@ -232,7 +232,7 @@ void OSWaitableGrp::fsWatcher__remove(gos::FSWatcher *fsw)
 {
 	assert(debug_bWaiting == 0);
 
-	gos::Allocator *allocator = gos::getSysHeapAllocator();
+	gos::Allocator *allocator = gos::get_sys_heap_allocator();
 
 	sRecord *q = NULL;
 	sRecord *p = base;

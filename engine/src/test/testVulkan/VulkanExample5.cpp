@@ -11,8 +11,8 @@ VulkanExample5::VulkanExample5()
     line = NULL;
 
     gpuMSQ2.numIdx = gpuMSQ2.numVtx = 0;
-    gpuMSQ2.idxBufferHandle.setInvalid();
-    gpuMSQ2.vtxBufferHandle.setInvalid();
+    gpuMSQ2.idxBufferHandle.set_invalid();
+    gpuMSQ2.vtxBufferHandle.set_invalid();
 }
 
 //************************************
@@ -30,7 +30,7 @@ void VulkanExample5::virtual_explain()
 //************************************
 void VulkanExample5::virtual_onCleanup() 
 {
-    shape::shapeFree (gos::getSysHeapAllocator(), &myShape);
+    shape::shapeFree (gos::get_sys_heap_allocator(), &myShape);
     delete world;
     delete line;
     gpu->deleteResource (idxBufferHandle);
@@ -52,16 +52,16 @@ void VulkanExample5::virtual_onCleanup()
 //************************************
 void VulkanExample5::priv_freeMSQ2()
 {
-    if (gpuMSQ2.idxBufferHandle.isValid())
+    if (gpuMSQ2.idxBufferHandle.is_valid())
     {
         gpu->deleteResource (gpuMSQ2.idxBufferHandle);
-        gpuMSQ2.idxBufferHandle.setInvalid();
+        gpuMSQ2.idxBufferHandle.set_invalid();
     }
 
-    if (gpuMSQ2.vtxBufferHandle.isValid())
+    if (gpuMSQ2.vtxBufferHandle.is_valid())
     {
         gpu->deleteResource (gpuMSQ2.vtxBufferHandle);
-        gpuMSQ2.vtxBufferHandle.setInvalid();
+        gpuMSQ2.vtxBufferHandle.set_invalid();
     }
 
     gpuMSQ2.numIdx = 0;
@@ -81,7 +81,7 @@ void VulkanExample5::priv_createSfera()
     .end();
 
     const f32 radius = 1.0f;
-    gos::shape::buildSphere (vec3f(0,0,0), vec3f(radius, radius, radius), 16, 6, vtxLayout, gos::getSysHeapAllocator(), &myShape);
+    gos::shape::buildSphere (vec3f(0,0,0), vec3f(radius, radius, radius), 16, 6, vtxLayout, gos::get_sys_heap_allocator(), &myShape);
     //gos::shape::buildCylinder (vec3f(0,0,0), 0.8f, 6, 15, 3, true, true, gos::getSysHeapAllocator(), &myShape);
     //gos::shape::buildCube24 (vec3f(0,0,0), vec3f(1,1,1), gos::getSysHeapAllocator(), &myShape);
 
@@ -91,7 +91,7 @@ void VulkanExample5::priv_createSfera()
 //************************************
 bool VulkanExample5::priv_loadSfera()
 {
-    return gos::shape::shapeLoad ("@w/vulkanExample5_shape.gosshape", gos::getSysHeapAllocator(), &myShape);
+    return gos::shape::shapeLoad ("@w/vulkanExample5_shape.gosshape", gos::get_sys_heap_allocator(), &myShape);
 }
 
 //************************************
@@ -148,7 +148,7 @@ bool VulkanExample5::virtual_onInit ()
 
 
     //carico gli shader
-    fs::addAlias ("@shader", "shader/example5", eAliasPathMode::relativeToAppFolder);
+    fs::add_alias ("@shader", "shader/example5", eAliasPathMode::relativeToAppFolder);
     if (!gpu->vtxshader_createFromFile ("@shader/shader.vert.spv", "main", &vtxShaderHandle))
     {
         gos::logger::err ("VulkanApp::init() => can't create vert shader\n");
@@ -209,7 +209,7 @@ bool VulkanExample5::virtual_onInit ()
         .addPool_uniformBuffer()
         .addPool_uniformBuffer()
         .end();
-    if (descrPoolHandle.isInvalid())
+    if (descrPoolHandle.is_invalid())
     {
         gos::logger::err ("VulkanApp::init() => can't create descriptor pool\n");
         return false;
@@ -349,7 +349,7 @@ void VulkanExample5::priv_runMarchingSquare()
 
 
     MarchingSquare msq2;
-    msq2.run (gos::getSysHeapAllocator(), *world);
+    msq2.run (gos::get_sys_heap_allocator(), *world);
     for (u32 i=0; i<msq2.getNumPerimetri(); i++)
     {
         const MarchingSquare::sInfo *info = msq2.getPerimetroByIndex (i);
@@ -389,8 +389,8 @@ void VulkanExample5::priv_runMarchingSquare()
 
     //estraggo le mesh
     {
-        MarchingSquare::VertexList3 vtxList (gos::getScrapAllocator(), 1024);
-        gos::FastArray<u16> idxList (gos::getScrapAllocator(), 1024);
+        MarchingSquare::VertexList3 vtxList (gos::get_scrap_allocator(), 1024);
+        gos::FastArray<u16> idxList (gos::get_scrap_allocator(), 1024);
         msq2.buildMesh (1.5f, vtxList, idxList);
 
         priv_freeMSQ2();
@@ -400,7 +400,7 @@ void VulkanExample5::priv_runMarchingSquare()
         if (gpuMSQ2.numIdx > 0)
         {
             const gos::vec3f origin (world_x1, 0, world_z1);
-            Vertex *vtx = GOSALLOCT(Vertex*, gos::getScrapAllocator(), sizeof(Vertex) * gpuMSQ2.numVtx);
+            Vertex *vtx = GOSALLOCT(Vertex*, gos::get_scrap_allocator(), sizeof(Vertex) * gpuMSQ2.numVtx);
             for (u32 i=0; i<gpuMSQ2.numVtx; i++)
             {
                 vtx[i].pos = origin + vtxList(i).pos;
@@ -414,7 +414,7 @@ void VulkanExample5::priv_runMarchingSquare()
 				.mem_to_buffer (vtx, sizeof(Vertex) * gpuMSQ2.numVtx, gpuMSQ2.vtxBufferHandle, 0)
 				.mem_to_buffer (idxList._queryPointer(), sizeof(u16) * gpuMSQ2.numIdx, gpuMSQ2.idxBufferHandle, 0)
 				.submit();
-            GOSFREE(gos::getScrapAllocator(), vtx);
+            GOSFREE(gos::get_scrap_allocator(), vtx);
 
 
         }
@@ -433,7 +433,7 @@ void VulkanExample5::priv_doCPUStuff ()
     handleInput();
 
     //gestione del movimento
-    const u64 timeNow_msec = gos::getTimeSinceStart_msec();
+    const u64 timeNow_msec = gos::get_time_since_start_msec();
     ctrl_free_move.update(timeNow_msec, ctrl_action);
     cam.mark_updated();
 }

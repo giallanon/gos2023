@@ -8,9 +8,9 @@ namespace gos
 	struct Entity
 	{
 	public:
-		void  	setInvalid()										{ id = u32MAX; }
-		bool 	isValid() const 									{ return u32MAX != id; }
-		bool 	isInvalid() const 									{ return u32MAX == id; }
+		void  	set_invalid()										{ id = u32MAX; }
+		bool 	is_valid() const 									{ return u32MAX != id; }
+		bool 	is_invalid() const 									{ return u32MAX == id; }
 
 //		operator u32() const 										{ return id; }
         bool    operator== (const Entity &b) const                  { return id == b.id; }

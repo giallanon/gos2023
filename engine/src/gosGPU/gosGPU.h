@@ -79,7 +79,7 @@ namespace gos
             DescriptorPoolBuilder&      addPool_texture(u32 howMany = 8);
             bool                        end();
 
-            bool                        anyError() const                            { return bAnyError; }
+            bool                        any_error() const                            { return bAnyError; }
 
         private:
             VkDescriptorPoolSize*       priv_findOrAddByDescrType (VkDescriptorType descrType, u32 howMany);
@@ -338,7 +338,7 @@ namespace gos
         struct sWindow
         {
         public:
-            sWindow()                                                   { winHandle.setInvalid(); storedX = storedY = storedW = storedH = 0; }
+            sWindow()                                                   { winHandle.set_invalid(); storedX = storedY = storedW = storedH = 0; }
 
             void            getCurrentSize (int *out_w, int *out_h)     { input::window_getSize (winHandle, out_w, out_h); }
 
@@ -355,7 +355,7 @@ namespace gos
                                 return glfWin;
                             }
 
-            bool            isValid() const                             { return winHandle.isValid(); }
+            bool            is_valid() const                             { return winHandle.is_valid(); }
 
         public:
             GOSWinHandle winHandle;
@@ -372,10 +372,10 @@ namespace gos
         public:
                     ToBeDeletedBuilder ()           { timeToCheckIfPurgeIsNeeded_msec=u64MAX; }
 
-            void    setup()                         { list.setup (gos::getSysHeapAllocator(), 32); }
+            void    setup()                         { list.setup (gos::get_sys_heap_allocator(), 32); }
             void    unsetup()                       { list.unsetup(); }
 
-            void    add (TempBuilder *b)            { list.append(b); timeToCheckIfPurgeIsNeeded_msec = gos::getTimeSinceStart_msec() + 5000; }
+            void    add (TempBuilder *b)            { list.append(b); timeToCheckIfPurgeIsNeeded_msec = gos::get_time_since_start_msec() + 5000; }
             void    check (u64 timeNow_msec)        { if (timeNow_msec >= timeToCheckIfPurgeIsNeeded_msec) deleteAll(); }
             void    deleteAll()                     
                     { 
@@ -383,7 +383,7 @@ namespace gos
                         for (u32 i=0; i<list.get_num(); i++)
                         { 
                             TempBuilder *b = list[i];
-                            GOSDELETE_AND_NULL(gos::getScrapAllocator(), b); 
+                            GOSDELETE_AND_NULL(gos::get_scrap_allocator(), b); 
                         } 
                         list.reset();
                     }
@@ -442,7 +442,7 @@ namespace gos
                                     s->reset();
                                     list.release (handle);
                                 }
-                                handle.setInvalid();
+                                handle.set_invalid();
                             }
 
            

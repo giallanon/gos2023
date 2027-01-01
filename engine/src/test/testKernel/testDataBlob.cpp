@@ -24,28 +24,28 @@ namespace test1
         {
             gos::datablob::DefBuilder def;
 
-            TEST_ASSERT (false == def.isValid());
+            TEST_ASSERT (false == def.is_valid());
             def.begin()
                 .add_simpleType ("s1", eDataFormat::_1f32)
                 .end();
-            TEST_ASSERT (true == def.isValid());
+            TEST_ASSERT (true == def.is_valid());
             TEST_ASSERT (def.getDataBlobDefSize() == 24);
             TEST_ASSERT (def.memcpyDataBlobDef (def1, sizeof(def1)));
 
             def.begin();
-            TEST_ASSERT (false == def.isValid());
+            TEST_ASSERT (false == def.is_valid());
             def
                 .add_simpleType ("s2", eDataFormat::_1u32)
                 .add_simpleType ("s3", eDataFormat::_2u32)
                 .add_simpleType ("s4", eDataFormat::_3u32)
                 .add_simpleType ("s5", eDataFormat::_4u32)
                 .end();
-            TEST_ASSERT (true == def.isValid());
+            TEST_ASSERT (true == def.is_valid());
             TEST_ASSERT (def.getDataBlobDefSize() == 72);
             TEST_ASSERT (def.memcpyDataBlobDef (def2, sizeof(def2)));
 
             def.begin();
-            TEST_ASSERT (false == def.isValid());
+            TEST_ASSERT (false == def.is_valid());
             def
                 .struct_begin ("struct1")
                     .add_simpleType ("m1", eDataFormat::_2u8)
@@ -53,12 +53,12 @@ namespace test1
                     .add_simpleType ("m3", eDataFormat::_3f32)
                 .struct_end()
             .end();
-            TEST_ASSERT (true == def.isValid());
+            TEST_ASSERT (true == def.is_valid());
             TEST_ASSERT (def.memcpyDataBlobDef (def3, sizeof(def3)));
 
             //def4
             def.begin();
-            TEST_ASSERT (false == def.isValid());
+            TEST_ASSERT (false == def.is_valid());
             def
                 .add_simpleType ("s1", eDataFormat::_2f32)
                 .struct_begin ("struct1")
@@ -86,13 +86,13 @@ namespace test1
                 .add_simpleType ("s4", eDataFormat::_1f32)
 
             .end();
-            TEST_ASSERT (true == def.isValid());
+            TEST_ASSERT (true == def.is_valid());
             TEST_ASSERT (def.memcpyDataBlobDef (def4, sizeof(def4)));
 
 
             //def5
             def.begin();
-            TEST_ASSERT (false == def.isValid());
+            TEST_ASSERT (false == def.is_valid());
             def
                 .struct_begin ("struct1")
                     .add_simpleType ("m1", eDataFormat::_2u8)
@@ -112,7 +112,7 @@ namespace test1
                     .add_simpleType ("m4", eDataFormat::_3f32)
                 .struct_end()
             .end();
-            TEST_ASSERT (true == def.isValid());
+            TEST_ASSERT (true == def.is_valid());
             TEST_ASSERT (def.memcpyDataBlobDef (def5, sizeof(def5)));            
         }
 
@@ -385,7 +385,7 @@ namespace test2
 
     int run()
     {
-        gos::Allocator *localAllocator = gos::getSysHeapAllocator();
+        gos::Allocator *localAllocator = gos::get_sys_heap_allocator();
         u8  *dataBlobDef = NULL;
         u8  *dataBlob = NULL;
         

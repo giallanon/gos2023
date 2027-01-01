@@ -10,8 +10,8 @@ using namespace gos::gui;
 Container::Container(GUIHandle hOwnerIN, const Pos2D &posX, const Pos2D &posY, const Dim2D &dimX, const Dim2D &dimY, u32 preallocNumChild, const char *nomeIN) :
 	Object (hOwnerIN, posX, posY, dimX, dimY, nomeIN)
 {
-	hChildConFocus.setInvalid();
-	hChildColMouse.setInvalid();
+	hChildConFocus.set_invalid();
+	hChildColMouse.set_invalid();
 	childList.setup (gui::get_allocator(), preallocNumChild);
 	activeChildList.setup (gui::get_allocator(), preallocNumChild);
 	toBeRenderedChild.setup (gui::get_allocator(), preallocNumChild);
@@ -69,9 +69,9 @@ void Container::move (const Pos2D &posX, const Pos2D &posY)
 	Object::move (posX, posY);
 
 	//se sono il desktop, devo avere coordinate assolute
-	if (hOwner.isInvalid())
+	if (hOwner.is_invalid())
 	{
-		assert (pos[0].getMode() == Pos2D::eMode::absolute && pos[1].getMode() == Pos2D::eMode::absolute && dim[0].getMode() == Dim2D::eMode::absolute && dim[1].getMode() == Dim2D::eMode::absolute);
+		assert (pos[0].is_absolute() && pos[1].is_absolute() && dim[0].is_absolute() && dim[1].is_absolute());
 		resolvedRectLocalCoord.set (pos[0].resolve(0), pos[1].resolve(0), dim[0].resolve(0,0), dim[1].resolve(0,0));
 	}
 }
@@ -82,9 +82,9 @@ void Container::moveX (const Pos2D &posIN)
 	Object::moveX (posIN);
 
 	//se sono il desktop, devo avere coordinate assolute
-	if (hOwner.isInvalid())
+	if (hOwner.is_invalid())
 	{
-		assert (pos[0].getMode() == Pos2D::eMode::absolute && pos[1].getMode() == Pos2D::eMode::absolute && dim[0].getMode() == Dim2D::eMode::absolute && dim[1].getMode() == Dim2D::eMode::absolute);
+		assert (pos[0].is_absolute() && pos[1].is_absolute() && dim[0].is_absolute() && dim[1].is_absolute());
 		resolvedRectLocalCoord.set (pos[0].resolve(0), pos[1].resolve(0), dim[0].resolve(0,0), dim[1].resolve(0,0));
 	}
 }
@@ -95,9 +95,9 @@ void Container::moveY (const Pos2D &posIN)
 	Object::moveY (posIN);
 
 	//se sono il desktop, devo avere coordinate assolute
-	if (hOwner.isInvalid())
+	if (hOwner.is_invalid())
 	{
-		assert (pos[0].getMode() == Pos2D::eMode::absolute && pos[1].getMode() == Pos2D::eMode::absolute && dim[0].getMode() == Dim2D::eMode::absolute && dim[1].getMode() == Dim2D::eMode::absolute);
+		assert (pos[0].is_absolute() && pos[1].is_absolute() && dim[0].is_absolute() && dim[1].is_absolute());
 		resolvedRectLocalCoord.set (pos[0].resolve(0), pos[1].resolve(0), dim[0].resolve(0, 0), dim[1].resolve(0, 0));
 	}
 }
@@ -109,9 +109,9 @@ void Container::resize (const Dim2D &dx, const Dim2D &dy)
 	Object::resize (dx, dy);
 
 	//se sono il desktop, devo avere coordinate assolute
-	if (hOwner.isInvalid())
+	if (hOwner.is_invalid())
 	{
-		assert (pos[0].getMode() == Pos2D::eMode::absolute && pos[1].getMode() == Pos2D::eMode::absolute && dim[0].getMode() == Dim2D::eMode::absolute && dim[1].getMode() == Dim2D::eMode::absolute);
+		assert (pos[0].is_absolute() && pos[1].is_absolute() && dim[0].is_absolute() && dim[1].is_absolute());
 		resolvedRectLocalCoord.set (pos[0].resolve(0), pos[1].resolve(0), dim[0].resolve(0,0), dim[1].resolve(0,0));
 	}
 }
@@ -123,9 +123,9 @@ void Container::resizeX (const Dim2D &d)
 	Object::resizeX (d);
 
 	//se sono il desktop, devo avere coordinate assolute
-	if (hOwner.isInvalid())
+	if (hOwner.is_invalid())
 	{
-		assert (pos[0].getMode() == Pos2D::eMode::absolute && pos[1].getMode() == Pos2D::eMode::absolute && dim[0].getMode() == Dim2D::eMode::absolute && dim[1].getMode() == Dim2D::eMode::absolute);
+		assert (pos[0].is_absolute() && pos[1].is_absolute() && dim[0].is_absolute() && dim[1].is_absolute());
 		resolvedRectLocalCoord.set (pos[0].resolve(0), pos[1].resolve(0), dim[0].resolve(0,0), dim[1].resolve(0,0));
 	}
 }
@@ -137,9 +137,9 @@ void Container::resizeY (const Dim2D &d)
 	Object::resizeY (d);
 
 	//se sono il desktop, devo avere coordinate assolute
-	if (hOwner.isInvalid())
+	if (hOwner.is_invalid())
 	{
-		assert (pos[0].getMode() == Pos2D::eMode::absolute && pos[1].getMode() == Pos2D::eMode::absolute && dim[0].getMode() == Dim2D::eMode::absolute && dim[1].getMode() == Dim2D::eMode::absolute);
+		assert (pos[0].is_absolute() && pos[1].is_absolute() && dim[0].is_absolute() && dim[1].is_absolute());
 		resolvedRectLocalCoord.set (pos[0].resolve(0), pos[1].resolve(0), dim[0].resolve(0,0), dim[1].resolve(0,0));
 	}
 }
@@ -147,7 +147,7 @@ void Container::resizeY (const Dim2D &d)
 //*******************************************
 void Container::set_focus()
 { 
-	if (hChildConFocus.isValid())
+	if (hChildConFocus.is_valid())
 	{
 		Object *o = object_get_from_handle(hChildConFocus);
 		if (NULL != o)
@@ -160,7 +160,7 @@ void Container::set_focus()
 				o->virt_onLostFocus();
 			}
 		}
-		hChildConFocus.setInvalid();
+		hChildConFocus.set_invalid();
 	}
 
 	Object::set_focus();
@@ -321,12 +321,12 @@ void Container::child_show (const GUIHandle hChild, bool b)
 			if (hChildConFocus == hChild)
 			{
 				GUIHandle h;
-				h.setInvalid();
+				h.set_invalid();
 				child_set_focus (h);
 			}
 
 			if (hChildColMouse == hChild)
-				hChildColMouse.setInvalid();
+				hChildColMouse.set_invalid();
 
 			activeChildList.findAndRemove (hChild);
 			toBeRenderedChild.findAndRemove (hChild);
@@ -345,7 +345,7 @@ void Container::prot_handleMouseEnter (Engine *eng, i16 parentXWC, i16 parentYWC
 //************************************
 void Container::prot_handleMouseLeave (Engine *eng, i16 parentXWC, i16 parentYWC)
 {
-	if (hChildColMouse.isInvalid())
+	if (hChildColMouse.is_invalid())
 	{
 		Object *o = object_get_from_handle(hChildColMouse);
 		if (NULL != o)
@@ -378,7 +378,7 @@ void Container::priv_handleOnLostFocus()
 			static_cast<Container*>(o)->priv_handleOnLostFocus ();
 		o->virt_onLostFocus();
 	}
-	hChildConFocus.setInvalid();
+	hChildConFocus.set_invalid();
 
 	if (hasFocus())
 	{
@@ -394,7 +394,7 @@ void Container::child_set_focus (const GUIHandle hChild)
 	if (hChildConFocus == hChild)
 		return;
 
-	if (hChildConFocus.isValid())
+	if (hChildConFocus.is_valid())
 	{
 		Object *old = prot_child_from_handle(hChildConFocus, true);
 		if (old)
@@ -404,10 +404,10 @@ void Container::child_set_focus (const GUIHandle hChild)
 				static_cast<Container*>(old)->priv_handleOnLostFocus();
 			old->virt_onLostFocus();
 		}
-		hChildConFocus.setInvalid();
+		hChildConFocus.set_invalid();
 	}
 
-	if (hChild.isValid())
+	if (hChild.is_valid())
 	{
 		u32 index;
 		Object *o = prot_active_child_from_handle (hChild, true, &index);
@@ -470,14 +470,14 @@ void Container::internal_resolve_child_rect()
 			continue;
 			
 		i16 x1 = 0;
-		if (o->pos[0].getMode() == Pos2D::eMode::absolute)
+		if (o->pos[0].is_absolute())
 		{
 			x1 = o->pos[0].resolve (0);
 			if (x1 < minX) minX = x1;
 			if (x1 > maxX) maxX = x1;
 		}
 		
-		if (o->dim[0].getMode() == Dim2D::eMode::absolute)
+		if (o->dim[0].is_absolute())
 		{
 			const i16 x2 = x1 + o->dim[0].resolve (0,0) -1;
 			if (x2 < minX) minX = x2;
@@ -485,14 +485,14 @@ void Container::internal_resolve_child_rect()
 		}
 
 		i16 y1 = 0;
-		if (o->pos[1].getMode() == Pos2D::eMode::absolute)
+		if (o->pos[1].is_absolute())
 		{
 			y1 = o->pos[1].resolve (0);
 			if (y1 < minY) minY = y1;
 			if (y1 > maxY) maxY = y1;
 		}
 		
-		if (o->dim[1].getMode() == Dim2D::eMode::absolute)
+		if (o->dim[1].is_absolute())
 		{
 			const i16 y2 = y1 + o->dim[1].resolve (0,0) -1;
 			if (y2 < minY) minY = y2;
@@ -593,7 +593,7 @@ void Container::internal_handle_input (Engine *eng, i16 parentXWC, i16 parentYWC
 					else
 					{
 						//il child che aveva il mouse l'ha perso
-						hChildColMouse.setInvalid();
+						hChildColMouse.set_invalid();
 						if (o->isContainer())
 							(dynamic_cast<Container*>(o))->prot_handleMouseLeave (eng, xWC, yWC);
 						else
@@ -606,7 +606,7 @@ void Container::internal_handle_input (Engine *eng, i16 parentXWC, i16 parentYWC
 				}
 
 				//vediamo se qualche altro child ha guadagnato il mouse
-				if (hChildColMouse.isInvalid())
+				if (hChildColMouse.is_invalid())
 				{
 					if (NULL == oColMouse)
 					{
@@ -631,7 +631,7 @@ void Container::internal_handle_input (Engine *eng, i16 parentXWC, i16 parentYWC
 			break;
 
 		case COMPILE_TIME_STR_CRC32("mouse_left_pressed"):
-			if (hChildColMouse.isValid())
+			if (hChildColMouse.is_valid())
 			{
 				Object *o = object_get_from_handle(hChildColMouse);
 				if (NULL != o)
@@ -664,7 +664,7 @@ void Container::internal_handle_input (Engine *eng, i16 parentXWC, i16 parentYWC
 			{
 				//essendo che il tasto e' stato release, potrebbe essere scattato un CLICK
 				const bool clicked = eng->inputEvent_getMouseStatus()->is_LEFT_CLICK();
-				if (hChildColMouse.isValid())
+				if (hChildColMouse.is_valid())
 				{
 					Object *o = gui::object_get_from_handle(hChildColMouse);
 					if (NULL != o)

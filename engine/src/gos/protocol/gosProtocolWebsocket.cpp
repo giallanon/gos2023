@@ -260,7 +260,7 @@ u32 ProtocolWebsocket::virt_decodeBuffer (IProtocolChannel *ch, const u8 *buffer
 				if (decoded.isMasked)
 				{
 					//unmask del payload se necessario
-					u8 *p = out_result._getPointer(curBufferCursor);
+					u8 *p = out_result._get_pointer(curBufferCursor);
 					for (u32 i = 0; i < decoded.payloadLen; i++)
 						p[i] ^= decoded.keys[i % 4];
 				}
@@ -393,8 +393,8 @@ u32 ProtocolWebsocket::virt_encodeBuffer(const u8 *bufferToEncode, u32 nBytesToE
 
 	while (1)
 	{
-		u8 *wBuffer = out_buffer._getPointer(wBufferCursor);
-		const u32 sizeOfWBuffer = out_buffer.getTotalSizeAllocated() - out_buffer.getCursor();
+		u8 *wBuffer = out_buffer._get_pointer(wBufferCursor);
+		const u32 sizeOfWBuffer = out_buffer.get_total_size_allocated() - out_buffer.getCursor();
 		const u32 ret = priv_encodeAMessage (true, eWebSocketOpcode::BINARY, bufferToEncode, nBytesToEncode, wBuffer, sizeOfWBuffer);
 	
 		if (ret == protocol::RES_PROTOCOL_WRITEBUFFER_TOOSMALL)
@@ -470,7 +470,7 @@ u32 ProtocolWebsocket::writeText (IProtocolChannel *ch, const char *strIN)
 	while (1)
 	{
 		bufferW.reset();
-        const u32 nToWrite = priv_encodeAMessage (true, eWebSocketOpcode::TEXT, strIN, n, bufferW._getPointer(0), bufferW.getTotalSizeAllocated());
+        const u32 nToWrite = priv_encodeAMessage (true, eWebSocketOpcode::TEXT, strIN, n, bufferW._get_pointer(0), bufferW.get_total_size_allocated());
 		if (protocol::RES_PROTOCOL_WRITEBUFFER_TOOSMALL == nToWrite)
 		{
 			bufferW.growDouble();
@@ -480,7 +480,7 @@ u32 ProtocolWebsocket::writeText (IProtocolChannel *ch, const char *strIN)
 		if (nToWrite)
 		{
 			assert (nToWrite <= 0xFFFF);
-			ch->write (bufferW._getPointer(0), static_cast<u16>(nToWrite), 1000);
+			ch->write (bufferW._get_pointer(0), static_cast<u16>(nToWrite), 1000);
             return nToWrite;
 		}
 
@@ -497,7 +497,7 @@ u32 ProtocolWebsocket::writeBuffer (IProtocolChannel *ch, const void *bufferIN, 
 	while (1)
 	{
 		bufferW.reset();
-		const u32 nToWrite = priv_encodeAMessage (true, eWebSocketOpcode::BINARY, bufferIN, nBytesToWrite, bufferW._getPointer(0), bufferW.getTotalSizeAllocated());
+		const u32 nToWrite = priv_encodeAMessage (true, eWebSocketOpcode::BINARY, bufferIN, nBytesToWrite, bufferW._get_pointer(0), bufferW.get_total_size_allocated());
 		if (protocol::RES_PROTOCOL_WRITEBUFFER_TOOSMALL == nToWrite)
 		{
 			bufferW.growDouble();
@@ -507,7 +507,7 @@ u32 ProtocolWebsocket::writeBuffer (IProtocolChannel *ch, const void *bufferIN, 
 		if (nToWrite)
 		{
 			assert (nToWrite <= 0xFFFF);
-			ch->write (bufferW._getPointer(0), static_cast<u16>(nToWrite), 1000);
+			ch->write (bufferW._get_pointer(0), static_cast<u16>(nToWrite), 1000);
             return nToWrite;
 		}
 

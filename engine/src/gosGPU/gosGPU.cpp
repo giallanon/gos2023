@@ -69,7 +69,7 @@ bool GPU::shader_compile (const char *shaderSRCFile, const char *shaderStage, co
 
 	char *result;
 	u32 len;
-	if (!gos::runShellScriptAndStoreResult (cmd, gos::getScrapAllocator(), &result, &len))
+	if (!gos::run_shell_script_and_store_result (cmd, gos::get_scrap_allocator(), &result, &len))
 		return false;
 
 	if (NULL == result)
@@ -88,7 +88,7 @@ GPU::GPU()
 	vkInstance = VK_NULL_HANDLE;
 	vkSurfaceKHR = VK_NULL_HANDLE;
 	vkDebugMessenger = VK_NULL_HANDLE;
-	defaultViewportHandle.setInvalid();
+	defaultViewportHandle.set_invalid();
 	currentSwapChainImageIndex = 0;
 	timeToRecreateSwapchain_msec = 0;
 	bSwapChainRecreatedDuringThisFrame = false;
@@ -131,7 +131,7 @@ void GPU::deinit()
 		//priv_deinitWindowSystem();
 	gos::logger::dec_indent();
 
-	GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), allocator);
+	GOSDELETE_AND_NULL(gos::get_sys_heap_allocator(), allocator);
 	allocator = NULL;
 }    
 
@@ -144,7 +144,7 @@ bool GPU::init (GOSWinHandle mainWin, bool vSyncIN)
 	gos::logger::inc_indent();
 
 	//Creo un allocatore dedicato per la GPU
-	GOSGPUMemAllocatorTS *gpuAllocator = GOSNEW(gos::getSysHeapAllocator(), GOSGPUMemAllocatorTS)("GPU");
+	GOSGPUMemAllocatorTS *gpuAllocator = GOSNEW(gos::get_sys_heap_allocator(), GOSGPUMemAllocatorTS)("GPU");
 	gpuAllocator->setup (1024 * 1024 * 128); //128MB
 	this->allocator = gpuAllocator;
 
@@ -230,7 +230,7 @@ bool GPU::init (GOSWinHandle mainWin, bool vSyncIN)
 		zbuffer_bestFmt_noStencil = gpu::fromVulkan(depthStencilFormat);
 	}
 
-	if (mainWindow.isValid())
+	if (mainWindow.is_valid())
 	{
 		//default viewport
 		viewport_create ("0", "0", "0-", "0-", &defaultViewportHandle);
@@ -250,7 +250,7 @@ bool GPU::init (GOSWinHandle mainWin, bool vSyncIN)
 bool GPU::priv_initVulkan (eVulkanVersion vulkanVersion)
 {
 	gos::logger::log_3 ("GPU::priv_initVulkan()\n");
-	gos::Allocator *scrapAllocator = gos::getScrapAllocator();
+	gos::Allocator *scrapAllocator = gos::get_scrap_allocator();
 
 	//creazione di Vulkan instance
 	{
@@ -285,7 +285,7 @@ bool GPU::priv_initVulkan (eVulkanVersion vulkanVersion)
 	priv_vulkanAddDebugCallback();
 #endif
 
-	if (mainWindow.isValid())
+	if (mainWindow.is_valid())
 	{
 		//creo una surface basata sulla [mainWindow]
 		//GLFW fa tutto da solo, ma in linea di massima questa parte sarebbe dipendente da piattaforma
@@ -301,7 +301,7 @@ bool GPU::priv_initVulkan (eVulkanVersion vulkanVersion)
 	//cerco un physical device che sia appropriato
 	{
 		gos::StringList vkDevice_requiredExtensionList(scrapAllocator);
-		if (mainWindow.isValid())
+		if (mainWindow.is_valid())
 			vkDevice_requiredExtensionList.add (VK_KHR_SWAPCHAIN_EXTENSION_NAME);
 		vkDevice_requiredExtensionList.add (VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME);
 		vkDevice_requiredExtensionList.add (VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME);
@@ -471,7 +471,7 @@ bool GPU::swapChain_acquireImage (gos::gpu::SwapchainImg *out, u64 timeout_ns, V
 
 	bSwapChainRecreatedDuringThisFrame = false;
 
-	const u64 timeNow_msec = gos::getTimeSinceStart_msec();
+	const u64 timeNow_msec = gos::get_time_since_start_msec();
 	toBeDeletedBuilder.check (timeNow_msec);
 
 	//se ho in canna un rebuild della swapchain, lo faccio ora
@@ -535,7 +535,7 @@ bool GPU::swapChain_acquireImage (gos::gpu::SwapchainImg *out, u64 timeout_ns, V
 //**********************************************************
 bool GPU::priv_swapChain_recreate ()
 {
-	if (!mainWindow.isValid())
+	if (!mainWindow.is_valid())
 	{
 		//non ci dovremmo mai arrivare qui
 		DBGBREAK;
@@ -596,7 +596,7 @@ bool GPU::priv_swapChain_recreate ()
 		gos::gpu::RenderTarget *s;
 		if (renderTargetList.fromHandleToPointer (renderTargetHandleList(i), &s))
 		{
-			if (s->width.isRelative() || s->height.isRelative())
+			if (s->width.is_relative() || s->height.is_relative())
 			{
 				priv_renderTarget_deleteFromStruct (*s);
 				s->resolve (vportW, vportH);
@@ -612,7 +612,7 @@ bool GPU::priv_swapChain_recreate ()
 		gos::gpu::DepthStencil *s;
 		if (depthStencilList.fromHandleToPointer (depthStencilHandleList(i), &s))
 		{
-			if (s->width.isRelative() || s->height.isRelative())
+			if (s->width.is_relative() || s->height.is_relative())
 			{
 				priv_depthStencil_deleteFromStruct (*s);
 				s->resolve (vportW, vportH);
@@ -630,13 +630,13 @@ bool GPU::priv_swapChain_recreate ()
 void  GPU::_internal__onWindowResized (int w, int h)
 {
 	gos::logger::log_0 ("window resized, new size (%d,%d)\n", w,h);
-	this->timeToRecreateSwapchain_msec = gos::getTimeSinceStart_msec() + 500;
+	this->timeToRecreateSwapchain_msec = gos::get_time_since_start_msec() + 500;
 }
 
 //************************************
 void  GPU::toggleFullscreen()
 {
-	if (!mainWindow.isValid())
+	if (!mainWindow.is_valid())
 		return;
 
 	gos::logger::log (eTextColor::yellow, "toggleFullscreen\n");
@@ -670,7 +670,7 @@ void GPU::vsync_enable (bool b)
 	if (vSync == b)
 		return;
 	vSync = b;
-	timeToRecreateSwapchain_msec = gos::getTimeSinceStart_msec() + 200;
+	timeToRecreateSwapchain_msec = gos::get_time_since_start_msec() + 200;
 }
 
 
@@ -683,13 +683,13 @@ bool GPU::priv_shader_createFromFile (const char *filename, eShaderType shaderTy
 {
 	assert (NULL != out_shaderHandle);
 	
-	gos::Allocator *scrapAllocator = gos::getScrapAllocator();
+	gos::Allocator *scrapAllocator = gos::get_scrap_allocator();
 
 	u32 bufferSize;
-	u8 *buffer = gos::fs::fileLoadInMemory (scrapAllocator, filename, &bufferSize);
+	u8 *buffer = gos::fs::file_load_in_memory (scrapAllocator, filename, &bufferSize);
 	if (NULL == buffer)
 	{
-		out_shaderHandle->setInvalid();
+		out_shaderHandle->set_invalid();
 		gos::logger::err ("GPU::priv_shader_createFromFile() => can't load shader %s\n", filename);
 		return false;
 	}    
@@ -708,7 +708,7 @@ bool GPU::priv_shader_createFromMemory (const void *bufferIN, u32 bufferSize, eS
 	const VkResult result = vulkan.shader_create (bufferIN, bufferSize, &vkHandle);
 	if (VK_SUCCESS != result)
 	{
-		out_shaderHandle->setInvalid();
+		out_shaderHandle->set_invalid();
 		gos::logger::err ("GPU::priv_shader_createFromMemory() => %s\n", string_VkResult(result));
 		return false;
 	}
@@ -717,7 +717,7 @@ bool GPU::priv_shader_createFromMemory (const void *bufferIN, u32 bufferSize, eS
 	if (NULL == shader)
 	{
 		vulkan.shader_delete (vkHandle);
-		out_shaderHandle->setInvalid();
+		out_shaderHandle->set_invalid();
 		gos::logger::err ("GPU::priv_shader_createFromMemory() => unable to reserve a new shader handle\n");
 		return false;
 	}
@@ -741,7 +741,7 @@ void GPU::deleteResource (GPUShaderHandle &shaderHandle)
 		shader->reset();
 		shaderList.release(shaderHandle);
 	}
-	shaderHandle.setInvalid();
+	shaderHandle.set_invalid();
 }
 
 //************************************
@@ -765,9 +765,9 @@ const gpu::Shader* GPU::get_info (const GPUShaderHandle handle) const
  *************************************************************************************************************/
 bool GPU::viewport_create (const gos::Pos2D &x,const gos::Pos2D &y, const gos::Dim2D &w, const gos::Dim2D &h, GPUViewportHandle *out_handle)
 {
-	if (!mainWindow.isValid())
+	if (!mainWindow.is_valid())
 	{
-		if (x.isRelative() || y.isRelative() || w.isRelative() || h.isRelative())
+		if (x.is_relative() || y.is_relative() || w.is_relative() || h.is_relative())
 		{
 			//non essendoci una mainWindow, non posso usare dimensioni relative
 			DBGBREAK;
@@ -780,7 +780,7 @@ bool GPU::viewport_create (const gos::Pos2D &x,const gos::Pos2D &y, const gos::D
 	if (NULL == v)
 	{
 		gos::logger::err ("GPU::viewport_create() => can't reserve a new vport!\n");
-		out_handle->setInvalid();
+		out_handle->set_invalid();
 		return false;
 	}
 
@@ -792,7 +792,7 @@ bool GPU::viewport_create (const gos::Pos2D &x,const gos::Pos2D &y, const gos::D
 	v->width = w;
 	v->height = h;
 
-	if (mainWindow.isValid())
+	if (mainWindow.is_valid())
 	{
 		int width, height;
 		mainWindow.getCurrentSize (&width, &height);
@@ -812,7 +812,7 @@ void GPU::deleteResource (GPUViewportHandle &handle)
 		viewportlList.release(handle);
 		viewportHandleList.findAndRemove(handle);
 	}
-	handle.setInvalid();
+	handle.set_invalid();
 }
 
 //************************************
@@ -833,7 +833,7 @@ const gpu::Viewport* GPU::get_info (const GPUViewportHandle &handle) const
 bool GPU::renderTarget_create (const gos::Dim2D &dimx, const gos::Dim2D &dimy, eImageFormat fmt, eMemAccessMode memAccessMode, GPURenderTargetHandle *out_handle)
 {
 	assert (NULL != out_handle);
-	out_handle->setInvalid();
+	out_handle->set_invalid();
 
 	if (eImageFormat::_SAME_AS_CURRENT_SWAPCHAIN == fmt)
 		fmt = this->swapChain_getImageFormat();
@@ -876,7 +876,7 @@ void GPU::deleteResource (GPURenderTargetHandle &handle)
 		renderTargetHandleList.findAndRemove (handle);
 	}
 
-	handle.setInvalid();
+	handle.set_invalid();
 }
 
 //************************************
@@ -1007,7 +1007,7 @@ bool GPU::zbuffer_create (const gos::Dim2D &widthIN, const gos::Dim2D &heightIN,
 	if (NULL == depthStencil)
 	{
 		gos::logger::err ("GPU::depthStencil_create() => can't reserve a new depthStencil handle!\n");
-		out_handle->setInvalid();
+		out_handle->set_invalid();
 		return false;
 	}
 	depthStencil->reset();
@@ -1038,7 +1038,7 @@ void GPU::deleteResource (GPUZBufferHandle &handle)
 		depthStencilHandleList.findAndRemove (handle);
 	}
 
-	handle.setInvalid();
+	handle.set_invalid();
 }
 
 //************************************
@@ -1119,7 +1119,7 @@ const gpu::DepthStencil* GPU::get_info (const GPUZBufferHandle handle) const
 bool GPU::cmdBuffer_create (eGPUQueueFamily whichQ, GPUCmdBufferHandle *out_handle, u32 threadID)
 {
 	assert (NULL != out_handle);
-	out_handle->setInvalid();
+	out_handle->set_invalid();
 
 	VkCommandPool   vkPool;
 	VkCommandBuffer vkCmdBufferHandle;
@@ -1154,7 +1154,7 @@ void GPU::deleteResource (GPUCmdBufferHandle &handle)
 		cmdBufferList.release (handle);
 	}
 
-	handle.setInvalid();
+	handle.set_invalid();
 }
 
 //************************************
@@ -1290,7 +1290,7 @@ void GPU::image_manualSync_cpuRead (const gpu::sMappedImage *list, u32 numElemIn
 bool GPU::stagingBuffer_create (u32 sizeInByte, GPUStgBufferHandle *out_handle)
 {
 	assert (NULL != out_handle);
-	out_handle->setInvalid();
+	out_handle->set_invalid();
 
 
 	gpu::Buffer *s = staginBufferList.reserve (out_handle);
@@ -1303,7 +1303,7 @@ bool GPU::stagingBuffer_create (u32 sizeInByte, GPUStgBufferHandle *out_handle)
 	if (!priv_bufferCreate (VK_BUFFER_USAGE_TRANSFER_SRC_BIT, sizeInByte, false, false, true, eMemAccessMode::shared_cpuW, s))
 	{
 		staginBufferList.release (*out_handle);
-		out_handle->setInvalid();
+		out_handle->set_invalid();
 		gos::logger::err ("GPU::staginBuffer_create() => failed\n");
 		return false;
 	}
@@ -1355,7 +1355,7 @@ bool GPU::stagingBuffer_memcpy (GPUStgBufferHandle &handleDST, u32 offsetDST, co
 bool GPU::vertexBuffer_create (u32 sizeInByte, eMemAccessMode modeIN, GPUVtxBufferHandle *out_handle)
 {
 	assert (NULL != out_handle);
-	out_handle->setInvalid();
+	out_handle->set_invalid();
 
 
 	gpu::Buffer *s = vtxBufferList.reserve (out_handle);
@@ -1371,7 +1371,7 @@ bool GPU::vertexBuffer_create (u32 sizeInByte, eMemAccessMode modeIN, GPUVtxBuff
 	if (!priv_bufferCreate (vkUsage, sizeInByte, true, false, false, modeIN, s))
 	{
 		vtxBufferList.release (*out_handle);
-		out_handle->setInvalid();
+		out_handle->set_invalid();
 		gos::logger::err ("GPU::vertexBuffer_create() => failed\n");
 		return false;
 	}
@@ -1400,7 +1400,7 @@ const gpu::Buffer* GPU::get_info (const GPUVtxBufferHandle handle) const
 bool GPU::indexBuffer_create (u32 sizeInByte, eMemAccessMode modeIN, GPUIdxBufferHandle *out_handle)
 {
 	assert (NULL != out_handle);
-	out_handle->setInvalid();
+	out_handle->set_invalid();
 
 
 	gpu::Buffer *s = idxBufferList.reserve (out_handle);
@@ -1416,7 +1416,7 @@ bool GPU::indexBuffer_create (u32 sizeInByte, eMemAccessMode modeIN, GPUIdxBuffe
 	if (!priv_bufferCreate (vkUsage, sizeInByte, true, false, false, modeIN, s))
 	{
 		idxBufferList.release (*out_handle);
-		out_handle->setInvalid();
+		out_handle->set_invalid();
 		gos::logger::err ("GPU::indexBuffer_create() => failed\n");
 		return false;
 	}
@@ -1443,7 +1443,7 @@ const gpu::Buffer* GPU::get_info (const GPUIdxBufferHandle handle) const
 bool GPU::uniformBuffer_create (u32 sizeInByte, eMemAccessMode modeIN, GPUUniformBufferHandle *out_handle)
 {
 	assert (NULL != out_handle);
-	out_handle->setInvalid();
+	out_handle->set_invalid();
 
 
 	gpu::Buffer *s = uniformBufferList.reserve (out_handle);
@@ -1459,7 +1459,7 @@ bool GPU::uniformBuffer_create (u32 sizeInByte, eMemAccessMode modeIN, GPUUnifor
 	if (!priv_bufferCreate (vkUsage, sizeInByte, true, false, false, modeIN, s))
 	{
 		uniformBufferList.release (*out_handle);
-		out_handle->setInvalid();
+		out_handle->set_invalid();
 		gos::logger::err ("GPU::uniformBuffer_create() => failed\n");
 		return false;
 	}
@@ -1488,7 +1488,7 @@ const gpu::Buffer* GPU::get_info (const GPUUniformBufferHandle handle) const
 bool GPU::storageBuffer_create (u32 sizeInByte, eMemAccessMode modeIN, GPUStorageBufferHandle *out_handle)
 {
 	assert (NULL != out_handle);
-	out_handle->setInvalid();
+	out_handle->set_invalid();
 
 	if (sizeInByte > vulkan.limits_get_maxStorageBufferRange())
 	{
@@ -1509,7 +1509,7 @@ bool GPU::storageBuffer_create (u32 sizeInByte, eMemAccessMode modeIN, GPUStorag
 	if (!priv_bufferCreate (vkUsage, sizeInByte, true, false, false, modeIN, s))
 	{
 		storageBufferList.release (*out_handle);
-		out_handle->setInvalid();
+		out_handle->set_invalid();
 		gos::logger::err ("GPU::storageBuffer_create() => failed\n");
 		return false;
 	}
@@ -1548,7 +1548,7 @@ void GPU::deleteResource (GPUDescrSetLayoutHandle &handle)
 		descrSetLayoutList.release (handle);
 	}
 
-	handle.setInvalid();
+	handle.set_invalid();
 }
 
 //************************************
@@ -1577,9 +1577,9 @@ bool GPU::toVulkan (const GPUDescrSetLayoutHandle handle, VkDescriptorSetLayout 
 GPU::DescriptorPoolBuilder& GPU::descrPool_createNew (GPUDescrPoolHandle *out_handle)
 {
 	assert (NULL != out_handle);
-	out_handle->setInvalid();
+	out_handle->set_invalid();
 
-	DescriptorPoolBuilder *builder = GOSNEW(gos::getScrapAllocator(), GPU::DescriptorPoolBuilder) (this, out_handle);
+	DescriptorPoolBuilder *builder = GOSNEW(gos::get_scrap_allocator(), GPU::DescriptorPoolBuilder) (this, out_handle);
 	return *builder;
 }    
 
@@ -1589,7 +1589,7 @@ bool GPU::priv_descrPool_onBuilderEnds (DescriptorPoolBuilder *builder)
 	//aggiungo il builder alla lista dei builder da deletare
 	toBeDeletedBuilder.add(builder);
 
-	if (builder->anyError())
+	if (builder->any_error())
 		return false;
 
 	VkDescriptorPoolCreateInfo creatInfo{};
@@ -1630,7 +1630,7 @@ void GPU::deleteResource (GPUDescrPoolHandle &handle)
 		descrPoolList.release (handle);
 	}
 
-	handle.setInvalid();
+	handle.set_invalid();
 }
 
 //************************************
@@ -1660,7 +1660,7 @@ bool GPU::toVulkan (const GPUDescrPoolHandle handle, VkDescriptorPool *out) cons
 bool GPU::descrSetInstance_create (const GPUDescrPoolHandle &poolHandle, const GPUDescrSetLayoutHandle &descrSetLayoutHandle, GPUDescrSetInstanceHandle *out_handle)
 {
 	assert (NULL != out_handle);
-	out_handle->setInvalid();
+	out_handle->set_invalid();
 
 	gpu::DescrPool *pool;
 	if (!descrPoolList.fromHandleToPointer (poolHandle, &pool))
@@ -1713,7 +1713,7 @@ void GPU::deleteResource (GPUDescrSetInstanceHandle &handle)
 		descrSetInstanceList.release (handle);
 	}
 
-	handle.setInvalid();
+	handle.set_invalid();
 }
 
 //************************************
@@ -1738,7 +1738,7 @@ bool GPU::texture_create2D (u16 dimx, u16 dimy, u8 nMipMap, eImageFormat fmt, eM
 {
 	assert (NULL != out_handle);
 	assert (nMipMap >= 1);
-	out_handle->setInvalid();
+	out_handle->set_invalid();
 
 
 	//chiedo a Vulkan di creare img
@@ -1899,7 +1899,7 @@ void GPU::deleteResource (GPUTextureHandle &handle)
 	}
 
 
-	handle.setInvalid();
+	handle.set_invalid();
 }
 
 bool GPU::toVulkan (const GPUTextureHandle handle, VkImageView *out) const
@@ -2030,7 +2030,7 @@ void GPU::priv_samplerDelete (GPUSamplerHandle &handle)
 	}
 
 
-	handle.setInvalid();
+	handle.set_invalid();
 }
 
 //************************************
@@ -2150,7 +2150,7 @@ void GPU::deleteResource (GPUPipelineHandle &handle)
 		pipelineList.release (handle);
 	}
 
-	handle.setInvalid();
+	handle.set_invalid();
 }
 
 //************************************
@@ -2168,7 +2168,7 @@ const gpu::Pipeline2* GPU::get_info (const GPUPipelineHandle handle) const
 bool GPU::pipeline_createNew_gfx (const gpu::Pipeline_def &rpd, GPUPipelineHandle *out_handle)
 {
 	assert (NULL != out_handle);
-	out_handle->setInvalid();
+	out_handle->set_invalid();
 
 
 	//riservo un handle
@@ -2184,7 +2184,7 @@ bool GPU::pipeline_createNew_gfx (const gpu::Pipeline_def &rpd, GPUPipelineHandl
 	{
 		gos::logger::err ("GPU::pipeline_createNew_gfx() => error creating the pipe!\n");
 		pipelineList.release(*out_handle);
-		out_handle->setInvalid();
+		out_handle->set_invalid();
 		return false;
 	}
 
@@ -2195,7 +2195,7 @@ bool GPU::pipeline_createNew_gfx (const gpu::Pipeline_def &rpd, GPUPipelineHandl
 bool GPU::pipeline_createNew_compute (const gpu::Pipeline_def &rpd, GPUPipelineHandle *out_handle)
 {
 	assert (NULL != out_handle);
-	out_handle->setInvalid();
+	out_handle->set_invalid();
 
 
 	//riservo un handle
@@ -2211,7 +2211,7 @@ bool GPU::pipeline_createNew_compute (const gpu::Pipeline_def &rpd, GPUPipelineH
 	{
 		gos::logger::err ("GPU::pipeline_createNew_compute() => error creating the pipe!\n");
 		pipelineList.release(*out_handle);
-		out_handle->setInvalid();
+		out_handle->set_invalid();
 		return false;
 	}
 

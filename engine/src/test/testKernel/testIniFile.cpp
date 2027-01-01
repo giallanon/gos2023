@@ -11,7 +11,7 @@ namespace testJSON
     int loadJsonParseAndSave (const char *jsonFilename)
     {
         u32 fsize;
-        u8 *buffer = gos::fs::fileLoadInMemory (gos::getSysHeapAllocator(), jsonFilename, &fsize);
+        u8 *buffer = gos::fs::file_load_in_memory (gos::get_sys_heap_allocator(), jsonFilename, &fsize);
         TEST_ASSERT(NULL != buffer);
 
         gos::IniFile ini;
@@ -21,7 +21,7 @@ namespace testJSON
         sprintf_s (s, sizeof(s), "%s.CONVERTED.txt", jsonFilename);
         ini.saveAs (s);
 
-        GOSFREE(gos::getSysHeapAllocator(), buffer);
+        GOSFREE(gos::get_sys_heap_allocator(), buffer);
 
         return 0;     
     }

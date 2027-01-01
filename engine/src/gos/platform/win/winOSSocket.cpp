@@ -301,7 +301,7 @@ i32 platform::socket_read (OSSocket &sok, void *buffer, u16 bufferSizeInBytes, u
 
 		//purtroppo devo pollare.... in teoria socket_setReadTimeoutMSec dovrebbe settare
 		//la socket in modalita' bloccante con il timeout deciso, ma di fatto non funziona quindi mi tocca pollare
-		u64 timeToExit_msec = gos::getTimeSinceStart_msec() + timeout_msec;
+		u64 timeToExit_msec = gos::get_time_since_start_msec() + timeout_msec;
 		i32 ret = -1;
 		do
 		{
@@ -316,7 +316,7 @@ i32 platform::socket_read (OSSocket &sok, void *buffer, u16 bufferSizeInBytes, u
 			if (myerrno == WSAEINPROGRESS || myerrno == WSAEWOULDBLOCK || myerrno == WSAETIMEDOUT)
 			{
 //platform::sleep_msec(100);
-				if (gos::getTimeSinceStart_msec() < timeToExit_msec)
+				if (gos::get_time_since_start_msec() < timeToExit_msec)
 					continue;
 				return -1;
 			}
@@ -356,7 +356,7 @@ i32 platform::socket_read (OSSocket &sok, void *buffer, u16 bufferSizeInBytes, u
 			case WSAECONNABORTED:
 				return 0;
 			}
-		} while (gos::getTimeSinceStart_msec() < timeToExit_msec);
+		} while (gos::get_time_since_start_msec() < timeToExit_msec);
 
 		return -1;  //timeout
 	}
@@ -474,7 +474,7 @@ eSocketError platform::socket_UDPbind (OSSocket &sok, int portNumber)
 //*************************************************** 
 u32 platform::socket_UDPSendTo (OSSocket &sok, const u8 *buffer, u32 nByteToSend, const gos::NetAddr &addrTo)
 {
-	int ret = sendto (sok.socketID, (const char*)buffer, nByteToSend, 0, gos::netaddr::getSockAddr(addrTo), gos::netaddr::getSockAddrLen(addrTo));
+	int ret = sendto (sok.socketID, (const char*)buffer, nByteToSend, 0, gos::netaddr::get_sockaddr(addrTo), gos::netaddr::get_sockaddr_len(addrTo));
 	if (SOCKET_ERROR == ret)
 		return 0;
 	return (u32)ret;
@@ -483,8 +483,8 @@ u32 platform::socket_UDPSendTo (OSSocket &sok, const u8 *buffer, u32 nByteToSend
 //*************************************************** 
 u32 platform::socket_UDPReceiveFrom (OSSocket &sok, u8 *buffer, u32 nMaxBytesToRead, gos::NetAddr *out_addrFrom)
 {
-	int	addrLen = gos::netaddr::getSockAddrLen(*out_addrFrom);
-	int ret = recvfrom(sok.socketID, (char*)buffer, nMaxBytesToRead, 0, gos::netaddr::getSockAddr(*out_addrFrom), &addrLen);
+	int	addrLen = gos::netaddr::get_sockaddr_len(*out_addrFrom);
+	int ret = recvfrom(sok.socketID, (char*)buffer, nMaxBytesToRead, 0, gos::netaddr::get_sockaddr(*out_addrFrom), &addrLen);
 	if (SOCKET_ERROR == ret)
 		return 0;
 	return (u32)ret;

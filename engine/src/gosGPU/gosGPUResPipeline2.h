@@ -47,8 +47,8 @@ namespace gos
                 
                 descrset_num = 0;
                 for (u32 i=0; i<GOSGPU__NUM_MAX_DESCRIPTOR_SETS; i++)
-                    descrset_handle_defList[i].setInvalid();
-                //pipeline_handle.setInvalid();
+                    descrset_handle_defList[i].set_invalid();
+                //pipeline_handle.set_invalid();
                 
                 vtx_numStream = 0;
                 memset (vtx_stridePerStream, 0, sizeof(vtx_stridePerStream));

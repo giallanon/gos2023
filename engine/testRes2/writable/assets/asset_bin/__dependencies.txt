@@ -1,0 +1,10 @@
+
+
+========================== RESOURCES LIST ==========================
+
+Resource UID     | Type         | Abspath
+
+
+========================== ASSETS LIST ==========================
+
+Asset UID        | Type         | Declared in                | runtimeName-list

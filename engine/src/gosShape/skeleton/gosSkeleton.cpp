@@ -5,7 +5,7 @@ using namespace gos;
 
 
 //***************************************
-bool skeleton::isValid (const Skeleton &sk)
+bool skeleton::is_valid (const Skeleton &sk)
 {
 	if (NULL == sk.allocator)
 		return false;
@@ -25,7 +25,7 @@ void skeleton::free (Skeleton &sk)
 //***************************************
 u32  skeleton::get_blob_size (const Skeleton &sk)
 {
-	if (!isValid(sk))
+	if (!is_valid(sk))
 		return 0;
 	return utils::bufferReadU32 (&sk.blob[4]);
 }

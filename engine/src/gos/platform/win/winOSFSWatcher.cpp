@@ -7,7 +7,7 @@ using namespace platform;
 //**********************************
 OSFSWatcher::OSFSWatcher()
 {
-	localAllocator = gos::getSysHeapAllocator();
+	localAllocator = gos::get_sys_heap_allocator();
 	folder_list.setup (localAllocator, 4 * 1024 * 1024);
 	handle_list.setup (localAllocator, 64);
 	folder_name_by_handle_index.setup (localAllocator, 64);
@@ -35,8 +35,8 @@ void OSFSWatcher::begin()
 void OSFSWatcher::add_folder (const char *folder_path)
 {
 	char s[1024];
-	gos::fs::resolvePath (folder_path, s, sizeof(s));
-	gos::fs::pathSanitizeInPlace (s);
+	gos::fs::resolve_path (folder_path, s, sizeof(s));
+	gos::fs::path_sanitize_in_place (s);
 	folder_list.add (s);
 }
 

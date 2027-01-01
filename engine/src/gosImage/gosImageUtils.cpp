@@ -8,7 +8,7 @@ using namespace gos::image;
 bool image::utils::saveBufferRGBAasTGA (const void *bufferRGBA, u32 dimx, u32 dimy, const char *filename)
 {
     gos::File f;
-    if (!fs::fileOpenForW (&f, filename))
+    if (!fs::file_open_forW (&f, filename))
 		return false;
 
 	//preparo il tga
@@ -43,8 +43,8 @@ bool image::utils::saveBufferRGBAasTGA (const void *bufferRGBA, u32 dimx, u32 di
 		tga[ctDST++] = a;
 	}
 	
-	fs::fileWrite (f, tga, 18 + imgSizeInByte);
-	fs::fileClose(f);
+	fs::file_write (f, tga, 18 + imgSizeInByte);
+	fs::file_close(f);
 
 	GOSFREE_SCRAP(tga);
 	return true;

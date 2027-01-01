@@ -42,7 +42,7 @@ void AssetFile_model3D::begin (gos::Allocator *localAllocatorIN)
 	shape_name_list.reset();
 	mesh_name_list.reset();
 	material_name_list.reset();
-	skeleton_assetUID.setInvalid();
+	skeleton_assetUID.set_invalid();
 }
 
 //************************************
@@ -111,7 +111,7 @@ bool AssetFile_model3D::save (const char *filenameDST)
 {
     u8 stackBuffer[2048];
 	gos::BufferW_linear buffer;
-	buffer.setupWithBase (stackBuffer, sizeof(stackBuffer), gos::getScrapAllocator(), eEndianess::big);
+	buffer.setup_with_base (stackBuffer, sizeof(stackBuffer), gos::get_scrap_allocator(), eEndianess::big);
 
 	//magic
 	buffer.writeU32 (GOS_MAGIC__ASSET_MODEL3D);
@@ -157,6 +157,6 @@ bool AssetFile_model3D::save (const char *filenameDST)
 	}
 
 	//salvo il file asset
-	return fs::fileSaveBuffer (filenameDST, stackBuffer, buffer.tell());
+	return fs::file_save_buffer (filenameDST, stackBuffer, buffer.tell());
 }
 

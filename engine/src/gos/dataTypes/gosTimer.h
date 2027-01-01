@@ -30,7 +30,7 @@ namespace gos
                         TimerFPS()                                                                  { reset(); frametime_avg_usec = 0; }
         
         void            reset();
-        void            onFrameBegin()                                                              { frametime_started_usec = gos::getTimeSinceStart_usec(); }
+        void            onFrameBegin()                                                              { frametime_started_usec = gos::get_time_since_start_usec(); }
         bool            onFrameEnd();
                             //ritorna true dopo circa 1 secondo accumulato. Quando ritorna true,
                             //la fn getAvgFrameTime_usec() ritorna il valor medio del frame time accumulato 
@@ -91,7 +91,7 @@ namespace gos
         void    setPrintReportEvery (u32 msec)              { print_report_every_msec = msec; }
         bool    printReport()
                 {
-                    const u64 timeNow_msec = gos::getTimeSinceStart_msec();
+                    const u64 timeNow_msec = gos::get_time_since_start_msec();
                     if (timeNow_msec < nextTimePrintReport_msec)
                         return false;
                     nextTimePrintReport_msec = timeNow_msec + print_report_every_msec;

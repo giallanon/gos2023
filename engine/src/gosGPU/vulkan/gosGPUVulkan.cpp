@@ -42,14 +42,14 @@ bool gos::vulkanCreateInstance (VkInstance *out, const gos::StringList &required
 
 
 	bool ret = true;
-	gos::Allocator *allocator = gos::getScrapAllocator();
+	gos::Allocator *allocator = gos::get_scrap_allocator();
 	UTF8Char virgola(',');
 	gos::string::utf8::StringListParser parser;
 
 	//app info, informazioni generali da passare a vulkan
 	VkApplicationInfo appInfo{};
 	appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
-	appInfo.pApplicationName = gos::getAppName();
+	appInfo.pApplicationName = gos::get_app_name();
 	appInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
 	appInfo.pEngineName = "GOSEngine";
 	appInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
@@ -163,7 +163,7 @@ bool gos::vulkanCreateInstance (VkInstance *out, const gos::StringList &required
 //*********************************************
 bool gos::vulkanScanAndSelectAPhysicalDevices (const VkInstance &vkInstance, const VkSurfaceKHR &vkSurfaceKHR, const gos::StringList &requiredExtensionList, eVulkanVersion vulkanVersion, sPhyDeviceInfo *out)
 {
-	gos::Allocator *allocator = gos::getScrapAllocator();
+	gos::Allocator *allocator = gos::get_scrap_allocator();
 	gos::logger::log_3 ("vulkanScanPhysicalDevices\n");
 	gos::logger::inc_indent();
 	out->reset();
@@ -360,7 +360,7 @@ bool gos::vulkanScanAndSelectAPhysicalDevices (const VkInstance &vkInstance, con
 
 
 	//recupero alcune props del device
-	if (out->isValid())
+	if (out->is_valid())
 	{
 		gos::logger::log_3 ("vkGetPhysicalDeviceProperties\n");
 		gos::logger::inc_indent();
@@ -423,7 +423,7 @@ bool gos::vulkanScanAndSelectAPhysicalDevices (const VkInstance &vkInstance, con
 
 
 	gos::logger::dec_indent();
-	if (!out->isValid())
+	if (!out->is_valid())
 		return false;
 	return true;
 }

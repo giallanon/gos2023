@@ -15,7 +15,7 @@ using namespace gos::asset2;
 //************************************
 Builder_model3d::Syntax1::Syntax1 () : BuilderInterface (eAssetType::model3d)
 {
-	localAllocator = gos::getSysHeapAllocator();
+	localAllocator = gos::get_sys_heap_allocator();
 
 	listof_shape_assetUID.setup (localAllocator, 64);
 	listof_material_assetUID.setup (localAllocator, 64);
@@ -64,7 +64,7 @@ bool Builder_model3d::Syntax1::priv_extractParams (DBContext &ctx, const UniqueU
 bool Builder_model3d::Syntax1::build_begin (DBContext &ctx, const UniqueUIDList *listof_UID_of_known_ini_file, const char *absFilename, UID uid_of_iniFileIN, const gos::IniFileSection *secIN)
 {
 	assert (false == buildCtx.bAModelWasImported);
-    assert (ctx.isValid());
+    assert (ctx.is_valid());
 	assert (NULL != secIN);
 	
 	uid_of_iniFile = uid_of_iniFileIN;
@@ -73,9 +73,9 @@ bool Builder_model3d::Syntax1::build_begin (DBContext &ctx, const UniqueUIDList 
 	in__absFilename = absFilename;
 
 
-	model3d_signatureUID.setInvalid();
-	model3d_assetUID.setInvalid();
-	skeleton_assetUID.setInvalid();
+	model3d_signatureUID.set_invalid();
+	model3d_assetUID.set_invalid();
+	skeleton_assetUID.set_invalid();
 	listof_shape_assetUID.reset();
 	listof_material_assetUID.reset();
 	listof_texture_assetUID.reset();
@@ -166,7 +166,7 @@ bool Builder_model3d::Syntax1::build_exe (DBContext &ctx, bool doCreateAnAssetFi
 			.end();
 
 			Importer_glb imp;
-			if (!imp.importFromFile (params.import_name, buildCtx.vtxLayout, gos::getSysHeapAllocator(), &buildCtx.imported))
+			if (!imp.importFromFile (params.import_name, buildCtx.vtxLayout, gos::get_sys_heap_allocator(), &buildCtx.imported))
 			{
 				logger->log (eTextColor::red, "error importing model form %s\n", params.import_name);
 				return false;        
@@ -214,7 +214,7 @@ bool Builder_model3d::Syntax1::build_exe (DBContext &ctx, bool doCreateAnAssetFi
 
 		case eWhatToBuild::skeleton:
 			{
-				if (skeleton::isValid(buildCtx.imported.skeleton))
+				if (skeleton::is_valid(buildCtx.imported.skeleton))
 				{
 					if (!priv_build_skeleton(ctx, doCreateAnAssetFile, out_result))
 						return false;
@@ -297,7 +297,7 @@ bool Builder_model3d::Syntax1::build_exe (DBContext &ctx, bool doCreateAnAssetFi
 					assetFile.begin (localAllocator);
 
 					//skeleton
-					if (skeleton_assetUID.isValid())
+					if (skeleton_assetUID.is_valid())
 						assetFile.skeleton_set (skeleton_assetUID);
 
 					//shapes
@@ -372,10 +372,10 @@ bool Builder_model3d::Syntax1::priv_build_shape (DBContext &ctx, bool doCreateAn
 		
 		const u32 i = buildCtx.iToBuild;
 		const u32 n = shape::serialize (&buildCtx.imported.shapeList[i], NULL, 0);
-		u8 *p = GOSALLOCT(u8*, gos::getScrapAllocator(), n);
+		u8 *p = GOSALLOCT(u8*, gos::get_scrap_allocator(), n);
 		shape::serialize (&buildCtx.imported.shapeList[i], p, n);
-		fs::fileSaveBuffer (filenameDST, p, n);
-		GOSFREE(gos::getScrapAllocator(), p);
+		fs::file_save_buffer (filenameDST, p, n);
+		GOSFREE(gos::get_scrap_allocator(), p);
 	}
 
 	return true;
@@ -416,10 +416,10 @@ bool Builder_model3d::Syntax1::priv_build_skeleton (DBContext &ctx, bool doCreat
 		signature_manufacture_fullFilename (ctx, out__skeleton_result->signatureUID, filenameDST, sizeof(filenameDST));
 		
 		const u32 n = skeleton::serialize (buildCtx.imported.skeleton, NULL, 0);
-		u8 *p = GOSALLOCT(u8*, gos::getScrapAllocator(), n);
+		u8 *p = GOSALLOCT(u8*, gos::get_scrap_allocator(), n);
 		skeleton::serialize (buildCtx.imported.skeleton, p, n);
-		fs::fileSaveBuffer (filenameDST, p, n);
-		GOSFREE(gos::getScrapAllocator(), p);
+		fs::file_save_buffer (filenameDST, p, n);
+		GOSFREE(gos::get_scrap_allocator(), p);
 	}
 
 	return true;
@@ -440,7 +440,7 @@ bool Builder_model3d::Syntax1::priv_build_texture (DBContext &ctx, bool doCreate
 	listof_texture_rtName.append (texture_rtName);
 
 	//Creo una stringa che simula la ini-file di una texture
-	gos::UTF8String def(gos::getScrapAllocator(), 1024);
+	gos::UTF8String def(gos::get_scrap_allocator(), 1024);
 	def << "@tex2D: " << texture_rtName << "\n"
 		<< "{\n";
 
@@ -471,7 +471,7 @@ bool Builder_model3d::Syntax1::priv_build_texture (DBContext &ctx, bool doCreate
 
 	//creo e parso l'inifile derivante dalla stringa
 	gos::IniFile temp_iniFile;
-	temp_iniFile.setup (gos::getScrapAllocator());
+	temp_iniFile.setup (gos::get_scrap_allocator());
 	temp_iniFile.parseFromMemory (def.getBuffer(), def.lengthInByte());
 	const gos::IniFileSection *temp_section = temp_iniFile.getSubsectionByIndex(0);
 	assert (NULL != temp_section);
@@ -525,7 +525,7 @@ bool Builder_model3d::Syntax1::priv_build_material (DBContext &ctx, bool doCreat
 
 	//Creo una stringa che simula la ini-file di un normale materialPBR
 	const Importer_glb::Result::sMaterial *mat = &buildCtx.imported.material_list[buildCtx.iToBuild];
-	gos::UTF8String def(gos::getScrapAllocator(), 1024);
+	gos::UTF8String def(gos::get_scrap_allocator(), 1024);
 	def << "@materialPBR: " << material_rtName << "\n"
 		<< "{\n"
 			<< "diffuse_col_RGBA_HDR: " << mat->diffuse_col_RGBA_HDR[0] << ", " << mat->diffuse_col_RGBA_HDR[1] << ", " << mat->diffuse_col_RGBA_HDR[2] << ", " << mat->diffuse_col_RGBA_HDR[3] << "\n"
@@ -535,7 +535,7 @@ bool Builder_model3d::Syntax1::priv_build_material (DBContext &ctx, bool doCreat
 		u32 tex_index = mat->diffuse_texture_index;
 		if (u32MAX != tex_index)
 		{
-			if (!listof_texture_assetUID(tex_index).isInvalid())
+			if (!listof_texture_assetUID(tex_index).is_invalid())
 			{
 				def << "diffuse_texture: " <<  listof_texture_rtName(tex_index) << "\n";
 			}
@@ -544,7 +544,7 @@ bool Builder_model3d::Syntax1::priv_build_material (DBContext &ctx, bool doCreat
 		tex_index = mat->normal_texture_index;
 		if (u32MAX != tex_index)
 		{
-			if (!listof_texture_assetUID(tex_index).isInvalid())
+			if (!listof_texture_assetUID(tex_index).is_invalid())
 			{
 				def << "normal_texture: " <<  listof_texture_rtName(tex_index) << "\n";
 			}
@@ -555,7 +555,7 @@ bool Builder_model3d::Syntax1::priv_build_material (DBContext &ctx, bool doCreat
 
 	//creo e parso l'inifile derivante dalla stringa
 	gos::IniFile temp_iniFile;
-	temp_iniFile.setup (gos::getScrapAllocator());
+	temp_iniFile.setup (gos::get_scrap_allocator());
 	temp_iniFile.parseFromMemory (def.getBuffer(), def.lengthInByte());
 	const gos::IniFileSection *temp_section = temp_iniFile.getSubsectionByIndex(0);
 	assert (NULL != temp_section);
@@ -713,7 +713,7 @@ void Builder_model3d::Syntax1::priv_print_report(const char *filenameDST) const
 
 	char s[1024];
 	sprintf_s (s, sizeof(s), "%s.%s.txt", filenameDST, glb_rtname);
-	fs::fileSaveBuffer (s, out.getBuffer(), out.lengthInByte());
+	fs::file_save_buffer (s, out.getBuffer(), out.lengthInByte());
 }	
 
 //************************************

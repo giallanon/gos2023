@@ -85,10 +85,6 @@ namespace gos
 			bool 	rounded_corner__is_bottom_left() const		{ return rounded_corner_mask.isBitSet(FLAG__ROUNDED_CORNER_BOTTOM_LEFT); }
 			bool 	rounded_corner__is_bottom_right() const		{ return rounded_corner_mask.isBitSet(FLAG__ROUNDED_CORNER_BOTTOM_RIGHT); }
 
-
-
-
-
 		public:
 			ColorU32	bg_color;
 			u8			corner_radius;	//un radius > 0 ha senso solo se c'e' almeno un rounded_corner impostato

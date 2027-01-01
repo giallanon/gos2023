@@ -25,7 +25,7 @@ bool split_original_image()
 	//checker_v1.gosimage e' la texture creata in precedenza con il metodo
 	//del vtx e pxl shader.
 	//La carico e salvo le sue mip-map in file separati
-	gos::Allocator *allocator = gos::getScrapAllocator();
+	gos::Allocator *allocator = gos::get_scrap_allocator();
 
 
 	char s[1024];
@@ -49,9 +49,9 @@ bool split_original_image()
 
 			sprintf_s (s, sizeof(s), "@w/checker_v1__%02d__%02d.buffer", i, mip);
 			gos::File f;
-			fs::fileOpenForW (&f, s);
-			fs::fileWrite (f, tex_data.textureData, tex_data.compressed_sizeInByteOfTextureData);
-			fs::fileClose(f);
+			fs::file_open_forW (&f, s);
+			fs::file_write (f, tex_data.textureData, tex_data.compressed_sizeInByteOfTextureData);
+			fs::file_close(f);
 		}
 	}
 
@@ -69,9 +69,9 @@ bool compile_shader(gos::GPU *gpu)
 	char src[1024];
 	char dst[1024];
 	sprintf_s (s, sizeof(s), "@w/shader1.comp.shader");
-	fs::resolvePath(s, src, sizeof(src));
+	fs::resolve_path(s, src, sizeof(src));
 	sprintf_s (s, sizeof(s), "@w/shader1.comp.shader.spv");
-	fs::resolvePath(s, dst, sizeof(dst));
+	fs::resolve_path(s, dst, sizeof(dst));
 
 	//creo la versione ottimizzata e la versione con le debug-info. Quest'ultima
 	//serve per esempio alle pipeline_def per recuperare i nomi e il formato dei descrittori
@@ -130,7 +130,7 @@ bool create_pipe (gos::GPU *gpu, Data *data)
 		.addPool_uniformBuffer()
 		.addPool_storageBuffer()
 		.end();
-	if (data->handle_descrPool.isInvalid())
+	if (data->handle_descrPool.is_invalid())
 	{
 		gos::logger::err ("can't create decripto pool\n");
 		return false;

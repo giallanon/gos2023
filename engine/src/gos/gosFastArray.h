@@ -26,7 +26,7 @@ namespace gos
 						~FastArray()																	                { unsetup (); }
 
 						//======================================= memory
-		void			setupWithBase (void *startingBlock, u32 sizeOfStartingBlock, Allocator *backingallocator)       { memBlock.setupWithBase (startingBlock, sizeOfStartingBlock, backingallocator); nallocati=sizeOfStartingBlock/sizeof(T); }
+		void			setup_with_base (void *startingBlock, u32 sizeOfStartingBlock, Allocator *backingallocator)       { memBlock.setup_with_base (startingBlock, sizeOfStartingBlock, backingallocator); nallocati=sizeOfStartingBlock/sizeof(T); }
 		void			setup (Allocator *backingallocator, u32 preallocNumElem=0)                                      { memBlock.setup (backingallocator, preallocNumElem*sizeof(T)); nallocati=preallocNumElem; }
 		void			unsetup ()																						{ memBlock.unsetup(); nElem = nallocati = 0; }
 		void			prealloc (u32 n)																				{ _grow (n); }
@@ -66,7 +66,7 @@ namespace gos
 
 							gos::utils::bufferWriteU32 (mem, nElem);
 							if (nElem)
-								memcpy (&mem[4], memBlock._getPointer(0), sizeof(T) * nElem);
+								memcpy (&mem[4], memBlock._get_pointer(0), sizeof(T) * nElem);
 								
 							return needed;
 						}
@@ -97,8 +97,8 @@ namespace gos
 						//======================================= get / set
 		T&				append (const T& t)																				{ T *ret = _insert(nElem);  (*ret)=t; return *ret; }
 		T&				operator[] (u32 i)																				{ return *_insert(i); }
-		T&				getElem (u32 i) const																			{ assert(i<nElem);	return * reinterpret_cast<T*>(memBlock._getPointer(i *sizeof(T))); }
-		const T&		queryElem(u32 i) const																			{ assert(i < nElem);	return * reinterpret_cast<T*>(memBlock._getPointer(i * sizeof(T))); }
+		T&				getElem (u32 i) const																			{ assert(i<nElem);	return * reinterpret_cast<T*>(memBlock._get_pointer(i *sizeof(T))); }
+		const T&		queryElem(u32 i) const																			{ assert(i < nElem);	return * reinterpret_cast<T*>(memBlock._get_pointer(i * sizeof(T))); }
 		const T&		operator() (u32 i)	const																		{ return queryElem(i); }
 		T&				insertAt (u32 i, const T& t)
 						{
@@ -114,14 +114,14 @@ namespace gos
 						}
 
 						//======================================= copy
-		void			copyFrom (const FastArray<T> &source)
+		void			copy_from (const FastArray<T> &source)
 						{
 							if (source.nElem)
 							{
 #ifdef _DEBUG
-								assert( memBlock.copyFrom (source.memBlock, 0, source.nElem * sizeof(T), 0, true) );
+								assert( memBlock.copy_from (source.memBlock, 0, source.nElem * sizeof(T), 0, true) );
 #else
-								memBlock.copyFrom (source.memBlock, 0, source.nElem * sizeof(T), 0, true);
+								memBlock.copy_from (source.memBlock, 0, source.nElem * sizeof(T), 0, true);
 #endif
 							}
 							nElem = source.nElem;
@@ -139,7 +139,7 @@ namespace gos
 							if (iFrom == iTo)
 								return;
 
-							u8 *p = memBlock._getPointer(0);
+							u8 *p = memBlock._get_pointer(0);
 							iFrom *= sizeof(T);
 							iTo *= sizeof(T);
 							u8	swap[sizeof(T)];
@@ -166,7 +166,7 @@ namespace gos
 							u32 nElementiDaMuovere = nElem-iFrom;
 							if (nElementiDaMuovere>0)
 							{
-								u8 *pt = memBlock._getPointer(0);
+								u8 *pt = memBlock._get_pointer(0);
 								memcpy (&pt[iFrom * sizeof(T)], &pt[(iFrom+iHowMany) * sizeof(T)], nElementiDaMuovere * sizeof(T));
 							}
 						}
@@ -176,7 +176,7 @@ namespace gos
 							assert (i1<nElem && i2<nElem);
 							if (i1==i2)
 								return;
-							u8 *p = memBlock._getPointer(0);
+							u8 *p = memBlock._get_pointer(0);
 							i1 *= sizeof(T);
 							i2 *= sizeof(T);
 							u8	swap[sizeof(T)];
@@ -193,7 +193,7 @@ namespace gos
 							--nElem;
 							if (i < nElem)
 							{
-								u8 *p = memBlock._getPointer(0);
+								u8 *p = memBlock._get_pointer(0);
 								memcpy (&p[i * sizeof(T)], &p[nElem * sizeof(T)], sizeof(T));
 							}
 						}
@@ -229,7 +229,7 @@ namespace gos
 						{
 							assert (aPartireDa<nElem && diQuanto>0);
 							_grow (nElem+diQuanto);
-							u8 *pt = memBlock._getPointer(0);
+							u8 *pt = memBlock._get_pointer(0);
 							u32 nElementiDaMuovere = nElem-aPartireDa;
 							memmove (&(pt[(aPartireDa+diQuanto) * sizeof(T)]), &(pt[aPartireDa * sizeof(T)]), sizeof(T)*nElementiDaMuovere);
 							nElem += diQuanto;
@@ -239,7 +239,7 @@ namespace gos
 		void			shiftaIndietro (u32 aPartireDa, u32 diQuanto)
 						{
 							assert (aPartireDa<nElem && aPartireDa>0 && diQuanto>0 && diQuanto<=aPartireDa);
-							u8 *p = memBlock._getPointer(0);
+							u8 *p = memBlock._get_pointer(0);
 							u32 nElementiDaMuovere = nElem-aPartireDa;
 							memcpy (&(p[(aPartireDa-diQuanto) * sizeof(T)]), &(p[aPartireDa * sizeof(T)]), sizeof(T)*nElementiDaMuovere);
 							nElem -= diQuanto;
@@ -259,11 +259,11 @@ namespace gos
 								--n;
 								bEsci = true;
 								u32 ct = 0;
-								const T *t1 = reinterpret_cast<const T*>(memBlock._getPointer(ct));
+								const T *t1 = reinterpret_cast<const T*>(memBlock._get_pointer(ct));
 								for (u32 i=0; i<n; i++)
 								{
 									ct+=sizeof(T);
-									const T *t2 = reinterpret_cast<const T*>(memBlock._getPointer(ct));
+									const T *t2 = reinterpret_cast<const T*>(memBlock._get_pointer(ct));
 									if (cmpFn(*t1, *t2))
 									{
 										bEsci = false;
@@ -276,11 +276,11 @@ namespace gos
 
 						//===================== query
 		u32				get_num()	const										{ return nElem; }
-		u32				getNAllocatedElem() const								{ assert (nallocati*sizeof(T) <= memBlock.getTotalSizeAllocated()); return nallocati; }
+		u32				getNAllocatedElem() const								{ assert (nallocati*sizeof(T) <= memBlock.get_total_size_allocated()); return nallocati; }
 		Allocator*      get_allocator() const									{ return memBlock.get_allocator(); }
-		const void*		_queryPointer () const									{ return memBlock._getPointer(0); }
-		const T*        _queryTypedPointer () const								{ return reinterpret_cast<const T*>(memBlock._getPointer(0)); }
-		T*              _getTypedPointer () 								    { return reinterpret_cast<T*>(memBlock._getPointer(0)); }
+		const void*		_queryPointer () const									{ return memBlock._get_pointer(0); }
+		const T*        _queryTypedPointer () const								{ return reinterpret_cast<const T*>(memBlock._get_pointer(0)); }
+		T*              _getTypedPointer () 								    { return reinterpret_cast<T*>(memBlock._get_pointer(0)); }
 
 	private:
 		void			_grow (u32 nuovoNumMaxDiElementi)
@@ -289,9 +289,9 @@ namespace gos
 								return;
 							nallocati = nuovoNumMaxDiElementi;
 #ifdef _DEBUG
-							assert(memBlock.growUpTo (nuovoNumMaxDiElementi * sizeof(T)));
+							assert(memBlock.grow_up_to (nuovoNumMaxDiElementi * sizeof(T)));
 #else
-							memBlock.growUpTo (nuovoNumMaxDiElementi * sizeof(T));
+							memBlock.grow_up_to (nuovoNumMaxDiElementi * sizeof(T));
 #endif
 						}
 
@@ -304,9 +304,9 @@ namespace gos
 							if (atPos >= nElem)
 								nElem = atPos+1;
 #ifdef _DEBUG
-							debugArray = (T*)memBlock._getPointer(0);
+							debugArray = (T*)memBlock._get_pointer(0);
 #endif
-							return reinterpret_cast<T*>(memBlock._getPointer((atPos) * sizeof(T)));
+							return reinterpret_cast<T*>(memBlock._get_pointer((atPos) * sizeof(T)));
 						}
 
 	private:

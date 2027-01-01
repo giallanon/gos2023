@@ -170,7 +170,7 @@ eDataFormat glTFImporter::sAccessors::toVtxLayoutFmt() const
  *************************************************************************************************************************************/
 glTFImporter::glTFImporter()
 {
-	localAllocator = gos::getScrapAllocator();
+	localAllocator = gos::get_scrap_allocator();
 	json = NULL;
 	bin = NULL;
 	rootBone.reset();
@@ -376,7 +376,7 @@ bool glTFImporter::priv_parseMesh (const gos::IniFileSection *sec)
 			const u32 numElemPerTupla = vtxLayoutR.getNumElem();
 			FastArray<u16> faceList;
 			{
-				faceList.setup (gos::getScrapAllocator(), numIdx * numElemPerTupla);
+				faceList.setup (gos::get_scrap_allocator(), numIdx * numElemPerTupla);
 				for (u32 i=0; i<numIdx; i++)
 				{
 					const u16 idx = idxBuffer[i];
@@ -682,7 +682,7 @@ void glTFImporter::priv_applySkeleton (Bone *me)
 bool glTFImporter::importFromFile (const char *filename, const VtxLayout &desiredLayout, gos::Allocator *shapeAllocator, gos::ShapeList &out_shapeList)
 {
 	u32 fsize;
-	u8 *buffer = fs::fileLoadInMemory (localAllocator, filename, &fsize);
+	u8 *buffer = fs::file_load_in_memory (localAllocator, filename, &fsize);
 	if (NULL == buffer)
 	{
 		logger::verbose ("glTFImporter::importFromFile(%s) => file not found\n", filename);
@@ -698,7 +698,7 @@ bool glTFImporter::importFromFile (const char *filename, const VtxLayout &desire
 bool glTFImporter::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const VtxLayout &desiredLayout, gos::Allocator *shapeAllocator, gos::ShapeList &out_shapeList)
 {
 	priv_free();
-	timeStarted_msec = gos::getTimeSinceStart_msec();
+	timeStarted_msec = gos::get_time_since_start_msec();
 
 
 	shapeOut.shapeAllocator = shapeAllocator;
@@ -768,9 +768,9 @@ bool glTFImporter::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 #ifdef _DEBUG
 	{
 		gos::File hFile;
-		fs::fileOpenForW (&hFile, "@w/debug_imported_glTF.json");
-		fs::fileWrite (hFile, json, jsonChunkLen);
-		fs::fileClose (hFile);
+		fs::file_open_forW (&hFile, "@w/debug_imported_glTF.json");
+		fs::file_write (hFile, json, jsonChunkLen);
+		fs::file_close (hFile);
 	}
 #endif
 
@@ -911,7 +911,7 @@ bool glTFImporter::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 
 
 #ifdef GOS__glTF_VERBOSE
-	const f32 timeElapsed_msec = static_cast<f32>(gos::getTimeSinceStart_msec() - timeStarted_msec);
+	const f32 timeElapsed_msec = static_cast<f32>(gos::get_time_since_start_msec() - timeStarted_msec);
 	gos::logger::verbose ("shape::glTFImporter() => time elapsed %.1f s\n\n", timeElapsed_msec / 1000.0f);
 
 	priv_printStatistics();

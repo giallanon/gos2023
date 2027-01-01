@@ -26,11 +26,11 @@ bool Builder_pipe::priv_extractParams ()
     params.zbuffer_format = eImageFormat::_DEPTH_BEST;
     params.zbuffer_cmpFn = eZFunc::LESS;
 
-	params.vtxshader_assetUID.setInvalid();
-	params.vtxshader_signatureUID.setInvalid();
+	params.vtxshader_assetUID.set_invalid();
+	params.vtxshader_signatureUID.set_invalid();
 
-	params.pxlshader_assetUID.setInvalid();
-	params.pxlshader_signatureUID.setInvalid();
+	params.pxlshader_assetUID.set_invalid();
+	params.pxlshader_signatureUID.set_invalid();
 
 	params.alphablend_enabled = 0;
 	params.alphablend_col_op = eBlendOp::ADD;
@@ -223,7 +223,7 @@ bool Builder_pipe::priv_extractParams ()
 //************************************
 bool Builder_pipe::build_begin (DBContext &ctx, const UniqueUIDList *listof_UID_of_known_ini_file, const char *absFilename, UID uid_of_iniFileIN, const gos::IniFileSection *secIN)
 {
-    assert (ctx.isValid());
+    assert (ctx.is_valid());
     assert (NULL != secIN);
 	uid_of_iniFile = uid_of_iniFileIN;
 	sec = secIN;
@@ -294,13 +294,13 @@ bool Builder_pipe::priv_do_create_assetFile (DBContext &ctx, UID signatureUID, c
     //il vtx/pxl shader esistono gia' e sono gia' stati compilati.
     //A me pero' serve la versione con le debug info
     char s[1024];
-    if (params.vtxshader_assetUID.isValid())
+    if (params.vtxshader_assetUID.is_valid())
     {
         signature_manufacture_fullFilename (ctx, params.vtxshader_signatureUID, s, sizeof(s));
         strcat_s (s, sizeof(s), "d");
 
         u32 fsize = 0;
-        u8 *buffer = fs::fileLoadInMemory (gos::getScrapAllocator(), s, &fsize);
+        u8 *buffer = fs::file_load_in_memory (gos::get_scrap_allocator(), s, &fsize);
         if (NULL == buffer)
         {
             logger::err ("Builder_pipe::priv_do_create_assetFile => can't read file %s\n", s);
@@ -314,13 +314,13 @@ bool Builder_pipe::priv_do_create_assetFile (DBContext &ctx, UID signatureUID, c
         GOSFREE_SCRAP(buffer);
     }
 
-    if (params.pxlshader_assetUID.isValid())
+    if (params.pxlshader_assetUID.is_valid())
     {
         signature_manufacture_fullFilename (ctx, params.pxlshader_signatureUID, s, sizeof(s));
         strcat_s (s, sizeof(s), "d");
 
         u32 fsize = 0;
-        u8 *buffer = fs::fileLoadInMemory (gos::getScrapAllocator(), s, &fsize);
+        u8 *buffer = fs::file_load_in_memory (gos::get_scrap_allocator(), s, &fsize);
         if (NULL == buffer)
         {
             logger::err ("Builder_pipe::priv_do_create_assetFile => can't read file %s\n", s);
@@ -344,7 +344,7 @@ bool Builder_pipe::priv_do_create_assetFile (DBContext &ctx, UID signatureUID, c
     u8 stackBuffer[2048];
     {
         gos::BufferW_linear buffer;
-        buffer.setupWithBase (stackBuffer, sizeof(stackBuffer), gos::getScrapAllocator(), eEndianess::big);
+        buffer.setup_with_base (stackBuffer, sizeof(stackBuffer), gos::get_scrap_allocator(), eEndianess::big);
 
         //magic
         buffer.writeU32 (GOS_MAGIC__ASSET_PIPELINE_DEF);
@@ -451,11 +451,11 @@ bool Builder_pipe::priv_do_create_assetFile (DBContext &ctx, UID signatureUID, c
 
             char s[1024];
             sprintf_s (s, sizeof(s), "%s.reflect", filenameDST);
-            fs::fileSaveBuffer (s, out.getBuffer(), out.lengthInByte());
+            fs::file_save_buffer (s, out.getBuffer(), out.lengthInByte());
         }
 
         //salvo il file asset
-        return fs::fileSaveBuffer (filenameDST, stackBuffer, buffer.tell());
+        return fs::file_save_buffer (filenameDST, stackBuffer, buffer.tell());
     }
 }
 

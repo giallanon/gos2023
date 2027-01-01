@@ -8,16 +8,12 @@
 namespace gos
 {
     /*********************************************************************
-    * AllocatorFixedHeap
+    * @brief 	AllocatorFixedHeap
+    *			Prende in input un blocco di memoria preallocato e non espandibile e lo gestisce come un heap, il che vuol
+    *			dire che supporta allocazioni di dimensione variabile all'interno del blocco di memoria impostato.
     *
-    *	Prende in input un blocco di memoria preallocato e non espandibile e lo gestisce come un heap, il che vuol
-    *	dire che supporta allocazioni di dimensione variabile all'interno del blocco di memoria impostato.
-    *
-    *	Il blocco da gestire va impostato usando la setup()
-    *
-    *	L'Allocator e' threadsafe oppure no, a seconda della ThreadPolicy indicata
-    *
-    */
+    *			Il blocco da gestire va impostato usando la setup()
+    *			L'Allocator e' threadsafe oppure no, a seconda della ThreadPolicy indicata */
     template <class ThreadPolicy>
     class AllocatorFixedHeap : public Allocator
     {

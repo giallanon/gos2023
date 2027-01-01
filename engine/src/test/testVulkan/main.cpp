@@ -37,7 +37,7 @@ void testWithWindow()
     if (gos::input::init())
     {
         GOSWinHandle mainWin;
-        if (gos::input::window_create (1024, 768, gos::getAppName(), &mainWin))
+        if (gos::input::window_create (1024, 768, gos::get_app_name(), &mainWin))
         {
             gos::GPU gpu;
             if (gpu.init (mainWin, false))
@@ -67,7 +67,7 @@ int main()
     init.set_log_mode (gos::sGOSInit::eLogMode::both_console_and_file);
     if (gos::init (init, "testVulkan"))
     {
-        gos::fs::addAlias ("@common_assets", "../../common_assets", eAliasPathMode::relativeToAppFolder);
+        gos::fs::add_alias ("@common_assets", "../../common_assets", eAliasPathMode::relativeToAppFolder);
 
        testWithWindow();
 

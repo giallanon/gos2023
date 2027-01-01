@@ -29,9 +29,9 @@ namespace gos
 							ColorHDR (f32 r, f32 g, f32 b)						{ set (r, g, b); }
 							ColorHDR (f32 a, f32 r, f32 g, f32 b)				{ set (a, r, g, b); }
 							ColorHDR (u32 colARGB)								{ fromU32(colARGB); }
-							ColorHDR (const char* s)							{ setFromString(s); }
+							ColorHDR (const char* s)							{ set_from_string(s); }
 
-				ColorHDR&	operator= (const char* s)							{ setFromString(s); return *this; }
+				ColorHDR&	operator= (const char* s)							{ set_from_string(s); return *this; }
 				ColorHDR&	operator= (const ColorHDR &b)						{ set (b.col.a, b.col.r, b.col.g, b.col.b); return *this; }
 				ColorHDR&	operator*= (f32 alfa)								{ col.a*=alfa; return *this; }
 				bool		operator== (const ColorHDR &b) const				{ return memcmp(col.rgba, b.col.rgba, sizeof(col.rgba))==0; }
@@ -39,7 +39,7 @@ namespace gos
 
 				void		set (f32 r, f32 g, f32 b)							{ col.a=1.0f;	col.r=r; col.g=g; col.b=b; }
 				void		set (f32 a, f32 r, f32 g, f32 b)					{ col.a=a;		col.r=r; col.g=g; col.b=b; }
-				bool		setFromString (const char* s, u32 lenOfS=u32MAX);
+				bool		set_from_string (const char* s, u32 lenOfS=u32MAX);
 				void		setU32_argb (u32 argb)								{ fromU32(argb); }
 				void		setU8_argb (u8 a, u8 r, u8 g, u8 b)					{ col.a = (f32)a / 255.0f; col.r = (f32)r / 255.0f; col.g = (f32)g / 255.0f; col.b = (f32)b / 255.0f; }
 				void		setU8_a (u8 a)										{ col.a = (f32)a / 255.0f; }

@@ -10,13 +10,13 @@ EvtList::EvtList (u32 numStartingElem)
 {
 	nMaxElem = numStartingElem;
 	nElem = 0;
-	list = GOSALLOCT (input::EventID*, gos::getSysHeapAllocator(), sizeof(input::EventID) * nMaxElem);
+	list = GOSALLOCT (input::EventID*, gos::get_sys_heap_allocator(), sizeof(input::EventID) * nMaxElem);
 }
 
 //****************************************
 EvtList::~EvtList()
 {
-	GOSFREE(gos::getSysHeapAllocator(), list);
+	GOSFREE(gos::get_sys_heap_allocator(), list);
 }
 
 //****************************************

@@ -18,7 +18,7 @@ bool FontData::setup (Allocator *allocatorIN, const char *filename, bool is_bold
 	flag.zero();
 	
 	u32 fsize;
-	u8 *font_buffer = fs::fileLoadInMemory (allocatorIN, filename, &fsize);
+	u8 *font_buffer = fs::file_load_in_memory (allocatorIN, filename, &fsize);
 	if (NULL == font_buffer)
 	{
 		logger::err ("FontData::setup => can't load file %s\n", filename);

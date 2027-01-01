@@ -299,17 +299,17 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 	const UTF8Char apiciDoppi("\"");
 	char s[512];
 	gos::UTF8String stemp;
-	stemp.set_allocator (gos::getScrapAllocator());
+	stemp.set_allocator (gos::get_scrap_allocator());
 
 	char tabs[128];
 	memset (tabs, oneTab[0], sizeof(tabs));
 	
-#define BW_WRITE_EOL						gos::fs::fileWrite (f, EOL, 2);
-#define BW_WRITE_TABS						gos::fs::fileWrite (f, tabs, tabCount);
-#define BW_WRITE_GRAFFA_OPEN				gos::fs::fileWrite (f, oneGraffaOpen, 1);
-#define BW_WRITE_GRAFFA_CLOSE				gos::fs::fileWrite (f, oneGraffaClose, 1);
-#define BW_WRITE_GRAFFA_TAB					gos::fs::fileWrite (f, oneTab, 1);
-#define BW_WRITE_SPAZIO_DUEPUNTI_SPAZIO		gos::fs::fileWrite (f, spazioDuepuntiSpazio, 3);
+#define BW_WRITE_EOL						gos::fs::file_write (f, EOL, 2);
+#define BW_WRITE_TABS						gos::fs::file_write (f, tabs, tabCount);
+#define BW_WRITE_GRAFFA_OPEN				gos::fs::file_write (f, oneGraffaOpen, 1);
+#define BW_WRITE_GRAFFA_CLOSE				gos::fs::file_write (f, oneGraffaClose, 1);
+#define BW_WRITE_GRAFFA_TAB					gos::fs::file_write (f, oneTab, 1);
+#define BW_WRITE_SPAZIO_DUEPUNTI_SPAZIO		gos::fs::file_write (f, spazioDuepuntiSpazio, 3);
 	
 	u32 nameLen = name.lengthInByte();
 	if (nameLen)
@@ -348,9 +348,9 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 						{
 							if (memcmp(identifier(index).getBuffer(), "__value", 7) == 0)
 							{
-								gos::fs::fileWrite (f, p, nameLen);
-								gos::fs::fileWrite (f, ": ", 2);
-								gos::fs::fileWrite (f, value(index).getBuffer(), value(index).lengthInByte());
+								gos::fs::file_write (f, p, nameLen);
+								gos::fs::file_write (f, ": ", 2);
+								gos::fs::file_write (f, value(index).getBuffer(), value(index).lengthInByte());
 								p = NULL;
 								break;
 							}
@@ -380,7 +380,7 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 		}
 
 		if (NULL != p)
-			gos::fs::fileWrite (f, p, nameLen);
+			gos::fs::file_write (f, p, nameLen);
 		BW_WRITE_EOL
 		BW_WRITE_TABS
 		BW_WRITE_GRAFFA_OPEN
@@ -398,12 +398,12 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 			break;
 
 		case eElem::blob:
-			gos::fs::fileWrite (f, blob(elements(i2).index).getBuffer(), blob(elements(i2).index).lengthInByte());
+			gos::fs::file_write (f, blob(elements(i2).index).getBuffer(), blob(elements(i2).index).lengthInByte());
 			break;
 
 		case eElem::comment:
 			BW_WRITE_TABS
-			gos::fs::fileWrite (f, comments(elements(i2).index).getBuffer(), comments(elements(i2).index).lengthInByte());
+			gos::fs::file_write (f, comments(elements(i2).index).getBuffer(), comments(elements(i2).index).lengthInByte());
 			BW_WRITE_EOL
 			break;
 
@@ -444,7 +444,7 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 							}
 						}
 					}
-					gos::fs::fileWrite (f, p, nameLen);
+					gos::fs::file_write (f, p, nameLen);
 				}
 				BW_WRITE_SPAZIO_DUEPUNTI_SPAZIO
 
@@ -452,12 +452,12 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 				{
 					//se value e' vuoto, salvo ""
 					char c[2] = { '\"', '\"' };
-					gos::fs::fileWrite (f, c, 2);
+					gos::fs::file_write (f, c, 2);
 				}
-				else if (-1 == value(i).findFirst(' '))
+				else if (-1 == value(i).find_first(' '))
 				{
 					//se in value non ci sono spazi, lo salvo cosi' com'e'
-					gos::fs::fileWrite (f, value(i).getBuffer(), value(i).lengthInByte());
+					gos::fs::file_write (f, value(i).getBuffer(), value(i).lengthInByte());
 				}
 				else
 				{
@@ -465,19 +465,19 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 
 					/*
 					char c[2] = { '\'', 0 };
-					if (-1 == value(i).findFirst(apiciDoppi))
+					if (-1 == value(i).find_first(apiciDoppi))
 						c[0] = '"';
-					gos::fs::fileWrite (f, c, 1);
-					gos::fs::fileWrite (f, value(i).getBuffer(), value(i).lengthInByte());
-					gos::fs::fileWrite (f, c, 1);
+					gos::fs::file_write (f, c, 1);
+					gos::fs::file_write (f, value(i).getBuffer(), value(i).lengthInByte());
+					gos::fs::file_write (f, c, 1);
 					*/
 
 					value(i).escapeTo (&stemp);
 
 					const char c[2] = { '\"', 0 };
-					gos::fs::fileWrite (f, c, 1);
-					gos::fs::fileWrite (f, stemp.getBuffer(), stemp.lengthInByte());
-					gos::fs::fileWrite (f, c, 1);
+					gos::fs::file_write (f, c, 1);
+					gos::fs::file_write (f, stemp.getBuffer(), stemp.lengthInByte());
+					gos::fs::file_write (f, c, 1);
 					
 				}
 				BW_WRITE_EOL
@@ -489,7 +489,7 @@ void IniFileSection::save (gos::File &f, u32 tabCount, u32 level) const
 
 	if (name.lengthInByte())
 	{
-		gos::fs::fileWrite (f, tabs, tabCount-1);
+		gos::fs::file_write (f, tabs, tabCount-1);
 		BW_WRITE_GRAFFA_CLOSE
 		BW_WRITE_EOL
 		
@@ -767,7 +767,7 @@ IniFileSection* IniFileSection::getOrCreateSubsection (const char *name)
 void IniFileSection::priv_toJSon_writeIdentifierValue (u32 i, BufferLinear &buffer, u32 &ct) const
 {
 	UTF8String temp;
-	temp.set_allocator (gos::getScrapAllocator());
+	temp.set_allocator (gos::get_scrap_allocator());
 	value(i).escapeTo (&temp);
 
 	char c;
@@ -795,7 +795,7 @@ void IniFileSection::toJSon (BufferLinear &buffer, u32 &ct) const
 		totalLen += 3 + gos::string::utf8::calcEscapedSeqLength (value(i).getBuffer(), value(i).lengthInByte());		// "value",
 	}
 
-	buffer.growUpTo (ct + totalLen);
+	buffer.grow_up_to (ct + totalLen);
 
 	char c;
 	

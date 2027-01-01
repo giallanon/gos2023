@@ -60,6 +60,10 @@ void gui::internal_input_enable(bool b)																		{ theGUI.input_enable(b
 void gui::internal_input_disable()																			{ theGUI.input_disable(); }
 void gui::internal_input_toggle()																			{ theGUI.input_toggle(); }
 
+void gui::text_render__single_line (FontData *fd, u8 font_size, const char *strIN, RCharList *out, gos::BBox2 *out_bbox)
+{
+	theGUI.text_render__single_line (fd, font_size, strIN, out, out_bbox);
+}
 
 #ifdef _DEBUG
 bool gui::debug__checkIsInToBeResolvedList (GUIHandle h)													{ return theGUI.debug__checkIsInToBeResolvedList(h); }

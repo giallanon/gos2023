@@ -40,7 +40,7 @@ VkEx5MarchingSquare::VtxHelper2::VtxHelper2 (gos::Allocator *allocatorIN, const 
     //mi serve una mappa per tenere traccia dei vtx gia' creati
     //Data un punto (x,y) in [map], voglio potermi riferire a (x), (x-1, y) e (x+1,y) per i vtx a sx e dx del punto
     //e, allo stesso modo, voglio usare (y), (y-1) e (y+1)
-    existingVtx = GOSALLOCT(u16*, gos::getScrapAllocator(), (worldDimX*2+1) * (worldDimY*2+1) * sizeof(u16));
+    existingVtx = GOSALLOCT(u16*, gos::get_scrap_allocator(), (worldDimX*2+1) * (worldDimY*2+1) * sizeof(u16));
     memset (existingVtx, 0xff, (worldDimX*2+1) * (worldDimY*2+1) * sizeof(u16));
 }
 
@@ -167,7 +167,7 @@ u32 VkEx5MarchingSquare::priv_findEdgeWithVtx (const gos::FastArray<sEdge> *list
  */
 void VkEx5MarchingSquare::algo2 (const Map &map, SimpleLineRenderer &line)
 {
-    VtxHelper2 helper (gos::getScrapAllocator(), map);
+    VtxHelper2 helper (gos::get_scrap_allocator(), map);
 
     //marching square
 #define ADD(vtxPlacement1, vtxPlacement2)\
@@ -258,7 +258,7 @@ void VkEx5MarchingSquare::algo2 (const Map &map, SimpleLineRenderer &line)
     }
 
     //cerco di separare le linee
-    FastArray<sEdge> aLine (gos::getSysHeapAllocator(), helper.edgeList.get_num());
+    FastArray<sEdge> aLine (gos::get_sys_heap_allocator(), helper.edgeList.get_num());
 
     FastArray<sEdge> *listSRC = &helper.edgeList;
     FastArray<sEdge> *listDST = &aLine;
@@ -338,7 +338,7 @@ void VkEx5MarchingSquare::priv_smoothLine (SimpleLineRenderer &line, const VtxHe
 
     //lista dei vtx della linea
     const u32 N_MAX_POINTS = edgeList.get_num()+4;
-    vec3f *pointIN = GOSALLOCT(vec3f*, gos::getScrapAllocator(), sizeof(vec3f) * N_MAX_POINTS);
+    vec3f *pointIN = GOSALLOCT(vec3f*, gos::get_scrap_allocator(), sizeof(vec3f) * N_MAX_POINTS);
     u32 nPoint = 0;
     for (u32 i=0; i<edgeList.get_num(); i++)
         pointIN[nPoint++] = helper.vtxList( edgeList(i).i0 );
@@ -361,7 +361,7 @@ void VkEx5MarchingSquare::priv_smoothLine (SimpleLineRenderer &line, const VtxHe
 
         
     //https://www.codeproject.com/Articles/1093960/2D-Polyline-Vertex-Smoothing
-    vec3f *pointOUT = GOSALLOCT(vec3f*, gos::getScrapAllocator(), sizeof(vec3f) * (nPoint * (SMOOTH_LEVEL+1)));
+    vec3f *pointOUT = GOSALLOCT(vec3f*, gos::get_scrap_allocator(), sizeof(vec3f) * (nPoint * (SMOOTH_LEVEL+1)));
 
     u32 nPointOUT = 0;
     for (u32 i=0; i<nPoint; i++)
@@ -421,7 +421,7 @@ void VkEx5MarchingSquare::priv_smoothLine (SimpleLineRenderer &line, const VtxHe
 
     
     
-    GOSFREE(gos::getScrapAllocator(), pointIN);
-    GOSFREE(gos::getScrapAllocator(), pointOUT);
+    GOSFREE(gos::get_scrap_allocator(), pointIN);
+    GOSFREE(gos::get_scrap_allocator(), pointOUT);
 }
 

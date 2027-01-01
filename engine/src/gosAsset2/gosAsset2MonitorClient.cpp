@@ -7,7 +7,7 @@ using namespace gos::asset2;
 //************************************ 
 MonitorClient::MonitorClient()
 {
-	localAllocator = gos::getSysHeapAllocator();
+	localAllocator = gos::get_sys_heap_allocator();
 	channel = NULL;
 	protocol = NULL;
 	bufferR.setup (localAllocator, 1024);
@@ -36,7 +36,7 @@ bool MonitorClient::connect()
 
 	gos::Socket sok;
 	socket::init (&sok);
-	eSocketError err = socket::openAsTCPClient (&sok, "127.0.0.1", Monitor::TCP_PORT);
+	eSocketError err = socket::open_as_TCP_client (&sok, "127.0.0.1", Monitor::TCP_PORT);
 	if (eSocketError::none != err)
 	{
 		logger::err ("error connecting to Monitor Server: %s\n", utils::enumToString(err));
@@ -85,7 +85,7 @@ bool MonitorClient::read(asset2::UID *out__UID)
 		return false;
 	}
 
-	const u8 *p = bufferR._getPointer(0);
+	const u8 *p = bufferR._get_pointer(0);
 	const u8 op = p[0];
 	switch (op)
 	{

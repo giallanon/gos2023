@@ -101,7 +101,7 @@ namespace gos
 							//================================================ query
 		u32					lengthInByte() const																{ return curSize; }
 		const char*			getBuffer() const																	{ return buffer; }
-		i32					findFirst (const gos::UTF8Char &ch, u32 startIndex = 0) const;
+		i32					find_first (const gos::UTF8Char &ch, u32 startIndex = 0) const;
 		bool				isEqualTo (const UTF8String &b, bool bCaseSensitive) const;
 		bool				isEqualTo (const char* b, bool bCaseSensitive) const;
 		bool				isEqualToWithLen (const UTF8String &b, u32 lenInBytes, bool bCaseSensitive) const;

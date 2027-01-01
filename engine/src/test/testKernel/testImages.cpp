@@ -92,7 +92,7 @@ namespace test1
 
     int run()
     {
-        gos::Allocator *localAllocator = gos::getSysHeapAllocator();
+        gos::Allocator *localAllocator = gos::get_sys_heap_allocator();
         OneElem *buffer1 = GOSALLOCT(OneElem*, localAllocator, sizeof(OneElem) * BUFF1_ROWS * BUFF1_COLS);
         OneElem *buffer2 = GOSALLOCT(OneElem*, localAllocator, sizeof(OneElem) * BUFF2_ROWS * BUFF2_COLS);
 

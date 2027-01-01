@@ -131,7 +131,7 @@ void Engine::res2__release (res2::ResHandle handle)
 
 			//rimuovo UID dalla lista degli asset/signature noti
 			bool bIsAnAsset = false;
-			if (descr->UID.isValid())
+			if (descr->UID.is_valid())
 			{
 				if (descr->UID.isAnAsset())	
 				{
@@ -213,7 +213,7 @@ bool Engine::res2__get_or_schedule_load (res2::ResDescr *descr, u32 timeout_msec
 			//schedulo il load di me stesso se necessario
 			//Incremento il ref count perche' sto passando la risorsa al loader-thread e questo garantisce che 
 			//la risorsa non verra' eliminata da eventuali release()
-			if (descr->UID.isValid() && descr->UID.isASignature())
+			if (descr->UID.is_valid() && descr->UID.isASignature())
 			{
 				if (res2::eStatus::unloaded == descr->status)
 				{
@@ -260,8 +260,8 @@ bool Engine::res2__get_or_schedule_load (res2::ResDescr *descr, u32 timeout_msec
 	//se richiesto, attendo per un po' nella speranza di vedere l'asset "ready"
 	if (timeout_msec > 0 && res2::eStatus::error != descr->status)
 	{
-		u64 time_to_exit_msec = gos::getTimeSinceStart_msec() + timeout_msec;
-		while (gos::getTimeSinceStart_msec() < time_to_exit_msec)
+		u64 time_to_exit_msec = gos::get_time_since_start_msec() + timeout_msec;
+		while (gos::get_time_since_start_msec() < time_to_exit_msec)
 		{
 			res2__flushLoaderThreadMsg();
 			if (res2::is_ready(descr))

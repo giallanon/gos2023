@@ -13,7 +13,7 @@ bool BigFile::create (const char *filename, u32 chunk_sizeIN, u32 num_chunk)
 	gos::err::clear();
 
 	gos::File f;
-	if (!fs::fileOpenForW (&f, filename))
+	if (!fs::file_open_forW (&f, filename))
 	{
 		logger::err ("can't create file %s\n", filename);
 		return false;
@@ -35,22 +35,22 @@ bool BigFile::create (const char *filename, u32 chunk_sizeIN, u32 num_chunk)
 
 		assert (ct <= SIZE_OF_HEADER);
 		assert (ct <= sizeof(buffer));
-		fs::fileWrite (f, buffer, SIZE_OF_HEADER);
+		fs::file_write (f, buffer, SIZE_OF_HEADER);
 	}
 
 	//scrivo i chunk
 	{
-		u8 *buffer = GOSALLOCT(u8*, gos::getScrapAllocator(), chunk_size);
+		u8 *buffer = GOSALLOCT(u8*, gos::get_scrap_allocator(), chunk_size);
 		memset (buffer, 0, chunk_size);
 		for (u32 i=0; i<num_chunk; i++)
-			fs::fileWrite (f, buffer, chunk_size);
-		GOSFREE(gos::getScrapAllocator(), buffer);
+			fs::file_write (f, buffer, chunk_size);
+		GOSFREE(gos::get_scrap_allocator(), buffer);
 	}
 
-	fs::fileClose(f);
+	fs::file_close(f);
 
 	//fine
-	return !err::anyError();
+	return !err::any_error();
 }
 
 
@@ -67,7 +67,7 @@ void BigFile::priv__free()
 		return;
 
 	save_all_updated_chunk ();
-	fs::fileClose(hFile);
+	fs::file_close(hFile);
 
 	if (NULL != cached_chunk_list)
 		GOSFREE_AND_NULL(localAllocator, cached_chunk_list);
@@ -84,14 +84,14 @@ bool BigFile::priv__open (gos::Allocator *allocator, const char *filename)
 {
 	priv__free();
 
-	fs::extractFileNameWithExt (filename, debug_only_fname, sizeof(debug_only_fname));
+	fs::extract_filename_with_ext (filename, debug_only_fname, sizeof(debug_only_fname));
 
-	if (!fs::fileExists(filename))
+	if (!fs::file_exists(filename))
 	{
 		logger::err ("BigFile => can't open %s\n", filename);
 		return false;
 	}
-	if (!fs::fileOpenForRW (&hFile, filename))
+	if (!fs::file_open_forRW (&hFile, filename))
 	{
 		logger::err ("BigFile => can't open %s\n", filename);
 		return false;
@@ -99,11 +99,11 @@ bool BigFile::priv__open (gos::Allocator *allocator, const char *filename)
 
 
 	//header
-	GOS_DEBUG_ASSERT( fs::fileSeek (hFile, 0, eSeek::start) );
+	GOS_DEBUG_ASSERT( fs::file_seek (hFile, 0, eSeek::start) );
 	{
 		u8 buffer[SIZE_OF_HEADER];
 		memset (buffer, 0, sizeof(buffer));
-		fs::fileRead (hFile, buffer, SIZE_OF_HEADER);
+		fs::file_read (hFile, buffer, SIZE_OF_HEADER);
 
 		u32 ct = 0;
 		u32 ver = utils::bufferReadU32 (&buffer[ct]);
@@ -111,7 +111,7 @@ bool BigFile::priv__open (gos::Allocator *allocator, const char *filename)
 		if (!magic::signatureMatch(ver, BigFile::VERSION) || !magic::versionMatch(ver, BigFile::VERSION))
 		{
 			logger::err ("Invalid magic or version [%s]\n", filename);
-			fs::fileClose(hFile);
+			fs::file_close(hFile);
 			return false;
 		}
 		chunk_size = utils::bufferReadU32 (&buffer[ct]);
@@ -195,8 +195,8 @@ void BigFile::priv__load_chunk_into_cache (u32 chunk_num, u32 cache_index, u32 t
 	p->chunk_num = chunk_num;
 	p->flag.zero();
 
-	GOS_DEBUG_ASSERT( fs::fileSeek (hFile, start_of_chunk_data + chunk_num * chunk_size, eSeek::start) );
-	GOS_DEBUG_ASSERT( fs::fileRead (hFile, p->p, chunk_size) );
+	GOS_DEBUG_ASSERT( fs::file_seek (hFile, start_of_chunk_data + chunk_num * chunk_size, eSeek::start) );
+	GOS_DEBUG_ASSERT( fs::file_read (hFile, p->p, chunk_size) );
 
 
 	logger::log_7 (eTextColor::cyan, "BigFile [%s] => load chunk %d\n", debug_only_fname, chunk_num);
@@ -208,8 +208,8 @@ void BigFile::priv__save_chunk (u32 chunk_num, const void *src, u32 sizeof_chunk
 	assert (chunk_num < num_total_chunk_in_file);
 	
 	logger::log_7 (eTextColor::cyan, "BigFile [%s] => save chunk %d\n", debug_only_fname, chunk_num);
-	GOS_DEBUG_ASSERT( fs::fileSeek (hFile, start_of_chunk_data + chunk_num * chunk_size, eSeek::start) );
-	GOS_DEBUG_ASSERT( fs::fileWrite (hFile, src, sizeof_chunk) );
+	GOS_DEBUG_ASSERT( fs::file_seek (hFile, start_of_chunk_data + chunk_num * chunk_size, eSeek::start) );
+	GOS_DEBUG_ASSERT( fs::file_write (hFile, src, sizeof_chunk) );
 }
 
 //********************************
@@ -229,7 +229,7 @@ u32 BigFile::priv__get_chunk_or_load (u32 chunk_num)
 {
 	assert (chunk_num < num_total_chunk_in_file);
 
-	const u32 timenow_msec = (u32)gos::getTimeSinceStart_msec();
+	const u32 timenow_msec = (u32)gos::get_time_since_start_msec();
 
 	//se e' gia' in cache, lo ritorno
 	for (u32 i=0; i<num_cached_chunk; i++)
@@ -283,7 +283,7 @@ void BigFile::update_whole_chunk (u32 chunk_num, const void *src, u32 sizeof_chu
 	u32 index = priv__is_already_cached (chunk_num);
 	if (u32MAX != index)
 	{
-		cached_chunk_list[index].lru = (u32)gos::getTimeSinceStart_msec();
+		cached_chunk_list[index].lru = (u32)gos::get_time_since_start_msec();
 		memcpy (cached_chunk_list[index].p, src, sizeof_chunk);
 	}
 

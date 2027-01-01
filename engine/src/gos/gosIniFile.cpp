@@ -6,7 +6,7 @@ using namespace gos;
 //********************************************
 IniFileArrayHelper::IniFileArrayHelper()
 {
-	list.setup (gos::getScrapAllocator(), 4);
+	list.setup (gos::get_scrap_allocator(), 4);
 }
 
 //********************************************
@@ -78,14 +78,14 @@ void IniFile::save() const
 void IniFile::saveAs (const char* filenameIN) const
 {
 	gos::File f;
-	if (!fs::fileOpenForW (&f, filenameIN))
+	if (!fs::file_open_forW (&f, filenameIN))
 	{
 		DBGBREAK;
 		return;
 	}
 
 	root->save (f, 0, 0);
-    fs::fileClose(f);
+    fs::file_close(f);
 }
 
 
@@ -125,7 +125,7 @@ void IniFile::createEmpty (const char* filenameIN)
 	filename = filenameIN;
 
 	if (!allocator)
-		allocator = gos::getSysHeapAllocator();
+		allocator = gos::get_sys_heap_allocator();
 	root = GOSNEW (allocator, IniFileSection)(allocator);
 }
 
@@ -134,7 +134,7 @@ bool IniFile::loadAndParse (const char *filenameIN)
 {
 	reset();
 	u32 fileSize;
-	u8 *buffer = fs::fileLoadInMemory (gos::getScrapAllocator(), filenameIN, &fileSize);
+	u8 *buffer = fs::file_load_in_memory (gos::get_scrap_allocator(), filenameIN, &fileSize);
 	if (NULL == buffer)
 		return false;
 
@@ -149,7 +149,7 @@ bool IniFile::loadAndParse (const char *filenameIN)
 	}
 
 	bool ret = parseFromMemory (reinterpret_cast<const char*>(buffer), fileSize);
-	GOSFREE(gos::getScrapAllocator(), buffer);
+	GOSFREE(gos::get_scrap_allocator(), buffer);
 
 	if (ret)
 		filename = filenameIN;
@@ -160,7 +160,7 @@ bool IniFile::loadAndParse (const char *filenameIN)
 bool IniFile::parseFromMemory (const void *buffer, u32 sizeOfBuffer)
 {
 	if (!allocator)
-		allocator = gos::getSysHeapAllocator();
+		allocator = gos::get_sys_heap_allocator();
 
 	GOSDELETE_AND_NULL(allocator, root);
 	root = GOSNEW (allocator, IniFileSection)(allocator);
@@ -611,7 +611,7 @@ char* IniFile::toJSon (Allocator *allocatorIN, u32 *out_allocatedSize) const
 	c='}'; buffer.write (&c, ct, 1); ct++;
 
 	char *ret = GOSALLOCT(char*, allocatorIN, ct);
-	memcpy (ret, buffer._getPointer(0), ct);
+	memcpy (ret, buffer._get_pointer(0), ct);
 	*out_allocatedSize = ct;
 	return ret;	
 }
@@ -622,7 +622,7 @@ bool IniFile::fromJSon (const char *jsonSRC, u32 sizeOfJSonSRC)
 	reset();
 	filename = "";
 	if (!allocator)
-		allocator = gos::getSysHeapAllocator();
+		allocator = gos::get_sys_heap_allocator();
 	root = GOSNEW (allocator, IniFileSection)(allocator);
 
 	gos::string::utf8::Iter iter;

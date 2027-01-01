@@ -11,7 +11,7 @@ using namespace gos;
 bool priv__do_creaTXTPerGliShaderDiBuilderTex2D(const char *shaderFile)
 {
     u32 fsize;
-    u8 *buffer = gos::fs::fileLoadInMemory (gos::getSysHeapAllocator(), shaderFile, &fsize);
+    u8 *buffer = gos::fs::file_load_in_memory (gos::get_sys_heap_allocator(), shaderFile, &fsize);
     if (NULL == buffer)
     {
         gos::logger::err ("Can't open %s\n", shaderFile);
@@ -21,7 +21,7 @@ bool priv__do_creaTXTPerGliShaderDiBuilderTex2D(const char *shaderFile)
     char s[1024];
     sprintf_s (s, sizeof(s), "%s.txt", shaderFile);
     gos::File f;
-    gos::fs::fileOpenForW (&f, s);
+    gos::fs::file_open_forW (&f, s);
     u32 i = 0;
     while (i < fsize)
     {
@@ -31,13 +31,13 @@ bool priv__do_creaTXTPerGliShaderDiBuilderTex2D(const char *shaderFile)
         for (u32 i2=0; i2<left; i2++)
         {
             sprintf_s (s, sizeof(s),"0x%02X, ", buffer[i++]);
-            gos::fs::fileWrite (f, s, 6);
+            gos::fs::file_write (f, s, 6);
         }
-        gos::fs::fileWrite (f, "\n", 1);
+        gos::fs::file_write (f, "\n", 1);
     }
-    gos::fs::fileClose(f);
+    gos::fs::file_close(f);
 
-    GOSFREE(gos::getSysHeapAllocator(), buffer);
+    GOSFREE(gos::get_sys_heap_allocator(), buffer);
     return true;
 }
 void creaTXTPerGliShaderDiBuilderTex2D()
@@ -67,7 +67,7 @@ void test (gos::GPU *gpu, const char *baseFolder)
 //******************************** 
 void test_monitor (gos::GPU *gpu, const char *path_to_DB)
 {
-	if (!fs::folderExists(path_to_DB))
+	if (!fs::folder_exists(path_to_DB))
 	{
 		logger::err ("Invalid path %s\n", path_to_DB);
 		return;
@@ -110,7 +110,8 @@ int main (int argc, char *argv[])
 		//test_monitor(&gpu, "C:/rhea/rheaSRC/gos2023/engine/bin/testRes2/writable/assets");
         test (&gpu, "C:/rhea/rheaSRC/gos2023/engine/bin/testRes2/writable/assets");
 	#else
-		test_monitor(&gpu, "/home/giallanon/gixprogram/gos2023/engine/bin/testGUI/writable/assets");
+		test(&gpu, "/home/giallanon/gixprogram/gos2023/engine/bin/testRes2/writable/assets");
+		//test_monitor(&gpu, "/home/giallanon/gixprogram/gos2023/engine/bin/testGUI/writable/assets");
 	#endif
 	
 #else

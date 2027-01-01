@@ -20,7 +20,7 @@ namespace platform
     void*           memory_alignedAlloc (size_t size, size_t alignmentPowerOfTwo);
     void            memory_alignedFree (void *p);
 
-    const char*     getAppPathNoSlash ();
+    const char*     get_app_path ();
     const char*     getPhysicalPathToUserFolder();
 
     void            sleep_msec (size_t msec);

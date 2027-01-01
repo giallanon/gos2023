@@ -7,7 +7,7 @@ using namespace gos::engine;
 //***************************************
 DefaultApp::DefaultApp()
 {
-	allocator = gos::getSysHeapAllocator();
+	allocator = gos::get_sys_heap_allocator();
 	engine = NULL;
 	gpu = NULL;
 	input_ctx_game = NULL;
@@ -263,7 +263,7 @@ void DefaultApp::priv_loop ()
 			continue;
 		}
 
-		const u64 timenow_msec = gos::getTimeSinceStart_msec();
+		const u64 timenow_msec = gos::get_time_since_start_msec();
 		mainLoop.run();
 
 		//CPU jobs
@@ -274,7 +274,7 @@ void DefaultApp::priv_loop ()
 			//gestione del movimento della camera di default
 			if (0 == navigation__get_mode())
 			{
-				ctrl_default_cam.update (gos::getTimeSinceStart_msec(), ctrl_action);
+				ctrl_default_cam.update (gos::get_time_since_start_msec(), ctrl_action);
 				render_cam->mark_updated();
 			}			
 
@@ -311,12 +311,12 @@ void DefaultApp::priv_loop ()
 			if (timenow_msec >= next_time_check_assetMon__msec)
 			{
 				asset2::UID uid;
-				//const u64 debug_started = gos::getTimeSinceStart_msec();
+				//const u64 debug_started = gos::get_time_since_start_msec();
 				while ( assetMon.read(&uid) )
 				{
 					engine->asset_hotreload(uid);
 				}
-				//const u64 debug_elapsed = gos::getTimeSinceStart_msec() - debug_started;
+				//const u64 debug_elapsed = gos::get_time_since_start_msec() - debug_started;
 				//printf ("DEBUG %" PRIu64 " ms\n", debug_elapsed);
 
 				next_time_check_assetMon__msec = timenow_msec + 500;

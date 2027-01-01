@@ -119,14 +119,14 @@ private:
             dimx = dimxIN;
             dimy = dimyIN;
             maxCT = (u32)dimx * (u32)dimy;
-            buffer = GOSALLOCT(T*, gos::getScrapAllocator(), sizeof(T) * maxCT);
+            buffer = GOSALLOCT(T*, gos::get_scrap_allocator(), sizeof(T) * maxCT);
         }
 
         void unsetup()
         {
             if (NULL != buffer)
             {
-                GOSFREE(gos::getScrapAllocator(), buffer);
+                GOSFREE(gos::get_scrap_allocator(), buffer);
                 buffer = NULL;
             }
         }

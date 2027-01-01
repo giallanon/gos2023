@@ -31,7 +31,7 @@ void FreespaceTracker::setup (u32 totalBufferSize, u32 sizeofABlockIN, gos::Allo
     unsetup();
 
 	if (NULL == allocatorIN)
-		localAllocator = gos::getSysHeapAllocator();
+		localAllocator = gos::get_sys_heap_allocator();
 	else
 		localAllocator = allocatorIN;
 		

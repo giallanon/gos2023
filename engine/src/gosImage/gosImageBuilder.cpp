@@ -13,7 +13,7 @@ Builder::Builder()
 	out_img = NULL; 
 	textureData = NULL;
 
-	texList.setup (gos::getScrapAllocator(), 16);
+	texList.setup (gos::get_scrap_allocator(), 16);
 }
 
 //*****************************************************
@@ -28,13 +28,13 @@ void Builder::priv_free()
 {
 	if (NULL != textureData)
 	{
-		GOSFREE(gos::getScrapAllocator(), textureData);
+		GOSFREE(gos::get_scrap_allocator(), textureData);
 		textureData = NULL;
 	}
 
 	for (u32 i=0; i<texList.get_num(); i++)
 	{
-		GOSFREE(gos::getScrapAllocator(), texList(i).textureData);
+		GOSFREE(gos::get_scrap_allocator(), texList(i).textureData);
 	}
 	texList.reset();
 }
@@ -55,7 +55,7 @@ Builder& Builder::begin (gos::Allocator *allocatorIN, Image *out_imgIN)
 //************************************************************
 Builder& Builder::beginTexture2D (eImageFormat format, u16 width, u16 height, u8 nMipMap)
 {
-	if (anyError())
+	if (any_error())
 		return *this;
 	
 	if (nMipMap < 1 || width < 1 || height < 1 || NULL != textureData)
@@ -79,14 +79,14 @@ Builder& Builder::beginTexture2D (eImageFormat format, u16 width, u16 height, u8
 		height>>=1;
 	}
 
-	textureData = GOSALLOCT(u8*, gos::getScrapAllocator(), texHeader.sizeInByteOfTextureData);
+	textureData = GOSALLOCT(u8*, gos::get_scrap_allocator(), texHeader.sizeInByteOfTextureData);
 	return *this;
 }
 
 //************************************************************
 Builder& Builder::setMipMapDataMemory (u8 mipMapNum_0toN, const void *imgData, u32 sizeOfImgData, eFilter filter)
 {
-	if (anyError())
+	if (any_error())
 		return *this;
 
 	if (mipMapNum_0toN >= texHeader.numMipMap)
@@ -152,7 +152,7 @@ Builder& Builder::setMipMapDataMemory (u8 mipMapNum_0toN, const void *imgData, u
 //************************************************************
 Builder& Builder::setMipMapDataFromFile (u8 mipMapNum_0toN, const char *filename, eFilter filter)
 {
-	if (anyError())
+	if (any_error())
 		return *this;
 
 	if (mipMapNum_0toN >= texHeader.numMipMap)
@@ -163,7 +163,7 @@ Builder& Builder::setMipMapDataFromFile (u8 mipMapNum_0toN, const char *filename
 	}
 
 	u32 fsize;
-	u8 *buffer = fs::fileLoadInMemory (gos::getScrapAllocator(), filename, &fsize);
+	u8 *buffer = fs::file_load_in_memory (gos::get_scrap_allocator(), filename, &fsize);
 	if (NULL == buffer)
 	{
 		gos::logger::err ("Builder::setMipMapDataFromFile => file '%s' not found\n", filename);
@@ -187,14 +187,14 @@ Builder& Builder::setMipMapDataFromFile (u8 mipMapNum_0toN, const char *filename
 		}
 	}	
 
-	GOSFREE(gos::getScrapAllocator(), buffer);
+	GOSFREE(gos::get_scrap_allocator(), buffer);
 	return *this;
 }
 
 //************************************************************
 Builder& Builder::endTexture2D()
 {
-	if (!anyError())
+	if (!any_error())
 	{
 		const u32 n = texList.get_num();
 		texList[n].texHeader = texHeader;
@@ -205,7 +205,7 @@ Builder& Builder::endTexture2D()
 	{
 		if (NULL != textureData)
 		{
-			GOSFREE(gos::getScrapAllocator(), textureData);
+			GOSFREE(gos::get_scrap_allocator(), textureData);
 			textureData = NULL;
 		}
 	}
@@ -216,11 +216,11 @@ Builder& Builder::endTexture2D()
 //************************************************************
 Builder& Builder::buildTexture2DFromFile (eImageFormat format, const char *filename, eFilter filter)
 {
-	if (anyError())
+	if (any_error())
 		return *this;
 
 	u32 fsize;
-	u8 *buffer = fs::fileLoadInMemory (gos::getScrapAllocator(), filename, &fsize);
+	u8 *buffer = fs::file_load_in_memory (gos::get_scrap_allocator(), filename, &fsize);
 	if (NULL == buffer)
 	{
 		gos::logger::err ("Builder::buildTexture2DFromFile => file '%s' not found\n", filename);
@@ -246,14 +246,14 @@ Builder& Builder::buildTexture2DFromFile (eImageFormat format, const char *filen
 		}
 	}	
 
-	GOSFREE(gos::getScrapAllocator(), buffer);
+	GOSFREE(gos::get_scrap_allocator(), buffer);
 	return *this;
 }
 
 //************************************************************
 bool Builder::end()
 {
-	if (anyError())
+	if (any_error())
 	{
 		priv_free();
 		return false;

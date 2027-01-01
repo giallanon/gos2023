@@ -24,7 +24,7 @@ namespace gos
         //Se il buffer dovesse espandersi, allora nuova memoria viene allocata tramite il backingallocator
         //e il contenuto di startingBlock viene memcpiato nel nuovo buffer.
         //In ogni caso, startingBlock non viene mai freed, anche perchÃ¨ non Ã¨ possibile sapere da chi e' stato allocato
-        void			setupWithBase (void *startingBlock, u32 sizeOfStartingBlock, gos::Allocator *backingallocator);
+        void			setup_with_base (void *startingBlock, u32 sizeOfStartingBlock, gos::Allocator *backingallocator);
                             
         //alloca un blocco iniziale di dimensione=preallocNumBytes usando il backingallocator.
         //Se il buffer dovessere crescere, nuova memoria viene allocata tramite il backingallocator e il contenuto
@@ -39,15 +39,15 @@ namespace gos
 
         //espande la memoria allocata fino a [newSize] (solo se newSize > allocatedSize).
         //[cursor] rimane invariato
-        bool			growUpTo (u32 newSize);
+        bool			grow_up_to (u32 newSize);
 
         //espande la memoria allocata aggiungendo [howManyBytesToAdd] al totale giÃ  allocato
         //[cursor] rimane invariato
-        bool			growIncremental (u32 howManyBytesToAdd);
+        bool			grow_incremental (u32 howManyBytesToAdd);
 
         //raddoppia la memoria allocata
         //[cursor] rimane invariato
-        bool			growDouble ()                                                                                           { return growUpTo (allocatedSize*2); }
+        bool			growDouble ()                                                                                           { return grow_up_to (allocatedSize*2); }
 
         //riduce la dimensione del buffer allocato portandola a newSize e memcpyando tutti i dati fino a newSize.
         //Se viene indicato un newAllocator, allora si usa quello, altrimenti si usa il solito allocator
@@ -70,8 +70,8 @@ namespace gos
         //avverra' a partiure da mem[cursor]
         u32				getCursor() const																			            { return cursor; }
 
-        u32				getTotalSizeAllocated() const																			{ return allocatedSize; }
-        u8*				_getPointer (u32 pos) const																				{ assert(pos<allocatedSize); return &mem[pos]; }
+        u32				get_total_size_allocated() const																			{ return allocatedSize; }
+        u8*				_get_pointer (u32 pos) const																				{ assert(pos<allocatedSize); return &mem[pos]; }
         gos::Allocator*	get_allocator() const                                                                                { return allocator; }
 
     private:

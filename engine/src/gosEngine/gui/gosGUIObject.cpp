@@ -24,7 +24,7 @@ Object::Object (GUIHandle hOwnerIN, const Pos2D &posX, const Pos2D &posY, const 
 	flag.zero();
 
 	hOwner = hOwnerIN;
-	handle.setInvalid();
+	handle.set_invalid();
 
 	pos[0] = posX;
 	pos[1] = posY;
@@ -35,7 +35,7 @@ Object::Object (GUIHandle hOwnerIN, const Pos2D &posX, const Pos2D &posY, const 
 //*******************************************
 Container* Object::prot_get_owner() const
 {
-	if (hOwner.isInvalid())
+	if (hOwner.is_invalid())
 		return NULL;
 	return static_cast<Container*> (gui::object_get_from_handle(hOwner));
 }
@@ -138,8 +138,6 @@ void Object::resizeY (const Dim2D &d)
 	if (owner) 
 		owner->child_resized(handle);
 }
-
-
 
 //*******************************************
 void Object::prot_render_quad (const gos::Rect2 &rect, const QuadStyle &style, gui::Renderer *renderer, gui::Glob *glob, u8 owner_alfa255)
@@ -288,10 +286,10 @@ void Object::prot_render_quad (const gos::Rect2 &rect, const QuadStyle &style, g
 
 
 
-void Object::virt_onAcquireFocus()						{ logger::log("GUI:: [%s].virt_onAcquireFocus\n", name); }
-void Object::virt_onLostFocus()							{ logger::log("GUI:: [%s].virt_onLostFocus\n", name); }
-void Object::virt_onMouseEnter()						{ logger::log("GUI:: [%s].virt_onMouseEnter\n", name); }
-void Object::virt_onMouseLeave()						{ logger::log("GUI:: [%s].virt_onMouseLeave\n", name); }
+// void Object::virt_onAcquireFocus()						{ logger::log("GUI:: [%s].virt_onAcquireFocus\n", name); }
+// void Object::virt_onLostFocus()							{ logger::log("GUI:: [%s].virt_onLostFocus\n", name); }
+// void Object::virt_onMouseEnter()						{ logger::log("GUI:: [%s].virt_onMouseEnter\n", name); }
+// void Object::virt_onMouseLeave()						{ logger::log("GUI:: [%s].virt_onMouseLeave\n", name); }
 // void Object::virt_onLMBPressed(Engine *eng, i16 xWC, i16 yWC)		{ logger::log("GUI:: [%s].virt_onLMBPressed\n", name); }
-void Object::virt_onLMBReleased(Engine *eng, i16 xWC, i16 yWC)		{ logger::log("GUI:: [%s].virt_onLMBReleased\n", name); }
-//void Object::virt_handle_captured_mouse (Engine *eng)	{ logger::log("GUI:: [%s].virt_handle_captured_mouse\n", name); }
+// void Object::virt_onLMBReleased(Engine *eng, i16 xWC, i16 yWC)		{ logger::log("GUI:: [%s].virt_onLMBReleased\n", name); }
+// void Object::virt_handle_captured_mouse (Engine *eng)	{ logger::log("GUI:: [%s].virt_handle_captured_mouse\n", name); }

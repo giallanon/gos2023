@@ -82,18 +82,18 @@ bool BuilderInterface::priv_do_needResource (DBContext &ctx, const UniqueUIDList
 {
     assert (NULL != absFilenameIN);
     assert (NULL != out);
-    assert (fs::isPathAbsolute(absFilenameIN));
+    assert (fs::path_is_absolute(absFilenameIN));
 
     if (!asset2::res_exists (ctx, resTypeIN, absFilenameIN, &out->resourceUID, &out->lastTimeMod))
 	{
 		//<absFilenameIN> non esiste nel DB, la devo aggiungere
-		if (!fs::fileExists(absFilenameIN))
+		if (!fs::file_exists(absFilenameIN))
 		{
 			logger->log (eTextColor::red, "can't open file %s\n", absFilenameIN);
 			return false;
 		}
 
-		out->lastTimeMod = fs::fileGetLastTimeModified_UTC_niceu64(absFilenameIN);
+		out->lastTimeMod = fs::file_get_last_time_modified_UTC_niceu64(absFilenameIN);
 		if (!asset2::res_insert (ctx, resTypeIN, absFilenameIN, out->lastTimeMod, &out->resourceUID))
 		{
 			logger->log (eTextColor::red, "error inserting resource %s\n", absFilenameIN);
@@ -105,7 +105,7 @@ bool BuilderInterface::priv_do_needResource (DBContext &ctx, const UniqueUIDList
     //Devo aggiungere la dipendenza di this dalle sue include
     if (eResType::shader_txt == resTypeIN)
     {
-        gos::StringList includeList(gos::getScrapAllocator(), 1024);
+        gos::StringList includeList(gos::get_scrap_allocator(), 1024);
         if (!priv_extractAllInludePaths(ctx, listof_UID_of_known_ini_file, absFilenameIN, &includeList))
         {
             logger->log (eTextColor::red, "error extracting include-file from resource %s\n", absFilenameIN);
@@ -140,7 +140,7 @@ bool BuilderInterface::priv_extractAllInludePaths (DBContext &ctx, const UniqueU
 {
 	bool ret = true;
 	u32 fsize=0;
-    u8 *buffer = fs::fileLoadInMemory (gos::getScrapAllocator(), absFilenameIN, &fsize);
+    u8 *buffer = fs::file_load_in_memory (gos::get_scrap_allocator(), absFilenameIN, &fsize);
     if (NULL == buffer)
 	{
 		logger->err ("can't open %s\n", absFilenameIN);
@@ -232,15 +232,15 @@ bool BuilderInterface::prot_add_asset_to_asset_dependency (DBContext &ctx, sBuil
 	assert (NULL != padre);
 	
 	UID signature_figlio;
-	if (uid_asset_figlio.isInvalid())
+	if (uid_asset_figlio.is_invalid())
 	{
-		signature_figlio.setInvalid();
+		signature_figlio.set_invalid();
 	}
 	else
 	{
 		assert(uid_asset_figlio.isAnAsset());
-		assert(padre->assetUID.isValid() && padre->assetUID.isAnAsset());
-		assert(padre->signatureUID.isValid() && padre->signatureUID.isASignature());
+		assert(padre->assetUID.is_valid() && padre->assetUID.isAnAsset());
+		assert(padre->signatureUID.is_valid() && padre->signatureUID.isASignature());
 		
 
 		if (!dependency_add (ctx, padre->assetUID, uid_asset_figlio)) return false;
@@ -256,11 +256,11 @@ bool BuilderInterface::prot_add_asset_to_asset_dependency (DBContext &ctx, sBuil
 //****************************** 
 bool BuilderInterface::prot_add_asset_to_resouce_dependency (DBContext &ctx, sBuildResult *padre, UID uid_resource_figlio)
 {
-	if (uid_resource_figlio.isInvalid())	return true;
+	if (uid_resource_figlio.is_invalid())	return true;
 
 	assert(uid_resource_figlio.isAResource());
 	assert (NULL != padre);
-	assert(padre->assetUID.isValid() && padre->assetUID.isAnAsset());
+	assert(padre->assetUID.is_valid() && padre->assetUID.isAnAsset());
 
 	return dependency_add (ctx, padre->assetUID, uid_resource_figlio);
 }

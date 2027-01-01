@@ -15,7 +15,7 @@ using namespace gos::asset2;
 Builder::Builder(gos::GPU *gpuIN)
 {
 	gpu = gpuIN;
-	localAllocator = gos::getSysHeapAllocator();
+	localAllocator = gos::get_sys_heap_allocator();
 	logger = &loggerStdout;
 
 	build_result_list.setup (localAllocator, 256);
@@ -108,8 +108,8 @@ void Builder::priv_printResList(const ResList &list) const
 bool Builder::debug_sanityCheck(const char *baseFolderIN)
 {
 	char baseFolder[1024];
-	fs::resolvePath (baseFolderIN, baseFolder, sizeof(baseFolder));
-	fs::pathSanitizeInPlace (baseFolder);
+	fs::resolve_path (baseFolderIN, baseFolder, sizeof(baseFolder));
+	fs::path_sanitize_in_place (baseFolder);
 
 
 	static const char SANITY_DB_NAME[] = {"sanitycheck.sqlite3"};
@@ -118,7 +118,7 @@ bool Builder::debug_sanityCheck(const char *baseFolderIN)
 
 	char log_folder[512];
 	sprintf_s(log_folder, sizeof(log_folder), "%s/%s.log", baseFolder, SANITY_DB_NAME);
-	fs::folderDeleteAllFileRecursively(log_folder, eFolderDeleteMode::deleteAlsoTheSubfolderAndTheMainFolder);
+	fs::folder_delete_all_file_recursively(log_folder, eFolderDeleteMode::deleteAlsoTheSubfolderAndTheMainFolder);
 	loggerStdout.enableFileLogging(log_folder);
 
 	logger->log(eTextColor::yellow, "\n\n=== RUNNING SANITY CHECK....\n");
@@ -127,7 +127,7 @@ bool Builder::debug_sanityCheck(const char *baseFolderIN)
 	// faccio un rebuild all usando un nome db specifico
 	char s[1024];
 	sprintf_s(s, sizeof(s), "%s/%s", baseFolder, SANITY_DB_NAME);
-	fs::fileDelete(s);
+	fs::file_delete(s);
 
 	DBContext ctxSanity;
 	if (0 != asset2::dbcontext_open_ex2(baseFolder, SANITY_DB_NAME, true, &ctxSanity))
@@ -160,10 +160,10 @@ bool Builder::debug_sanityCheck(const char *baseFolderIN)
 
 		// delete db sanity
 		sprintf_s(s, sizeof(s), "%s/%s", baseFolder, SANITY_DB_NAME);
-		fs::fileDelete(s);
+		fs::file_delete(s);
 
-		// delete fs::folderDelete (log_folder);
-		fs::folderDeleteAllFileRecursively(log_folder, eFolderDeleteMode::deleteAlsoTheSubfolderAndTheMainFolder);
+		// delete fs::folder_delete (log_folder);
+		fs::folder_delete_all_file_recursively(log_folder, eFolderDeleteMode::deleteAlsoTheSubfolderAndTheMainFolder);
 	}
 	else
 	{
@@ -279,8 +279,8 @@ bool Builder::debug_sanityCheck__cmp_table(DBContext &ctx_sanity, DBContext &ctx
 bool Builder::rebuild_all (const char *baseFolderIN, bool bVerbose)
 {
 	char baseFolder[1024];
-	fs::resolvePath (baseFolderIN, baseFolder, sizeof(baseFolder));
-	fs::pathSanitizeInPlace (baseFolder);
+	fs::resolve_path (baseFolderIN, baseFolder, sizeof(baseFolder));
+	fs::path_sanitize_in_place (baseFolder);
 
 	if (bVerbose)
 		logger = &loggerStdout;
@@ -292,9 +292,9 @@ bool Builder::rebuild_all (const char *baseFolderIN, bool bVerbose)
 	{
 		char s[1024];
 		sprintf_s(s, sizeof(s), "%s/" GOS_ASSET2__DEFAULT_DB_NAME "", baseFolder);
-		fs::fileDelete(s);
+		fs::file_delete(s);
 		strcat_s(s, sizeof(s), ".backup");
-		fs::fileDelete(s);
+		fs::file_delete(s);
 	}
 
 	DBContext ctx;
@@ -302,7 +302,7 @@ bool Builder::rebuild_all (const char *baseFolderIN, bool bVerbose)
 		return false;
 
 	// del degli asset
-	fs::folderDeleteAllFileRecursively(ctx.folder_assets_bin, eFolderDeleteMode::doNotDeleteAnyFolder);
+	fs::folder_delete_all_file_recursively(ctx.folder_assets_bin, eFolderDeleteMode::doNotDeleteAnyFolder);
 
 	// build
 	logger->log("rebuild all...\n");
@@ -315,8 +315,8 @@ bool Builder::rebuild_all (const char *baseFolderIN, bool bVerbose)
 bool Builder::build(const char *baseFolderIN, bool bVerbose)
 {
 	char baseFolder[1024];
-	fs::resolvePath (baseFolderIN, baseFolder, sizeof(baseFolder));
-	fs::pathSanitizeInPlace (baseFolder);
+	fs::resolve_path (baseFolderIN, baseFolder, sizeof(baseFolder));
+	fs::path_sanitize_in_place (baseFolder);
 
 
 	if (bVerbose)
@@ -326,7 +326,7 @@ bool Builder::build(const char *baseFolderIN, bool bVerbose)
 
 	char s[512];
 	sprintf_s(s, sizeof(s), "%s/" GOS_ASSET2__DEFAULT_DB_NAME "", baseFolder);
-	if (!fs::fileExists(s))
+	if (!fs::file_exists(s))
 	{
 		return rebuild_all (baseFolderIN, bVerbose);
 	}
@@ -337,7 +337,7 @@ bool Builder::build(const char *baseFolderIN, bool bVerbose)
 	char backupDB[512];
 	{
 		sprintf_s(backupDB, sizeof(backupDB), "%s.backup", s);
-		if (!fs::fileCopy(s, backupDB))
+		if (!fs::file_copy(s, backupDB))
 		{
 			logger::err ("can't backup db [%s]\n", backupDB);
 			return false;
@@ -377,10 +377,10 @@ bool Builder::build(const char *baseFolderIN, bool bVerbose)
 		logger->log(eTextColor::yellow, "\n\nrestoring previous DB\n");
 
 		sprintf_s(s, sizeof(s), "%s/" GOS_ASSET2__DEFAULT_DB_NAME "", baseFolder);
-		fs::fileDelete(s);
-		fs::fileCopy(backupDB, s);
+		fs::file_delete(s);
+		fs::file_copy(backupDB, s);
 	}
-	fs::fileDelete(backupDB);
+	fs::file_delete(backupDB);
 
 	return ret;
 }
@@ -452,7 +452,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 			{
 				const UID uid = list->queryElem(i).key;
 				const char *absFilename = list->queryElem(i).value.getBuffer();
-				if (fs::fileExists(absFilename))
+				if (fs::file_exists(absFilename))
 					logger->log("[%-12s] %016" PRIX64 " %s\n", asset2::enumToString(uid.getResourceType()), uid._uid, absFilename);
 			}
 			logger->dec_indent();
@@ -462,7 +462,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 			{
 				const UID uid = list->queryElem(i).key;
 				const char *absFilename = list->queryElem(i).value.getBuffer();
-				if (fs::fileExists(absFilename))
+				if (fs::file_exists(absFilename))
 				{
 					logger->log("\nbuilding %016" PRIX64 " %s\n", uid._uid, absFilename);
 					logger->inc_indent();
@@ -609,7 +609,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 		//Partendo da <list_of_touched_assets>, verifico se la signature e' cambiata rispetto alla precedente build.
 		//Se e' cambiata, vuol dire che l'asset e' stato modificato.
 		//Se e' cambiata, allora sono cambiate anche tutti gli asset da cui dipende
-		asset2::UniqueUIDList	list_of_updated_asset(gos::getScrapAllocator(), 64);
+		asset2::UniqueUIDList	list_of_updated_asset(gos::get_scrap_allocator(), 64);
 		if (list_of_touched_assets.get_num())
 		{
 			list_of_touched_assets.forEach( [&ctx, &ctx_backup, &list_of_updated_asset] (const UID assetUID, const UID signatureUID) {
@@ -649,7 +649,7 @@ bool Builder::priv_build (DBContext &ctx, DBContext *ctx_backup, bool bDoCreateA
 
 					//se <assetUID> e' stato aggiornato, allora anche tutti quelli che dipendono da lui sono da dichiarare aggiornati, visto
 					//che una delle loro dipendenze e' stata modificata
-					asset2::UniqueUIDList list(gos::getScrapAllocator(), 64);
+					asset2::UniqueUIDList list(gos::get_scrap_allocator(), 64);
 					if (asset2::dependency_get_requireBy_list (ctx, assetUID, true, &list))
 					{
 						list.forEach( [&list_of_updated_asset](u32 index, const UID uid) {
@@ -721,7 +721,7 @@ bool Builder::priv_resource_scan_DB (DBContext &ctx, HashedStringList *out_listo
 		sprintf_s(elem.abspath, sizeof(elem.abspath), "%s", rst.getVal(2));
 		elem.status = eBuildStatus::UNCHANGED;
 
-		if (!fs::fileExists(elem.abspath))
+		if (!fs::file_exists(elem.abspath))
 		{
 			// la risorsa e' stata eliminata
 			elem.status = eBuildStatus::DELETED;
@@ -731,7 +731,7 @@ bool Builder::priv_resource_scan_DB (DBContext &ctx, HashedStringList *out_listo
 		else
 		{
 			// vediamo se la risorsa e' stata modificata
-			const u64 lastTimeMod = fs::fileGetLastTimeModified_UTC_niceu64(elem.abspath);
+			const u64 lastTimeMod = fs::file_get_last_time_modified_UTC_niceu64(elem.abspath);
 			if (lastTimeMod != elem.lastTimeModified)
 			{
 				elem.lastTimeModified = lastTimeMod;
@@ -825,33 +825,33 @@ bool Builder::priv_gosassetd_scan_folder(DBContext &ctx, const char *folder_path
 	bool ret = true;
 
 	gos::FileFind ff;
-	if (fs::findFirst(&ff, folder_path, "*.gosasset_d", eFileFindMode::only_file))
+	if (fs::find_first(&ff, folder_path, "*.gosasset_d", eFileFindMode::only_file))
 	{
 		gos::StringList stringList(localAllocator, 4096);
 
 		do
 		{
 			char absFilename[1024];
-			sprintf_s(absFilename, sizeof(absFilename), "%s/%s", folder_path, fs::findGetFileName(ff));
+			sprintf_s(absFilename, sizeof(absFilename), "%s/%s", folder_path, fs::find_get_filename(ff));
 			ret = priv_gosassetd_scan_folder_parse(ctx, absFilename, out_listof_gosassetd_toRebuild);
 			if (!ret)
 				break;
-		} while (fs::findNext(ff));
-		fs::findClose(ff);
+		} while (fs::find_next(ff));
+		fs::find_close(ff);
 	}
 
 	// rifaccio il giro in cerca dei subfolder
-	if (ret && fs::findFirst(&ff, folder_path, "*.*", eFileFindMode::only_folder))
+	if (ret && fs::find_first(&ff, folder_path, "*.*", eFileFindMode::only_folder))
 	{
 		do
 		{
 			char s[1024];
-			sprintf_s(s, sizeof(s), "%s/%s", folder_path, fs::findGetFileName(ff));
+			sprintf_s(s, sizeof(s), "%s/%s", folder_path, fs::find_get_filename(ff));
 			ret = priv_gosassetd_scan_folder(ctx, s, out_listof_gosassetd_toRebuild);
 			if (!ret)
 				break;
-		} while (fs::findNext(ff));
-		fs::findClose(ff);
+		} while (fs::find_next(ff));
+		fs::find_close(ff);
 	}
 
 	return ret;
@@ -860,7 +860,7 @@ bool Builder::priv_gosassetd_scan_folder(DBContext &ctx, const char *folder_path
 //******************************
 bool Builder::priv_gosassetd_scan_folder_parse(DBContext &ctx, const char *absFilenameIN, HashedStringList *out_listof_gosassetd_toRebuild) const
 {
-	assert(fs::isPathAbsolute(absFilenameIN));
+	assert(fs::path_is_absolute(absFilenameIN));
 
 	// ho trovato un .gosasset_d in una della directory del progetto.
 	// Verifico se era gia' nel DB o se e' nuovo
@@ -876,7 +876,7 @@ bool Builder::priv_gosassetd_scan_folder_parse(DBContext &ctx, const char *absFi
 	{
 		sResListElem elem;
 		elem.uid = uid;
-		elem.lastTimeModified = fs::fileGetLastTimeModified_UTC_niceu64(absFilenameIN);
+		elem.lastTimeModified = fs::file_get_last_time_modified_UTC_niceu64(absFilenameIN);
 		sprintf_s(elem.abspath, sizeof(elem.abspath), "%s", absFilenameIN);
 		elem.status = eBuildStatus::NEW;
 		priv_printResListElem(elem);
@@ -916,7 +916,7 @@ bool Builder::priv_gosassetd_build (DBContext &ctx, bool bDoCreateAssetFile, con
 	else
 	{
 		// altrimenti mi addo al DB
-		if (!res_insert(ctx, eResType::gosasset_d, absFilename, fs::fileGetLastTimeModified_UTC_niceu64(absFilename), &uid_of_iniFile))
+		if (!res_insert(ctx, eResType::gosasset_d, absFilename, fs::file_get_last_time_modified_UTC_niceu64(absFilename), &uid_of_iniFile))
 			return false;
 	}
 
@@ -982,13 +982,13 @@ bool Builder::priv_gosassetd_build_parseIncludeSection(DBContext &ctx, bool bDoC
 	if (!makeABSPathFromFilename(ctx, logger, &in_out__listof_UID_of_known_ini_file, absFilename, s, absIncludePath, sizeof(absIncludePath)))
 		return false;
 
-	if (!fs::fileExists(absIncludePath))
+	if (!fs::file_exists(absIncludePath))
 	{
 		logger->log(eTextColor::red, "line %d, included file '%s' does not exists\n", sub->getLineStarted(), absIncludePath);
 		return false;
 	}
 
-	fs::extractFileExt(absIncludePath, s, sizeof(s));
+	fs::extract_file_ext(absIncludePath, s, sizeof(s));
 	if (0 != strcmp(s, "gosasset_d"))
 	{
 		logger->log(eTextColor::red, "line %d, included file '%s' must be a 'gosasset_d' file\n", sub->getLineStarted(), absIncludePath);
@@ -1067,7 +1067,7 @@ bool Builder::priv_gosassetd_build_parseAliasSection(DBContext &ctx, UID uid_of_
 	}
 
 	char alias_abs_path[1024];
-	fs::makeABSPathFromABSFilename(absFilename, path, alias_abs_path, sizeof(alias_abs_path));
+	fs::make_ABS_path_from_ABS_filename(absFilename, path, alias_abs_path, sizeof(alias_abs_path));
 
 	if (!alias_get_info(ctx, alias, NULL, 0, NULL))
 	{
@@ -1221,7 +1221,7 @@ bool Builder::priv_gosassetd_buildSection (DBContext &ctx, bool bDoCreateAssetFi
 bool Builder::makeABSPathFromFilename(DBContext &ctx, gos::Logger *logger, const UniqueUIDList *listof_UID_of_known_ini_file, const char *origin_absFilename, const char *rel_or_abs_path, char *out, u32 sizeof_out)
 {
 	assert(NULL != logger);
-	assert(ctx.isValid());
+	assert(ctx.is_valid());
 
 	if (rel_or_abs_path[0] == '<')
 	{
@@ -1263,12 +1263,12 @@ bool Builder::makeABSPathFromFilename(DBContext &ctx, gos::Logger *logger, const
 
 		char s[1024];
 		sprintf_s(s, sizeof(s), "%s%s", alias_resolved, &rel_or_abs_path[i + 1]);
-		fs::makeABSPathFromABSFilename(origin_absFilename, s, out, sizeof_out);
+		fs::make_ABS_path_from_ABS_filename(origin_absFilename, s, out, sizeof_out);
 		return true;
 	}
 	else
 	{
-		fs::makeABSPathFromABSFilename(origin_absFilename, rel_or_abs_path, out, sizeof_out);
+		fs::make_ABS_path_from_ABS_filename(origin_absFilename, rel_or_abs_path, out, sizeof_out);
 		return true;
 	}
 }

@@ -80,7 +80,7 @@ void Importer_glb::Result::free()
 const gos::Bone* Importer_glb::Result::priv_skeleton_clone_and_resolve (gos::Skeleton *out) const
 {
 	assert (NULL != out);
-	skeleton::clone (skeleton, gos::getScrapAllocator(), out);
+	skeleton::clone (skeleton, gos::get_scrap_allocator(), out);
 
 	mat4x4f matW;
 	matW.identity();
@@ -357,7 +357,7 @@ eDataFormat Importer_glb::sAccessors::toVtxLayoutFmt() const
  *************************************************************************************************************************************/
 Importer_glb::Importer_glb()
 {
-	localAllocator = gos::getScrapAllocator();
+	localAllocator = gos::get_scrap_allocator();
 	json = NULL;
 	bin = NULL;
 	rootBone.reset();
@@ -604,7 +604,7 @@ bool Importer_glb::priv_parseMesh (const gos::IniFileSection *sec, const VtxLayo
 			const u32 numElemPerTupla = vtxLayoutR.getNumElem();
 			FastArray<u16> faceList;
 			{
-				faceList.setup (gos::getScrapAllocator(), numIdx * numElemPerTupla);
+				faceList.setup (gos::get_scrap_allocator(), numIdx * numElemPerTupla);
 				for (u32 i=0; i<numIdx; i++)
 				{
 					const u16 idx = idxBuffer[i];
@@ -1034,7 +1034,7 @@ void Importer_glb::priv_build_mesh_list (Bone *me, const gos::Skeleton *sk, gos:
 bool Importer_glb::importFromFile (const char *filename, const VtxLayout &desiredLayout, gos::Allocator *result_allocatorIN, Result *out_results)
 {
 	u32 fsize;
-	u8 *buffer = fs::fileLoadInMemory (localAllocator, filename, &fsize);
+	u8 *buffer = fs::file_load_in_memory (localAllocator, filename, &fsize);
 	if (NULL == buffer)
 	{
 		logger::verbose ("Importer_glb::importFromFile(%s) => file not found\n", filename);
@@ -1050,7 +1050,7 @@ bool Importer_glb::importFromFile (const char *filename, const VtxLayout &desire
 bool Importer_glb::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const VtxLayout &shape_desired_layout, gos::Allocator *result_allocatorIN, Result *out_results)
 {
 	priv_free();
-	timeStarted_msec = gos::getTimeSinceStart_msec();
+	timeStarted_msec = gos::get_time_since_start_msec();
 
 	out_results->free();
 	out_results->vtxLayot = shape_desired_layout;
@@ -1120,9 +1120,9 @@ bool Importer_glb::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 #ifdef GOS__glTF_SAVE_IMPORTED_INI_FILE
 	{
 		gos::File hFile;
-		fs::fileOpenForW (&hFile, "@w/debug_imported_glTF.json");
-		fs::fileWrite (hFile, json, jsonChunkLen);
-		fs::fileClose (hFile);
+		fs::file_open_forW (&hFile, "@w/debug_imported_glTF.json");
+		fs::file_write (hFile, json, jsonChunkLen);
+		fs::file_close (hFile);
 	}
 #endif
 
@@ -1389,7 +1389,7 @@ bool Importer_glb::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 			}
 
 			//calcolo le mesh
-			gos::FastArray<Result::sMesh> mesh_list (gos::getScrapAllocator(), num_shape*2);
+			gos::FastArray<Result::sMesh> mesh_list (gos::get_scrap_allocator(), num_shape*2);
 			priv_build_mesh_list (&rootBone, &out_results->skeleton, &mesh_list, out_results->allocator);
 
 			const u32 num_mesh = mesh_list.get_num();
@@ -1421,7 +1421,7 @@ bool Importer_glb::importFromMemory (const u8 *buffer, u32 sizeof_buffer, const 
 
 
 #ifdef GOS__glTF_VERBOSE
-	const f32 timeElapsed_msec = static_cast<f32>(gos::getTimeSinceStart_msec() - timeStarted_msec);
+	const f32 timeElapsed_msec = static_cast<f32>(gos::get_time_since_start_msec() - timeStarted_msec);
 	gos::logger::verbose ("shape::Importer_glb() => time elapsed %.1f s\n\n", timeElapsed_msec / 1000.0f);
 
 	priv_printStatistics();

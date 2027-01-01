@@ -11,7 +11,7 @@ static gos::fs::SpecialPathResolver pathResolver;
 //**************************************************************
 bool fs::priv_init()
 {
-	pathResolver.setup (gos::getSysHeapAllocator());
+	pathResolver.setup (gos::get_sys_heap_allocator());
 	return true;
 }
 
@@ -22,7 +22,7 @@ void fs::priv_deinit()
 }
 
 //**************************************************************
-bool fs::isPathAbsolute (const char *path)
+bool fs::path_is_absolute (const char *path)
 {
 	assert (NULL != path);
 #ifdef GOS_PLATFORM__LINUX		
@@ -36,18 +36,18 @@ bool fs::isPathAbsolute (const char *path)
 }
 
 //**************************************************************
-void fs::removeAlias (const char *alias)
+void fs::remove_alias (const char *alias)
 {
-	pathResolver.removeAlias (alias);
+	pathResolver.remove_alias (alias);
 }
 
 //**************************************************************
-bool fs::addAlias (const char *alias, const char *realPathNoSlash, eAliasPathMode mode, bool bReplaceAliasIfAlreadyExists)
+bool fs::add_alias (const char *alias, const char *realPathNoSlash, eAliasPathMode mode, bool bReplaceAliasIfAlreadyExists)
 {
 	char s[1024];
 
 	if (bReplaceAliasIfAlreadyExists)
-		fs::removeAlias (alias);
+		fs::remove_alias (alias);
 
 	switch (mode)
 	{
@@ -56,29 +56,29 @@ bool fs::addAlias (const char *alias, const char *realPathNoSlash, eAliasPathMod
 		return false;
 
 	case eAliasPathMode::absolutePath:
-		if (!fs::isPathAbsolute(realPathNoSlash))
+		if (!fs::path_is_absolute(realPathNoSlash))
 			return false;
 
-		return pathResolver.addAlias (alias, realPathNoSlash);
+		return pathResolver.add_alias (alias, realPathNoSlash);
 		break;
 
 		
 	case eAliasPathMode::relativeToAppFolder:
-		if (fs::isPathAbsolute(realPathNoSlash))
+		if (fs::path_is_absolute(realPathNoSlash))
 			return false;
-		string::utf8::spf (s, sizeof(s), "%s/%s", gos::getAppPathNoSlash(), realPathNoSlash);
-		return pathResolver.addAlias (alias, s);
+		string::utf8::spf (s, sizeof(s), "%s/%s", gos::get_app_path(), realPathNoSlash);
+		return pathResolver.add_alias (alias, s);
 
 	case eAliasPathMode::relativeToWritableFolder:
-		if (fs::isPathAbsolute(realPathNoSlash))
+		if (fs::path_is_absolute(realPathNoSlash))
 			return false;
-		string::utf8::spf (s, sizeof(s), "%s/%s", gos::getPhysicalPathToWritableFolder(), realPathNoSlash);
-		return pathResolver.addAlias (alias, s);
+		string::utf8::spf (s, sizeof(s), "%s/%s", gos::get_physical_path_to_writable_folder(), realPathNoSlash);
+		return pathResolver.add_alias (alias, s);
 	}
 }
 
 //**************************************************************
-void fs::pathSanitize (const char *utf8_path, char *out_utf8sanitizedPath, u32 sizeOfOutSanitzed)
+void fs::path_sanitize (const char *utf8_path, char *out_utf8sanitizedPath, u32 sizeOfOutSanitzed)
 {
 	if (NULL == utf8_path)
 	{
@@ -92,7 +92,7 @@ void fs::pathSanitize (const char *utf8_path, char *out_utf8sanitizedPath, u32 s
 	}
 
     strcpy_s (out_utf8sanitizedPath, sizeOfOutSanitzed, utf8_path);
-	fs::pathSanitizeInPlace(out_utf8sanitizedPath);
+	fs::path_sanitize_in_place(out_utf8sanitizedPath);
 }
 
 //**************************************************************
@@ -109,7 +109,7 @@ static bool fs_isValidHexSymbol (char c)
 }
 
 //**************************************************************
-void fs::pathSanitizeInPlace (char *utf8_path, u32 nBytesToCheck)
+void fs::path_sanitize_in_place (char *utf8_path, u32 nBytesToCheck)
 {
 	if (u32MAX == nBytesToCheck)
 		nBytesToCheck = (u32)strlen((const char*)utf8_path);
@@ -187,7 +187,7 @@ void fs::pathSanitizeInPlace (char *utf8_path, u32 nBytesToCheck)
 }
 
 //******************************************** 
-void fs::pathGoBack (const char *pathSenzaSlashIN, char *out, u32 sizeof_out)
+void fs::path_go_back (const char *pathSenzaSlashIN, char *out, u32 sizeof_out)
 {
 	assert (NULL != out && sizeof_out > 1);
 	out[0] ='/'; 
@@ -202,7 +202,7 @@ void fs::pathGoBack (const char *pathSenzaSlashIN, char *out, u32 sizeof_out)
 
 	const u32 MAXSIZE = 1024;
 	char pathSenzaSlash[MAXSIZE];
-	fs::pathSanitize(pathSenzaSlashIN, pathSenzaSlash, sizeof(pathSenzaSlash));
+	fs::path_sanitize(pathSenzaSlashIN, pathSenzaSlash, sizeof(pathSenzaSlash));
 
 	string::utf8::Iter parser;
 	parser.setup (pathSenzaSlash);
@@ -245,7 +245,7 @@ void fs::remove_ext_in_place (char *utf8_filename)
 }
 
 //**************************************************************************
-void fs::extractFileExt (const char *utf8_filename, char *out, u32 sizeof_out)
+void fs::extract_file_ext (const char *utf8_filename, char *out, u32 sizeof_out)
 {
 	assert (out && sizeof_out >=3);
 	out[0] = 0;
@@ -276,7 +276,7 @@ void fs::extractFileExt (const char *utf8_filename, char *out, u32 sizeof_out)
 }
 
 //**************************************************************************
-void fs::extractFileNameWithExt (const char *utf8_filename, char *out, u32 sizeof_out)
+void fs::extract_filename_with_ext (const char *utf8_filename, char *out, u32 sizeof_out)
 {
 	assert (out && sizeof_out >=3);
 	out[0] = 0;
@@ -314,9 +314,9 @@ void fs::extractFileNameWithExt (const char *utf8_filename, char *out, u32 sizeo
 }
 
 //**************************************************************************
-void fs::extractFileNameWithoutExt (const char *utf8_filename, char *out, u32 sizeof_out)
+void fs::extract_filename_without_ext (const char *utf8_filename, char *out, u32 sizeof_out)
 {
-	fs::extractFileNameWithExt (utf8_filename, out, sizeof_out);
+	fs::extract_filename_with_ext (utf8_filename, out, sizeof_out);
 
 	u32 len = (u32)strlen((const char*)out);
 	while (len--)
@@ -330,7 +330,7 @@ void fs::extractFileNameWithoutExt (const char *utf8_filename, char *out, u32 si
 }
 
 //**************************************************************************
-void fs::extractFilePathWithSlash (const char *utf8_filename, char *out, u32 sizeof_out)
+void fs::extract_filepath_with_slash (const char *utf8_filename, char *out, u32 sizeof_out)
 {
 	assert (out && sizeof_out >=3);
 	out[0] = 0;
@@ -354,7 +354,7 @@ void fs::extractFilePathWithSlash (const char *utf8_filename, char *out, u32 siz
 }
 
 //**************************************************************************
-void fs::extractFilePathWithOutSlash (const char *utf8_filename, char *out, u32 sizeof_out)
+void fs::extract_filepath_without_slash (const char *utf8_filename, char *out, u32 sizeof_out)
 {
 	assert (out && sizeof_out >=3);
 	out[0] = 0;
@@ -418,7 +418,7 @@ static bool FS_doesFileNameMatchJolly (const char *utf8_filename, const char *ut
                     return false;
                 if (parserFilename.getCurChar() == parserJolly.getCurChar())
                 {
-                    if (fs::doesFileNameMatchJolly (parserFilename.getPointerToCurrentPosition(), parserJolly.getPointerToCurrentPosition()))
+                    if (fs::does_filename_match_jolly (parserFilename.getPointerToCurrentPosition(), parserJolly.getPointerToCurrentPosition()))
                         return true;
                 }
             }
@@ -454,7 +454,7 @@ static bool FS_doesFileNameMatchJolly (const char *utf8_filename, const char *ut
 }
 
 //*********************************************
-bool fs::doesFileNameMatchJolly (const char *utf8_filename, const char *utf8_strJolly)
+bool fs::does_filename_match_jolly (const char *utf8_filename, const char *utf8_strJolly)
 {
 	//la stringa dei jolly potrebbe contenere piu' di una sequenza. Le sequenze sono separate da spazio
 	//es: *.txt *.bmp
@@ -501,37 +501,37 @@ bool fs::doesFileNameMatchJolly (const char *utf8_filename, const char *utf8_str
  */
 static void FS_deleteAllFileInFolderRecursively (const char *pathSenzaSlashRESOLVED, bool bDeleteSubFolder)
 {
-	if (!fs::folderExists(pathSenzaSlashRESOLVED))
+	if (!fs::folder_exists(pathSenzaSlashRESOLVED))
 		return;
 
 	gos::FileFind ff;
-	if (fs::findFirst(&ff, pathSenzaSlashRESOLVED, "*"))
+	if (fs::find_first(&ff, pathSenzaSlashRESOLVED, "*"))
 	{
 		do
 		{
 			char s[512];
-			fs::findComposeFullFilePathAndName(ff, pathSenzaSlashRESOLVED, s, sizeof(s));
+			fs::find_compose_full_filepath_and_name(ff, pathSenzaSlashRESOLVED, s, sizeof(s));
 
-			if (fs::findIsDirectory(ff))
+			if (fs::find_is_directory(ff))
 			{
-				const char *fname = fs::findGetFileName(ff);
+				const char *fname = fs::find_get_filename(ff);
 				if (fname[0] != '.')
 				{
 					FS_deleteAllFileInFolderRecursively(s, bDeleteSubFolder);
 					if (bDeleteSubFolder)
-						fs::folderDelete(s);
+						fs::folder_delete(s);
 				}
 			}
 			else
-				fs::fileDelete(s);
-		} while (fs::findNext(ff));
-		fs::findClose(ff);
+				fs::file_delete(s);
+		} while (fs::find_next(ff));
+		fs::find_close(ff);
 	}	
 
 }
 
 //**************************************************************************
-bool fs::folderExists (const char *utf8_pathSenzaSlashRESOLVABLE)
+bool fs::folder_exists (const char *utf8_pathSenzaSlashRESOLVABLE)
 { 
 	char pathSenzaSlash[1024];
 	pathResolver.resolve (utf8_pathSenzaSlashRESOLVABLE, pathSenzaSlash, sizeof(pathSenzaSlash));
@@ -539,7 +539,7 @@ bool fs::folderExists (const char *utf8_pathSenzaSlashRESOLVABLE)
 }
 
 //**************************************************************************
-bool fs::folderDelete (const char *utf8_pathSenzaSlashRESOLVABLE)
+bool fs::folder_delete (const char *utf8_pathSenzaSlashRESOLVABLE)
 { 
 	char pathSenzaSlash[1024];
 	pathResolver.resolve (utf8_pathSenzaSlashRESOLVABLE, pathSenzaSlash, sizeof(pathSenzaSlash));
@@ -547,7 +547,7 @@ bool fs::folderDelete (const char *utf8_pathSenzaSlashRESOLVABLE)
 }
 
 //**************************************************************************
-bool fs::folderCreate (const char *utf8_pathSenzaSlashRESOLVABLE)
+bool fs::folder_create (const char *utf8_pathSenzaSlashRESOLVABLE)
 { 
 	char pathSenzaSlash[1024];
 	pathResolver.resolve (utf8_pathSenzaSlashRESOLVABLE, pathSenzaSlash, sizeof(pathSenzaSlash));
@@ -557,12 +557,12 @@ bool fs::folderCreate (const char *utf8_pathSenzaSlashRESOLVABLE)
 
 
 //**************************************************************************
-bool fs::folderDeleteAllFileRecursively(const char *utf8_pathSenzaSlashRESOLVABLE, eFolderDeleteMode folderDeleteMode)
+bool fs::folder_delete_all_file_recursively(const char *utf8_pathSenzaSlashRESOLVABLE, eFolderDeleteMode folderDeleteMode)
 {
 	char pathSenzaSlash[1024];
 	pathResolver.resolve (utf8_pathSenzaSlashRESOLVABLE, pathSenzaSlash, sizeof(pathSenzaSlash));
 
-	if (!fs::folderExists(pathSenzaSlash))
+	if (!fs::folder_exists(pathSenzaSlash))
 		return false;
 
 	if (folderDeleteMode == eFolderDeleteMode::doNotDeleteAnyFolder)
@@ -574,59 +574,59 @@ bool fs::folderDeleteAllFileRecursively(const char *utf8_pathSenzaSlashRESOLVABL
 
 		//eventualmente cancello anche la main folder
 		if (folderDeleteMode == eFolderDeleteMode::deleteAlsoTheSubfolderAndTheMainFolder)
-			folderDelete(pathSenzaSlash);
+			folder_delete(pathSenzaSlash);
 	}
 
 	return true;
 }
 
 //**************************************************************************
-void fs::folderDeleteAllFileWithJolly  (const char *utf8_pathSenzaSlashRESOLVABLE, const char *utf8_jolly)
+void fs::folder_delete_all_file_with_jolly  (const char *utf8_pathSenzaSlashRESOLVABLE, const char *utf8_jolly)
 {
 	char pathSenzaSlash[1024];
 	pathResolver.resolve (utf8_pathSenzaSlashRESOLVABLE, pathSenzaSlash, sizeof(pathSenzaSlash));
 
-	if (!fs::folderExists(pathSenzaSlash))
+	if (!fs::folder_exists(pathSenzaSlash))
 		return;
 
 	gos::FileFind ff;
-	if (fs::findFirst(&ff, pathSenzaSlash, utf8_jolly))
+	if (fs::find_first(&ff, pathSenzaSlash, utf8_jolly))
 	{
 		do
 		{
-			if (fs::findIsDirectory(ff))
+			if (fs::find_is_directory(ff))
 				continue;
 
 			char s[512];
-			fs::findComposeFullFilePathAndName(ff, pathSenzaSlash, s, sizeof(s));
-			fs::fileDelete(s);
+			fs::find_compose_full_filepath_and_name(ff, pathSenzaSlash, s, sizeof(s));
+			fs::file_delete(s);
 				
-		} while (fs::findNext(ff));
-		fs::findClose(ff);
+		} while (fs::find_next(ff));
+		fs::find_close(ff);
 	}	
 }
 
 //******************************************
-void fs::makeABSPathFromABSFilename (const char *origin_absFilename, const char *rel_or_abs_path, char *out, u32 sizeof_out)
+void fs::make_ABS_path_from_ABS_filename (const char *origin_absFilename, const char *rel_or_abs_path, char *out, u32 sizeof_out)
 {
-    assert (fs::isPathAbsolute(origin_absFilename));
+    assert (fs::path_is_absolute(origin_absFilename));
 
     //<rel_or_abs_path> puo' essere assoluto o relativo
     char s[1024];
-    if (fs::isPathAbsolute(rel_or_abs_path))
+    if (fs::path_is_absolute(rel_or_abs_path))
         sprintf_s (s, sizeof(s), "%s", rel_or_abs_path);
     else
     {
 		if (rel_or_abs_path[0] == '@')
-			fs::resolvePath (rel_or_abs_path, s, sizeof(s));
+			fs::resolve_path (rel_or_abs_path, s, sizeof(s));
 		else
 		{
-			fs::extractFilePathWithSlash (origin_absFilename, s, sizeof(s));
+			fs::extract_filepath_with_slash (origin_absFilename, s, sizeof(s));
 			strcat_s (s, sizeof(s), rel_or_abs_path);
 		}
     }    
 
-    fs::pathSanitizeInPlace(s);
+    fs::path_sanitize_in_place(s);
     const u32 len = string::ansi::lengthInBytes(s);
 
     assert (len < sizeof_out);
@@ -635,7 +635,7 @@ void fs::makeABSPathFromABSFilename (const char *origin_absFilename, const char 
 }
 
 //**************************************************************************
-void fs::resolvePath (const char *pathIN, char *out, u32 sizeof_out)
+void fs::resolve_path (const char *pathIN, char *out, u32 sizeof_out)
 {
 	pathResolver.resolve (pathIN, out, sizeof_out);
 }	
@@ -650,7 +650,7 @@ bool FS_fileOpenRESOLVED  (gos::File *out_h, const char *utf8_filePathAndName, e
 }
 
 //**************************************************************************
-bool fs::fileOpen  (gos::File *out_h, const char *utf8_filePathAndNameRESOLVABLE, eFileMode mode, bool bCreateIfNotExists, bool bAppend, bool bShareRead, bool bShareWrite)
+bool fs::file_open  (gos::File *out_h, const char *utf8_filePathAndNameRESOLVABLE, eFileMode mode, bool bCreateIfNotExists, bool bAppend, bool bShareRead, bool bShareWrite)
 {
 	char utf8_filePathAndName[1024];
 	pathResolver.resolve (utf8_filePathAndNameRESOLVABLE, utf8_filePathAndName, sizeof(utf8_filePathAndName));
@@ -658,7 +658,7 @@ bool fs::fileOpen  (gos::File *out_h, const char *utf8_filePathAndNameRESOLVABLE
 }
 
 //**************************************************************************
-bool fs::fileOpenForW (gos::File *out_h, const char *utf8_filePathAndNameRESOLVABLE, bool bAutoCreateFolders)
+bool fs::file_open_forW (gos::File *out_h, const char *utf8_filePathAndNameRESOLVABLE, bool bAutoCreateFolders)
 {
 	char utf8_filePathAndName[1024];
 	pathResolver.resolve (utf8_filePathAndNameRESOLVABLE, utf8_filePathAndName, sizeof(utf8_filePathAndName));
@@ -666,62 +666,62 @@ bool fs::fileOpenForW (gos::File *out_h, const char *utf8_filePathAndNameRESOLVA
 	if (bAutoCreateFolders)
 	{
 		char path[2048];
-		fs::extractFilePathWithOutSlash (utf8_filePathAndName, path, sizeof(path));
-		fs::folderCreate(path);
+		fs::extract_filepath_without_slash (utf8_filePathAndName, path, sizeof(path));
+		fs::folder_create(path);
 	}	
 	return FS_fileOpenRESOLVED (out_h, utf8_filePathAndName, eFileMode::writeOnly, true, false, true, true); 
 }
 
 //**************************************************************************
-bool fs::fileOpenForWriteAppend (gos::File *out_h, const char *utf8_filePathAndNameRESOLVABLE, bool bAutoCreateFolders)
+bool fs::file_open_forWA (gos::File *out_h, const char *utf8_filePathAndNameRESOLVABLE, bool bAutoCreateFolders)
 {
 	char utf8_filePathAndName[1024];
 	pathResolver.resolve (utf8_filePathAndNameRESOLVABLE, utf8_filePathAndName, sizeof(utf8_filePathAndName));
 	if (bAutoCreateFolders)
 	{
 		char path[2048];
-		fs::extractFilePathWithOutSlash (utf8_filePathAndName, path, sizeof(path));
-		fs::folderCreate(path);
+		fs::extract_filepath_without_slash (utf8_filePathAndName, path, sizeof(path));
+		fs::folder_create(path);
 	}	
 	return FS_fileOpenRESOLVED (out_h, utf8_filePathAndName, eFileMode::writeOnly, true, true, true, true); 
 }
 
 //**************************************************************************
-bool fs::fileOpenForRW  (gos::File *out_h, const char *utf8_filePathAndNameRESOLVABLE, bool bAutoCreateFolders)
+bool fs::file_open_forRW  (gos::File *out_h, const char *utf8_filePathAndNameRESOLVABLE, bool bAutoCreateFolders)
 {
 	char utf8_filePathAndName[1024];
 	pathResolver.resolve (utf8_filePathAndNameRESOLVABLE, utf8_filePathAndName, sizeof(utf8_filePathAndName));
 	if (bAutoCreateFolders)
 	{
 		char path[2048];
-		fs::extractFilePathWithOutSlash (utf8_filePathAndName, path, sizeof(path));
-		fs::folderCreate(path);
+		fs::extract_filepath_without_slash (utf8_filePathAndName, path, sizeof(path));
+		fs::folder_create(path);
 	}	
 	return FS_fileOpenRESOLVED (out_h, utf8_filePathAndName, eFileMode::readWrite, false, false, true, true); 
 }
 
 //**************************************************************************
-u32 fs::fileWriteU16 (gos::File &h, u16 val)
+u32 fs::file_writeU16 (gos::File &h, u16 val)
 {
 	u8 buffer[2];
 	buffer[0] = (u8)((val & 0xFF00) >> 8);
 	buffer[1] = (u8)(val & 0x00FF);
-	return fileWrite (h, buffer, 2);
+	return file_write (h, buffer, 2);
 }
 
 //**************************************************************************
-u32 fs::fileWriteU32 (gos::File &h, u32 val)
+u32 fs::file_writeU32 (gos::File &h, u32 val)
 {
 	u8 buffer[4];
 	buffer[0] = (u8)((val & 0xFF000000) >> 24);
 	buffer[1] = (u8)((val & 0x00FF0000) >> 16);
 	buffer[2] = (u8)((val & 0x0000FF00) >> 8);
 	buffer[3] = (u8)(val & 0x000000FF);
-	return fileWrite (h, buffer, 4);
+	return file_write (h, buffer, 4);
 }
 
 //**************************************************************************
-u32 fs::fileWriteU64 (gos::File &h, u64 val)
+u32 fs::file_writeU64 (gos::File &h, u64 val)
 {
 	u8 buffer[8];
 	buffer[0] = (u8)((val & 0xFF00000000000000) >> 56); 
@@ -732,32 +732,32 @@ u32 fs::fileWriteU64 (gos::File &h, u64 val)
 	buffer[5] = (u8)((val & 0x0000000000FF0000) >> 16); 
 	buffer[6] = (u8)((val & 0x000000000000FF00) >> 8); 
 	buffer[7] = (u8) (val & 0x00000000000000FF); 
-	return fileWrite (h, buffer, 8);
+	return file_write (h, buffer, 8);
 }
 
 //**************************************************************************
-u32 fs::fileReadU16 (gos::File &h, u16 *out)
+u32 fs::file_readU16 (gos::File &h, u16 *out)
 {
 	u8 buffer[2];
-	const u32 ret = fileRead (h, buffer, 2);
+	const u32 ret = file_read (h, buffer, 2);
 	*out = (((u16)buffer[0]) << 8) | ((u16)buffer[1]); 
 	return ret;
 }
 
 //**************************************************************************
-u32 fs::fileReadU32 (gos::File &h, u32 *out)
+u32 fs::file_readU32 (gos::File &h, u32 *out)
 {
 	u8 buffer[4];
-	const u32 ret = fileRead (h, buffer, 4);
+	const u32 ret = file_read (h, buffer, 4);
 	*out = (((u32)buffer[0]) << 24) | (((u32)buffer[1]) << 16) | (((u32)buffer[2]) << 8) | ((u32)buffer[3]);
 	return ret;
 }
 
 //**************************************************************************
-u32 fs::fileReadU64 (gos::File &h, u64 *out)
+u32 fs::file_readU64 (gos::File &h, u64 *out)
 {
 	u8 buffer[8];
-	const u32 ret = fileRead (h, buffer, 8);
+	const u32 ret = file_read (h, buffer, 8);
 	*out = (((u64)buffer[0]) << 56) | 
            (((u64)buffer[1]) << 48) | 
            (((u64)buffer[2]) << 40) | 
@@ -774,7 +774,7 @@ void fs::fpf_valist (gos::File &h, const char *format, va_list argptr)
 {
 	static char buffer[2048];
 	const int n = vsnprintf (buffer, sizeof(buffer), format, argptr);
-	fs::fileWrite (h, buffer, n);
+	fs::file_write (h, buffer, n);
 }
 
 void fs::fpf (gos::File &h, const char *format, ...)
@@ -786,21 +786,21 @@ void fs::fpf (gos::File &h, const char *format, ...)
 }
 
 //**************************************************************************
-u8* fs::fileLoadInMemory (Allocator *allocator, const char* utf8_filePathAndNameRESOLVABLE, u32 *out_fileSize)
+u8* fs::file_load_in_memory (Allocator *allocator, const char* utf8_filePathAndNameRESOLVABLE, u32 *out_fileSize)
 {
 	char utf8_filePathAndName[1024];
 	pathResolver.resolve (utf8_filePathAndNameRESOLVABLE, utf8_filePathAndName, sizeof(utf8_filePathAndName));
 
 
 	gos::File hFile;
-	if (!fs::fileOpenForR (&hFile, utf8_filePathAndName))
+	if (!fs::file_open_forR (&hFile, utf8_filePathAndName))
 		return NULL;
-	u32 fLen = (u32)fs::fileLength(hFile);
+	u32 fLen = (u32)fs::file_length(hFile);
 
 	u8 *buffer = (u8*)GOSALLOC(allocator, fLen);
 	assert (NULL != buffer);
-	fs::fileRead (hFile, buffer, fLen);
-	fs::fileClose (hFile);
+	fs::file_read (hFile, buffer, fLen);
+	fs::file_close (hFile);
 
 	if (NULL != out_fileSize)
 		*out_fileSize = fLen;
@@ -808,19 +808,19 @@ u8* fs::fileLoadInMemory (Allocator *allocator, const char* utf8_filePathAndName
 }
 
 //**************************************************************************
-bool fs::fileSaveBuffer (const char* utf8_filePathAndNameRESOLVABLE, const void *buffer, u32 sizeof_buffer)
+bool fs::file_save_buffer (const char* utf8_filePathAndNameRESOLVABLE, const void *buffer, u32 sizeof_buffer)
 {
 	gos::File f;
-	if (!fs::fileOpenForW (&f, utf8_filePathAndNameRESOLVABLE))
+	if (!fs::file_open_forW (&f, utf8_filePathAndNameRESOLVABLE))
 		return false;
 
-	fs::fileWrite (f, buffer, sizeof_buffer);
-	fs::fileClose (f);
+	fs::file_write (f, buffer, sizeof_buffer);
+	fs::file_close (f);
 	return true;
 }
 
 //**************************************************************************
-u64 fs::fileLength (const char *utf8_filePathAndNameRESOLVABLE)
+u64 fs::file_length (const char *utf8_filePathAndNameRESOLVABLE)
 { 
 	char utf8_filePathAndName[1024];
 	pathResolver.resolve (utf8_filePathAndNameRESOLVABLE, utf8_filePathAndName, sizeof(utf8_filePathAndName));
@@ -828,7 +828,7 @@ u64 fs::fileLength (const char *utf8_filePathAndNameRESOLVABLE)
 	return platform::FS_fileLength(utf8_filePathAndName);
 }
 //**************************************************************************
-bool fs::findFirst (gos::FileFind *ff, const char *utf8_pathRESOLVABLE, const char *jolly, eFileFindMode ffmode)
+bool fs::find_first (gos::FileFind *ff, const char *utf8_pathRESOLVABLE, const char *jolly, eFileFindMode ffmode)
 { 
 	char utf8_path[1024];
 	pathResolver.resolve (utf8_pathRESOLVABLE, utf8_path, sizeof(utf8_path));
@@ -836,36 +836,36 @@ bool fs::findFirst (gos::FileFind *ff, const char *utf8_pathRESOLVABLE, const ch
 }
 
 //**************************************************************************
-void fs::findComposeFullFilePathAndName (const gos::FileFind &ff, const char *pathNoSlash, char *out, u32 sizeofOut)
+void fs::find_compose_full_filepath_and_name (const gos::FileFind &ff, const char *pathNoSlash, char *out, u32 sizeofOut)
 {
 	gos::string::utf8::spf (out, sizeofOut, "%s/", pathNoSlash);
 	const u32 n = string::utf8::lengthInByte(out);
-	fs::findGetFileName (ff, &out[n], sizeofOut - n);
+	fs::find_get_filename (ff, &out[n], sizeofOut - n);
 }
 
 //**************************************************************************
-void fs::findGetLastTimeModified_UTC (const gos::FileFind &ff, const char *pathNoSlash, gos::DateTime *out)
+void fs::find_get_last_time_modified_UTC (const gos::FileFind &ff, const char *pathNoSlash, gos::DateTime *out)
 {
 	char s[1024];
-	fs::findComposeFullFilePathAndName (ff, pathNoSlash, s, sizeof(s));
+	fs::find_compose_full_filepath_and_name (ff, pathNoSlash, s, sizeof(s));
 
 	gos::DateTime dt;
-	fs::fileGetLastTimeModified_UTC(s, &dt);
+	fs::file_get_last_time_modified_UTC(s, &dt);
 }
 
 //**************************************************************************
-u64 fs::findGetLastTimeModified_UTC_niceu64 (const gos::FileFind &ff, const char *pathNoSlash)
+u64 fs::find_get_last_time_modified_UTC_niceu64 (const gos::FileFind &ff, const char *pathNoSlash)
 {
 	char s[1024];
-	fs::findComposeFullFilePathAndName (ff, pathNoSlash, s, sizeof(s));
+	fs::find_compose_full_filepath_and_name (ff, pathNoSlash, s, sizeof(s));
 
 	gos::DateTime dt;
-	fs::fileGetLastTimeModified_UTC(s, &dt);
+	fs::file_get_last_time_modified_UTC(s, &dt);
 	return dt.getAsNiceU64();
 }
 
 //**************************************************************************
-bool fs::fileExists(const char *utf8_filePathAndNameRESOLVABLE)
+bool fs::file_exists(const char *utf8_filePathAndNameRESOLVABLE)
 { 
 	char utf8_filePathAndName[1024];
 	pathResolver.resolve (utf8_filePathAndNameRESOLVABLE, utf8_filePathAndName, sizeof(utf8_filePathAndName));
@@ -874,7 +874,7 @@ bool fs::fileExists(const char *utf8_filePathAndNameRESOLVABLE)
 }
 
 //**************************************************************************
-bool fs::fileDelete(const char *utf8_filePathAndNameRESOLVABLE)
+bool fs::file_delete(const char *utf8_filePathAndNameRESOLVABLE)
 { 
 	char utf8_filePathAndName[1024];
 	pathResolver.resolve (utf8_filePathAndNameRESOLVABLE, utf8_filePathAndName, sizeof(utf8_filePathAndName));
@@ -882,7 +882,7 @@ bool fs::fileDelete(const char *utf8_filePathAndNameRESOLVABLE)
 }
 
 //**************************************************************************
-bool fs::fileRename(const char *utf8_pathNoSlashRESOLVABLE, const char *utf8_oldFilename, const char *utf8_newFilename)
+bool fs::file_rename(const char *utf8_pathNoSlashRESOLVABLE, const char *utf8_oldFilename, const char *utf8_newFilename)
 { 
 	char utf8_pathNoSlash[1024];
 	pathResolver.resolve (utf8_pathNoSlashRESOLVABLE, utf8_pathNoSlash, sizeof(utf8_pathNoSlash));
@@ -890,7 +890,7 @@ bool fs::fileRename(const char *utf8_pathNoSlashRESOLVABLE, const char *utf8_old
 }
 
 //**************************************************************************
-void fs::fileGetCreationTime_UTC(const char *utf8_filePathAndNameRESOLVABLE, gos::DateTime *out_dt)
+void fs::file_get_creation_time_UTC(const char *utf8_filePathAndNameRESOLVABLE, gos::DateTime *out_dt)
 { 
 	char utf8_filePathAndName[1024];
 	pathResolver.resolve (utf8_filePathAndNameRESOLVABLE, utf8_filePathAndName, sizeof(utf8_filePathAndName));
@@ -898,7 +898,7 @@ void fs::fileGetCreationTime_UTC(const char *utf8_filePathAndNameRESOLVABLE, gos
 }
 	
 //**************************************************************************
-void fs::fileGetLastTimeModified_UTC(const char *utf8_filePathAndNameRESOLVABLE, gos::DateTime *out_dt)
+void fs::file_get_last_time_modified_UTC(const char *utf8_filePathAndNameRESOLVABLE, gos::DateTime *out_dt)
 { 
 	char utf8_filePathAndName[1024];
 	pathResolver.resolve (utf8_filePathAndNameRESOLVABLE, utf8_filePathAndName, sizeof(utf8_filePathAndName));
@@ -906,15 +906,15 @@ void fs::fileGetLastTimeModified_UTC(const char *utf8_filePathAndNameRESOLVABLE,
 }
 
 //**************************************************************************
-u64 fs::fileGetLastTimeModified_UTC_niceu64 (const char *utf8_filePathAndNameRESOLVABLE)
+u64 fs::file_get_last_time_modified_UTC_niceu64 (const char *utf8_filePathAndNameRESOLVABLE)
 { 
 	gos::DateTime dt;
-	fileGetLastTimeModified_UTC (utf8_filePathAndNameRESOLVABLE, &dt);
+	file_get_last_time_modified_UTC (utf8_filePathAndNameRESOLVABLE, &dt);
 	return dt.getAsNiceU64();
 }
 
 //**************************************************************************
-void fs::fileGetCreationTime_LocalTime (const char *utf8_filePathAndNameRESOLVABLE, gos::DateTime *out_dt)
+void fs::file_get_creation_time_LocalTime (const char *utf8_filePathAndNameRESOLVABLE, gos::DateTime *out_dt)
 { 
 	char utf8_filePathAndName[1024];
 	pathResolver.resolve (utf8_filePathAndNameRESOLVABLE, utf8_filePathAndName, sizeof(utf8_filePathAndName));
@@ -922,7 +922,7 @@ void fs::fileGetCreationTime_LocalTime (const char *utf8_filePathAndNameRESOLVAB
 }
 
 //**************************************************************************
-void fs::fileGetLastTimeModified_LocalTime (const char *utf8_filePathAndNameRESOLVABLE, gos::DateTime *out_dt)
+void fs::file_get_last_time_modified_LocalTime (const char *utf8_filePathAndNameRESOLVABLE, gos::DateTime *out_dt)
 { 
 	char utf8_filePathAndName[1024];
 	pathResolver.resolve (utf8_filePathAndNameRESOLVABLE, utf8_filePathAndName, sizeof(utf8_filePathAndName));
@@ -930,7 +930,7 @@ void fs::fileGetLastTimeModified_LocalTime (const char *utf8_filePathAndNameRESO
 }
 
 //**************************************************************************
-bool fs::fileCopy (const char *src, const char *dst)
+bool fs::file_copy (const char *src, const char *dst)
 {
 	char resolved_src[1024];
 	char resolved_dst[1024];

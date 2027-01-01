@@ -43,7 +43,7 @@ i16	Engine::res2__LoaderThread_mainFN (void *paramsIN)		{ LoaderThread m; m.run(
 
 void LoaderThread::run (void *paramsIN)
 {
-    localAllocator = GOSNEW(gos::getSysHeapAllocator(), res2__GOSENGINELoaderMemAllocatorTS)("res2__ENGLoader");
+    localAllocator = GOSNEW(gos::get_sys_heap_allocator(), res2__GOSENGINELoaderMemAllocatorTS)("res2__ENGLoader");
     localAllocator->setup (1024 * 1024 * 128); //128MB
     
     //copia dei params
@@ -125,7 +125,7 @@ void LoaderThread::run (void *paramsIN)
 					else
 					{
 						res2::ResDescr *descr = (res2::ResDescr*)msgList[i].buffer;
-						assert (descr->UID.isValid());
+						assert (descr->UID.is_valid());
 						assert (descr->UID.isASignature());
 
 						//cerco il suo loader
@@ -229,7 +229,7 @@ void LoaderThread::run (void *paramsIN)
 			assert (RES2__MSG_FOR_LOADER_THREAD__LOAD == msg.what);
 
 			res2::ResDescr *descr = (res2::ResDescr*)msg.buffer;
-			assert (descr->UID.isValid());
+			assert (descr->UID.is_valid());
 			assert (descr->UID.isASignature());
 
 			//cerco il suo loader
@@ -273,6 +273,6 @@ void LoaderThread::run (void *paramsIN)
     }
 
     //free dell'allocator
-    GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), localAllocator);
+    GOSDELETE_AND_NULL(gos::get_sys_heap_allocator(), localAllocator);
 }
 

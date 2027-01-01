@@ -78,7 +78,7 @@ bool Renderer_line3d::on__attach (const RPIPE::Context &ctx, u8 renderer_UID)
         }
 
         shape.reset();
-        if (!shape::shapeAlloc (gos::getScrapAllocator(), vtxLayout, 4, 6, &shape))
+        if (!shape::shapeAlloc (gos::get_scrap_allocator(), vtxLayout, 4, 6, &shape))
             return false;
 
         gos::shape::VtxArrayWriter writer;
@@ -104,7 +104,7 @@ bool Renderer_line3d::on__attach (const RPIPE::Context &ctx, u8 renderer_UID)
 
 
 	engine->GPUShape_create (&shape, &handle_shape_segmento);
-    shape::shapeFree (gos::getScrapAllocator(), &shape);
+    shape::shapeFree (gos::get_scrap_allocator(), &shape);
 
 
 
@@ -114,7 +114,7 @@ bool Renderer_line3d::on__attach (const RPIPE::Context &ctx, u8 renderer_UID)
         .addPool_uniformBuffer(1)
         .addPool_storageBuffer(2)
         .end();
-    if (handle_descrPool.isInvalid())
+    if (handle_descrPool.is_invalid())
     {
         gos::logger::err ("Renderer_line3d::setup() => can't create descriptor pool\n");
         return false;

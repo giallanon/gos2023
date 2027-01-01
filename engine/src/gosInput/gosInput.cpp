@@ -16,7 +16,7 @@ bool input::init()
     gos::logger::log ("INPUT::init\n");
     gos::logger::inc_indent();
     
-    localAllocator = GOSNEW(gos::getSysHeapAllocator(), GOSInputMemAllocatorTS)("INPUT");
+    localAllocator = GOSNEW(gos::get_sys_heap_allocator(), GOSInputMemAllocatorTS)("INPUT");
     localAllocator->setup (1024 * 1024);
     
     module = GOSNEW (localAllocator, Module)(localAllocator);
@@ -44,7 +44,7 @@ void input::deinit()
         GOSDELETE_AND_NULL(localAllocator, module);
         module = NULL;
 
-        GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), localAllocator);
+        GOSDELETE_AND_NULL(gos::get_sys_heap_allocator(), localAllocator);
     }
 
     gos::logger::log ("finished\n");
@@ -65,7 +65,7 @@ bool input::window_create (int w, int h, const char *title, GOSWinHandle *out_ha
     input::Window **ret = module->windowList.reserve (out_handle);
     if (NULL == ret)
     {
-        out_handle->setInvalid();
+        out_handle->set_invalid();
         gos::logger::err ("input::window_create(%d, %d, %s) = failed to reserve handle\n", w, h, title);
         return false;
     }
@@ -74,12 +74,12 @@ bool input::window_create (int w, int h, const char *title, GOSWinHandle *out_ha
     if (NULL == glfwHandle)
     {
         module->windowList.release (*out_handle);
-        out_handle->setInvalid();
+        out_handle->set_invalid();
         gos::logger::err ("input::window_create(%d, %d, %s) = failed create window\n", w, h, title);
         return false;
     }
 
-    input::Window *win = GOSNEW(gos::getSysHeapAllocator(), input::Window) (glfwHandle);
+    input::Window *win = GOSNEW(gos::get_sys_heap_allocator(), input::Window) (glfwHandle);
     *ret = win;
     return true;
 }
@@ -154,9 +154,9 @@ void input::window_destroy (GOSWinHandle &handle)
         return; 
     
     glfwDestroyWindow (win->getGLFWHandle());
-    GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), win);
+    GOSDELETE_AND_NULL(gos::get_sys_heap_allocator(), win);
     module->windowList.release (handle);
-    handle.setInvalid();
+    handle.set_invalid();
 }
 
 //*****************************************

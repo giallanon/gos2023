@@ -11,13 +11,13 @@ using namespace gos;
  *************************************************************************************************************************/
 void Timer::start()
 {
-    timeStarted_usec = gos::getTimeSinceStart_usec();
+    timeStarted_usec = gos::get_time_since_start_usec();
 }
 
 //****************************
 u64 Timer::elapsed_usec() const
 {
-	return gos::getTimeSinceStart_usec() - timeStarted_usec;
+	return gos::get_time_since_start_usec() - timeStarted_usec;
 }
 
 
@@ -30,7 +30,7 @@ u64 Timer::elapsed_usec() const
  *************************************************************************************************************************/
 void TimerFPS::reset()
 {
-    nextTimeCalc_usec = gos::getTimeSinceStart_usec() + 1000000;
+    nextTimeCalc_usec = gos::get_time_since_start_usec() + 1000000;
     numFrameCounted = 0;
     frametime_accumulated_usec = 0;
 }
@@ -38,7 +38,7 @@ void TimerFPS::reset()
 //******************************
 bool TimerFPS::onFrameEnd()
 {
-    const u64 timeNow_usec = gos::getTimeSinceStart_usec();
+    const u64 timeNow_usec = gos::get_time_since_start_usec();
     if (0 != frametime_started_usec)
     {
         frametime_accumulated_usec += (timeNow_usec - frametime_started_usec);

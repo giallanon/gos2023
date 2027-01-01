@@ -198,8 +198,8 @@ static u32 Builder__print_requiredBy  (gos::UTF8String &out, DBContext &ctx, UID
 
 static void Builder__do_print (DBContext &ctx, gos::UTF8String &out, db::RST &rstAssetList)
 {
-    asset2::FastUIDList fastUIDList(gos::getScrapAllocator(), 64);    
-    asset2::UniqueUIDList listUID (gos::getScrapAllocator(), 64);    
+    asset2::FastUIDList fastUIDList(gos::get_scrap_allocator(), 64);    
+    asset2::UniqueUIDList listUID (gos::get_scrap_allocator(), 64);    
 
     gos::UTF8String out2;
     out2.prealloc (1024);
@@ -361,7 +361,7 @@ void Builder::save_dependencies_report (const char *baseFolder, const char *dbNa
         sprintf_s (s, sizeof(s), "%s/asset_bin/__dependencies.txt", baseFolder);
     else
         sprintf_s (s, sizeof(s), "%s/asset_bin/__dependencies_%s.txt", baseFolder, dbName);
-    fs::fileSaveBuffer (s, out.getBuffer(), out.lengthInByte());
+    fs::file_save_buffer (s, out.getBuffer(), out.lengthInByte());
 }
 
 
@@ -431,7 +431,7 @@ void Builder::save_asset_manifest (const char *baseFolder, const char *dbName)
         sprintf_s (s, sizeof(s), "%s/__asset_manifest.txt", ctx.folder_assets_bin);
     else
         sprintf_s (s, sizeof(s), "%s/__asset_manifest_%s.txt", ctx.folder_assets_bin, dbName);
-    fs::fileSaveBuffer (s, out.getBuffer(), out.lengthInByte());    
+    fs::file_save_buffer (s, out.getBuffer(), out.lengthInByte());    
 
     dbcontext_close(ctx);
 }

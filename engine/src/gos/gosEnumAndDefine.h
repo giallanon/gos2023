@@ -591,8 +591,8 @@ namespace gos
         void                set (u8 a, u8 k, u8 c, u8 d,u8 e, u8 f)                     { b[0]=a; b[1]=k; b[2]=c; b[3]=d; b[4]=e; b[5]=f; }
         bool				operator== (const MacAddress &b) const;
         bool				operator!= (const MacAddress &b) const;
-        u8                  serializeToBuffer(u8 *dst, u32 sizeof_dst) const            { if (sizeof_dst < 6) return 0; memcpy (dst, b, 6); return 6; }
-        u8                  deserializeFromBuffer (const u8* src, u32 sizeof_dst)       { if (sizeof_dst < 6) { memset (b, 0, 6); return 0; } memcpy (b, src, 6); return 6; }
+        u8                  serialize_to_buffer(u8 *dst, u32 sizeof_dst) const            { if (sizeof_dst < 6) return 0; memcpy (dst, b, 6); return 6; }
+        u8                  deserialize_from_buffer (const u8* src, u32 sizeof_dst)       { if (sizeof_dst < 6) { memset (b, 0, 6); return 0; } memcpy (b, src, 6); return 6; }
 
     public:
         u8  b[6];   //il mac address è composto da 48 bits, ovvero 6 byte
@@ -605,8 +605,8 @@ namespace gos
         void        set (u8 a, u8 b, u8 c, u8 d)                            { ips[0]=a; ips[1]=b; ips[2]=c; ips[3]=d; }
         bool		operator== (const IPv4 &b) const                        { return (ips[0]==b.ips[0] && ips[1]==b.ips[1] && ips[2]==b.ips[2] && ips[3]==b.ips[3]); }
         bool		operator!= (const IPv4 &b) const                        { return (ips[0]!=b.ips[0] || ips[1]!=b.ips[1] || ips[2]!=b.ips[2] || ips[3]!=b.ips[3]); }
-        u8          serializeToBuffer(u8 *dst, u32 sizeof_dst) const        { if (sizeof_dst < 4) return 0; memcpy (dst, ips, 4); return 4; }
-        u8          deserializeFromBuffer (const u8 *src, u32 sizeof_src)   { if (sizeof_src < 4) { memset (ips, 0, 4); return 0; } memcpy (ips, src, 4); return 4; }
+        u8          serialize_to_buffer(u8 *dst, u32 sizeof_dst) const        { if (sizeof_dst < 4) return 0; memcpy (dst, ips, 4); return 4; }
+        u8          deserialize_from_buffer (const u8 *src, u32 sizeof_src)   { if (sizeof_src < 4) { memset (ips, 0, 4); return 0; } memcpy (ips, src, 4); return 4; }
 
     public:
         u8  ips[4];

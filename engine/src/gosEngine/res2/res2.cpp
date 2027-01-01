@@ -113,7 +113,7 @@ static void  internal__debug__printInfo (const res2::ResDescr *res, const char *
 		return;
 
 	char tipo_prefix[4] = { 'r', 'e', 's', 0x00 };
-	if (res->UID.isValid())
+	if (res->UID.is_valid())
 	{
 		if (res->UID.isAnAsset())	
 			sprintf_s (tipo_prefix, sizeof(tipo_prefix), "ass");
@@ -132,7 +132,7 @@ static void  internal__debug__printInfo (const res2::ResDescr *res, const char *
 		res->res_handle.viewAsU32());
 
 	
-	if (res->UID.isValid())
+	if (res->UID.is_valid())
 	{
 		if (res->UID.isAnAsset())
 			res_debug_logger->log (eTextColor::darkYellow, "[assUID: %016" PRIX64 "]\n", res->UID._uid);

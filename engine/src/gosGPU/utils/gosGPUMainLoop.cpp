@@ -226,7 +226,7 @@ void MainLoop2::run ()
     gfxJobFinished = gfxJob.hasFinished();
     
     //statistiche
-    const u64 timenow_msec = gos::getTimeSinceStart_msec();
+    const u64 timenow_msec = gos::get_time_since_start_msec();
     if (timenow_msec >= nextTimePrintInfo_msec)
     {
         nextTimePrintInfo_msec = timenow_msec + printInfoFreq_msec;

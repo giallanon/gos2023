@@ -19,7 +19,7 @@ namespace gos
 						~Array()																						{ unsetup(); }
 
 						//======================================= memory
-		void			setupWithBase (void *startingBlock, u32 sizeOfStartingBlock, Allocator *backingallocator)		{ memBlock.setupWithBase (startingBlock, sizeOfStartingBlock, backingallocator); nallocati=sizeOfStartingBlock/sizeof(T); }
+		void			setup_with_base (void *startingBlock, u32 sizeOfStartingBlock, Allocator *backingallocator)		{ memBlock.setup_with_base (startingBlock, sizeOfStartingBlock, backingallocator); nallocati=sizeOfStartingBlock/sizeof(T); }
 		void			setup (Allocator *backingallocator, u32 prealloc=0)												{ memBlock.setup (backingallocator, prealloc*sizeof(T)); nallocati=prealloc; }
 		void			unsetup ()																						{ priv_Destruct (0, nElem); memBlock.unsetup(); nElem = nallocati = 0; }
 		void			prealloc (u32 n)																				{ priv_grow (n); }
@@ -28,13 +28,13 @@ namespace gos
 						//======================================= get / set
 		T&				append (const T& t)																				{ T *ret = priv_insert(nElem);  (*ret)=t; return *ret; }
         T&				operator[] (u32 i)																				{ assert(i>=0); return *priv_insert(i); }
-		T&				getElem (u32 i)																					{ assert(i<nElem && i>=0);	return * reinterpret_cast<T*>(memBlock._getPointer(i *sizeof(T))); }
-        const T&		operator() (u32 i)	const																		{ assert(i<nElem && i>=0);	return * reinterpret_cast<T*>(memBlock._getPointer(i *sizeof(T))); }
-        const T&		queryElem (u32 i)	const																		{ assert(i<nElem && i>=0);	return * reinterpret_cast<T*>(memBlock._getPointer(i *sizeof(T))); }
+		T&				getElem (u32 i)																					{ assert(i<nElem && i>=0);	return * reinterpret_cast<T*>(memBlock._get_pointer(i *sizeof(T))); }
+        const T&		operator() (u32 i)	const																		{ assert(i<nElem && i>=0);	return * reinterpret_cast<T*>(memBlock._get_pointer(i *sizeof(T))); }
+        const T&		queryElem (u32 i)	const																		{ assert(i<nElem && i>=0);	return * reinterpret_cast<T*>(memBlock._get_pointer(i *sizeof(T))); }
 
 
 						//======================================= copy
-		void			copyFrom (const Array<T> &source)
+		void			copy_from (const Array<T> &source)
 						{
 							reset();
 							prealloc (source.nElem);
@@ -73,7 +73,7 @@ namespace gos
 							u32 nElementiDaMuovere = nElem-iFrom;
 							if (nElementiDaMuovere>0)
 							{
-                                u8 *pt = memBlock._getPointer(0);
+                                u8 *pt = memBlock._get_pointer(0);
                                 memcpy (&pt[iFrom * sizeof(T)], &pt[(iFrom+iHowMany) * sizeof(T)], nElementiDaMuovere * sizeof(T));
 							}
 						}
@@ -83,7 +83,7 @@ namespace gos
 							assert (i1<nElem && i2<nElem);
 							if (i1==i2)
 								return;
-                            u8 *p = memBlock._getPointer(0);
+                            u8 *p = memBlock._get_pointer(0);
 							i1 *= sizeof(T);
 							i2 *= sizeof(T);
 							u8	swap[sizeof(T)];
@@ -101,7 +101,7 @@ namespace gos
 							--nElem;
 							if (i < nElem)
 							{
-                                u8 *p = memBlock._getPointer(0);
+                                u8 *p = memBlock._get_pointer(0);
                                 memcpy (&p[i * sizeof(T)], &p[nElem * sizeof(T)], sizeof(T));
 							}
 						}
@@ -109,7 +109,7 @@ namespace gos
 		u32				simpleSearch (const T &tofind) const
 						{
 							for (u32 i=0; i<nElem; i++)
-								if (*memBlock._getPointer(i *sizeof(T)) == tofind)
+								if (*memBlock._get_pointer(i *sizeof(T)) == tofind)
 									return i;
 							return u32MAX;
 						}
@@ -119,7 +119,7 @@ namespace gos
 						{
 							assert (aPartireDa<nElem && diQuanto>0);
 							priv_grow (nElem+diQuanto);
-                            u8 *pt = memBlock._getPointer(0);
+                            u8 *pt = memBlock._get_pointer(0);
 							u32 nElementiDaMuovere = nElem-aPartireDa;
                             memmove (&(pt[(aPartireDa+diQuanto) * sizeof(T)]), &(pt[aPartireDa * sizeof(T)]), sizeof(T)*nElementiDaMuovere);
 							
@@ -133,7 +133,7 @@ namespace gos
 							assert (aPartireDa<nElem && aPartireDa>0 && diQuanto>0 && diQuanto<=aPartireDa);
 							priv_Destruct (aPartireDa-diQuanto, diQuanto);
 
-                            u8 *p = memBlock._getPointer(0);
+                            u8 *p = memBlock._get_pointer(0);
 							u32 nElementiDaMuovere = nElem-aPartireDa;
                             memcpy (&(p[(aPartireDa-diQuanto) * sizeof(T)]), &(p[aPartireDa* sizeof(T)]), sizeof(T)*nElementiDaMuovere);
 							nElem -= diQuanto;
@@ -152,11 +152,11 @@ namespace gos
 								--n;
 								bEsci = true;
 								u32 ct = 0;
-                                T *t1 = reinterpret_cast<T*>(memBlock._getPointer(ct));
+                                T *t1 = reinterpret_cast<T*>(memBlock._get_pointer(ct));
 								for (u32 i=0; i<n; i++)
 								{
 									ct+=sizeof(T);
-                                    T *t2 = reinterpret_cast<T*>(memBlock._getPointer(ct));
+                                    T *t2 = reinterpret_cast<T*>(memBlock._get_pointer(ct));
 									if (cmpFn(*t1, *t2))
 									{
 										bEsci = false;
@@ -196,7 +196,7 @@ namespace gos
 */
 						//===================== query
 		u32				get_num()	const										{ return nElem; }
-		u32				getNAllocatedElem() const								{ assert (nallocati*sizeof(T) <= memBlock.getTotalSizeAllocated()); return nallocati; }
+		u32				getNAllocatedElem() const								{ assert (nallocati*sizeof(T) <= memBlock.get_total_size_allocated()); return nallocati; }
 		Allocator*		get_allocator() const									{ return memBlock.get_allocator(); }
 
 				
@@ -207,9 +207,9 @@ namespace gos
 							if (nuovoNumMaxDiElementi <= nallocati)
 								return;
 #ifdef _DEBUG
-							assert(memBlock.growUpTo (nuovoNumMaxDiElementi * sizeof(T)));
+							assert(memBlock.grow_up_to (nuovoNumMaxDiElementi * sizeof(T)));
 #else
-							memBlock.growUpTo (nuovoNumMaxDiElementi * sizeof(T));
+							memBlock.grow_up_to (nuovoNumMaxDiElementi * sizeof(T));
 #endif
 							nallocati = nuovoNumMaxDiElementi; 
 						}
@@ -219,7 +219,7 @@ namespace gos
 							u32 ct = iFrom * sizeof(T);
 							while (n--)
 							{
-                                ::new (memBlock._getPointer(ct)) T();
+                                ::new (memBlock._get_pointer(ct)) T();
 								ct += sizeof(T);
 							}
 						}
@@ -229,7 +229,7 @@ namespace gos
 							u32 ct = iFrom * sizeof(T);
 							while (n--)
 							{
-                                T *t = reinterpret_cast<T*>(memBlock._getPointer(ct));
+                                T *t = reinterpret_cast<T*>(memBlock._get_pointer(ct));
 								t->~T();
 								ct += sizeof(T);
 							}
@@ -243,7 +243,7 @@ namespace gos
 								priv_grow(nallocati + nallocati/2);
 
 #ifdef _DEBUG
-                            debugArray = reinterpret_cast<T*>(memBlock._getPointer(0));
+                            debugArray = reinterpret_cast<T*>(memBlock._get_pointer(0));
 #endif
 							if (atPos >= nElem)
 							{
@@ -251,7 +251,7 @@ namespace gos
 								nElem = atPos+1;
 							}
 
-                            return reinterpret_cast<T*>(memBlock._getPointer((atPos) * sizeof(T)));
+                            return reinterpret_cast<T*>(memBlock._get_pointer((atPos) * sizeof(T)));
 						}
 
 	private:

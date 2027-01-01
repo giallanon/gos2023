@@ -9,7 +9,7 @@ MultiThreadErrHandler::ThreadErr::ThreadErr()
 { 
     errCount = 0;
     offset = 0;
-    buffer.setupWithBase (baseMemBlock, sizeof(baseMemBlock), gos::getSysHeapAllocator()); 
+    buffer.setup_with_base (baseMemBlock, sizeof(baseMemBlock), gos::get_sys_heap_allocator()); 
 }
 
 //*************************************************
@@ -24,7 +24,7 @@ void MultiThreadErrHandler::ThreadErr::vadd (const char *format, va_list argptr)
 }
 
 //************************************** 
-const char* MultiThreadErrHandler::ThreadErr::getErrByIndex (u32 i) const
+const char* MultiThreadErrHandler::ThreadErr::get_err_by_index (u32 i) const
 {
     if (i >= errCount)
     {
@@ -40,7 +40,7 @@ const char* MultiThreadErrHandler::ThreadErr::getErrByIndex (u32 i) const
         pos += 2 + msgLen;
     }
 
-    return reinterpret_cast<const char*>(buffer._getPointer (pos+2));
+    return reinterpret_cast<const char*>(buffer._get_pointer (pos+2));
 }
 
 
@@ -135,13 +135,13 @@ u32 MultiThreadErrHandler::getErrCount(u32 threadID)
 
 
 //************************************** 
-const char* MultiThreadErrHandler::getErrByIndex (u32 threadID, u32 i)
+const char* MultiThreadErrHandler::get_err_by_index (u32 threadID, u32 i)
 {
     const char *ret = NULL;
 
     const ThreadErr *e = exists (threadID);
     if (e)
-        ret = e->getErrByIndex(i);
+        ret = e->get_err_by_index(i);
 
     if (NULL == ret)
         return NULLSTR;

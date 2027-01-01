@@ -38,7 +38,7 @@ bool Builder_shader::priv_extractParams (DBContext &ctx, const UniqueUIDList *li
     if (sec->get ("def", s, sizeof(s)))
     {
         gos::Array<gos::UTF8String> list;
-        list.setup (gos::getScrapAllocator(), 1024);
+        list.setup (gos::get_scrap_allocator(), 1024);
 
         string::utf8::StringListParser sp;
         sp.toStart (s, ' ');
@@ -93,7 +93,7 @@ bool Builder_shader::priv_extractParams (DBContext &ctx, const UniqueUIDList *li
 //************************************
 bool Builder_shader::build_begin (DBContext &ctx, const UniqueUIDList *listof_UID_of_known_ini_file, const char *absFilename, UID uid_of_iniFileIN, const gos::IniFileSection *secIN)
 {
-    assert (ctx.isValid());
+    assert (ctx.is_valid());
     assert (NULL != secIN);
     
 	//mi salvo alcune info per dopo (fn build_exec)

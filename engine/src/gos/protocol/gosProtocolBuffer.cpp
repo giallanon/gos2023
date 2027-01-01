@@ -22,7 +22,7 @@ void ProtocolBuffer::priv_freeCurBuffer ()
 }
 
 //******************************************
-void ProtocolBuffer::setupWithBase (void *startingBlock, u32 sizeOfStartingBlock, gos::Allocator *backingallocator)
+void ProtocolBuffer::setup_with_base (void *startingBlock, u32 sizeOfStartingBlock, gos::Allocator *backingallocator)
 {
     assert (NULL == mem);
     allocator = backingallocator;
@@ -58,7 +58,7 @@ bool ProtocolBuffer::append (const u8 *src, u32 nBytesTowrite)
         return true;
     if (cursor + nBytesTowrite > allocatedSize)
     {
-        if (!growUpTo (cursor + nBytesTowrite))
+        if (!grow_up_to (cursor + nBytesTowrite))
             return false;
     }
     memcpy (&mem[cursor], src, nBytesTowrite);
@@ -67,15 +67,15 @@ bool ProtocolBuffer::append (const u8 *src, u32 nBytesTowrite)
 }
 
 //******************************************
-bool ProtocolBuffer::growUpTo (u32 finalSize)
+bool ProtocolBuffer::grow_up_to (u32 finalSize)
 {
     if (allocatedSize >= finalSize)
         return true;
-    return growIncremental (finalSize - allocatedSize);
+    return grow_incremental (finalSize - allocatedSize);
 }
 
 //******************************************
-bool ProtocolBuffer::growIncremental (u32 howManyBytesToAdd)
+bool ProtocolBuffer::grow_incremental (u32 howManyBytesToAdd)
 {
     if (howManyBytesToAdd == 0)
         return true;

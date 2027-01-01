@@ -40,10 +40,10 @@ namespace test1
 {
     int test_printSystemInfo()
     {
-        gos::logger::log ("app folder = %s\n", gos::getAppPathNoSlash());
-        gos::logger::log ("app writable folder = %s\n", gos::getPhysicalPathToWritableFolder());
-        gos::logger::log ("memory page size = %dB\n", gos::systeminfo::getPageSizeInByte());
-        gos::logger::log ("num CPU core = %d\n", gos::systeminfo::getNumOfCPUCore());
+        gos::logger::log ("app folder = %s\n", gos::get_app_path());
+        gos::logger::log ("app writable folder = %s\n", gos::get_physical_path_to_writable_folder());
+        gos::logger::log ("memory page size = %dB\n", gos::systeminfo::get_page_size_in_byte());
+        gos::logger::log ("num CPU core = %d\n", gos::systeminfo::get_num_of_CPU_core());
 
         gos::DateTime dt;
         char s[256];
@@ -178,7 +178,7 @@ namespace test3
 
     int testHandleArray ()
     {
-        gos::Allocator *allocator = gos::getSysHeapAllocator();
+        gos::Allocator *allocator = gos::get_sys_heap_allocator();
         struct sMyData
         {
             u8	a;
@@ -211,7 +211,7 @@ namespace test3
             MyHandle handle;
             sMyData *s = hl.reserve(&handle);
             TEST_ASSERT (handle._handle.get_chunkValue() == 0);
-            TEST_FAIL_IF(!s || handle.isInvalid());
+            TEST_FAIL_IF(!s || handle.is_invalid());
             TEST_FAIL_IF(handle._handle.get_counterValue() != 1);
             TEST_FAIL_IF(handle._handle.get_indexValue() != i);
 
@@ -238,7 +238,7 @@ namespace test3
             MyHandle handle;
             sMyData *s = hl.reserve(&handle);
             TEST_ASSERT (handle._handle.get_chunkValue() == 1);
-            TEST_FAIL_IF (!s || handle.isInvalid());
+            TEST_FAIL_IF (!s || handle.is_invalid());
             TEST_FAIL_IF (handle._handle.get_counterValue() != 1);
             TEST_FAIL_IF (handle._handle.get_indexValue() != i);
 
@@ -263,7 +263,7 @@ namespace test3
         for (u32 i = 0; i < NHANDLE_PER_CHUNK; i++)
         {
             MyHandle h = handleList[i];
-            TEST_ASSERT (h.isValid());
+            TEST_ASSERT (h.is_valid());
 
             sMyData* s = NULL;
             TEST_ASSERT (false == hl.fromHandleToPointer(h, &s));
@@ -274,14 +274,14 @@ namespace test3
         {
             MyHandle h;
             sMyData *s = hl.reserve(&h);
-            TEST_FAIL_IF (NULL == s || h.isInvalid());
+            TEST_FAIL_IF (NULL == s || h.is_invalid());
             TEST_ASSERT (h._handle.get_indexValue() == 0);
             TEST_ASSERT (h._handle.get_counterValue() == 2);
             TEST_ASSERT (h._handle.get_chunkValue() == 0);
 
             MyHandle h2;
             s = hl.reserve(&h2);
-            TEST_FAIL_IF(NULL == s || h2.isInvalid());
+            TEST_FAIL_IF(NULL == s || h2.is_invalid());
             TEST_ASSERT (h2._handle.get_indexValue() == 1);
             TEST_ASSERT (h2._handle.get_counterValue() == 2);
             TEST_ASSERT (h._handle.get_chunkValue() == 0);
@@ -290,13 +290,13 @@ namespace test3
             hl.release(h2);
 
             s = hl.reserve(&h);
-            TEST_FAIL_IF (NULL == s || h.isInvalid());
+            TEST_FAIL_IF (NULL == s || h.is_invalid());
             TEST_ASSERT (h._handle.get_indexValue() == 1);
             TEST_ASSERT (h._handle.get_counterValue() == 3);
             TEST_ASSERT (h._handle.get_chunkValue() == 0);
 
             s = hl.reserve(&h2);
-            TEST_FAIL_IF (NULL == s || h2.isInvalid());
+            TEST_FAIL_IF (NULL == s || h2.is_invalid());
             TEST_ASSERT (h2._handle.get_indexValue() == 0);
             TEST_ASSERT (h2._handle.get_counterValue() == 3);
             TEST_ASSERT (h._handle.get_chunkValue() == 0);
@@ -324,7 +324,7 @@ namespace test3
         for (u32 i = 0; i < NHANDLE_PER_CHUNK*2; i++)
         {
             MyHandle h = handleList[i];
-            TEST_ASSERT (h.isValid());
+            TEST_ASSERT (h.is_valid());
 
             sMyData* s = NULL;
             TEST_ASSERT (false == hl.fromHandleToPointer(h, &s));
@@ -343,25 +343,25 @@ namespace test4
 {
     int testFS()
     {
-        gos::Allocator *allocator = gos::getSysHeapAllocator();
+        gos::Allocator *allocator = gos::get_sys_heap_allocator();
         char  s1[2048];
         char  s2[2048];
 
         //se la cartella di test esiste, la elimino
-        gos::string::utf8::spf (s1, sizeof(s1), "%s/testFS", gos::getPhysicalPathToWritableFolder());
+        gos::string::utf8::spf (s1, sizeof(s1), "%s/testFS", gos::get_physical_path_to_writable_folder());
         gos::logger::log ("destination folder is: %s\n", s1);
-        if (gos::fs::folderExists(s1))
+        if (gos::fs::folder_exists(s1))
         {
-            gos::fs::folderDeleteAllFileRecursively(s1, eFolderDeleteMode::deleteAlsoTheSubfolderAndTheMainFolder);
-            TEST_FAIL_IF (gos::fs::folderExists(s1));
+            gos::fs::folder_delete_all_file_recursively(s1, eFolderDeleteMode::deleteAlsoTheSubfolderAndTheMainFolder);
+            TEST_FAIL_IF (gos::fs::folder_exists(s1));
         }
 
         //e poi la ricreo...
-        gos::fs::folderCreate (s1);
+        gos::fs::folder_create (s1);
 
 
         //creo 4 file in una cartella con sottocartella
-        gos::string::utf8::spf (s1, sizeof(s1), "%s/testFS/dir1", gos::getPhysicalPathToWritableFolder());
+        gos::string::utf8::spf (s1, sizeof(s1), "%s/testFS/dir1", gos::get_physical_path_to_writable_folder());
         const char testoDelFile[] = {"Ciao, sono un file di esempio.\nSeconda riga"};
 
         for (u8 i=0; i<4; i++)
@@ -369,20 +369,20 @@ namespace test4
             gos::string::utf8::spf (s2, sizeof(s2), "%s/file_di_esempio%02d.txt", s1, i);
 
             //mi assicuro che non esista (perche' ho cancellato la cartella di test all'inizio)
-            TEST_ASSERT(false == gos::fs::fileExists(s2));
+            TEST_ASSERT(false == gos::fs::file_exists(s2));
 
             //lo creo
             gos::File f;
-            TEST_ASSERT (gos::fs::fileOpenForW (&f, s2, true));
+            TEST_ASSERT (gos::fs::file_open_forW (&f, s2, true));
             gos::fs::fpf (f, testoDelFile);
-            gos::fs::fileClose(f);
+            gos::fs::file_close(f);
 
             //mi assicuro che esista
-            TEST_ASSERT(gos::fs::fileExists(s2));
+            TEST_ASSERT(gos::fs::file_exists(s2));
 
             //lo carico in memoria e faccio memcmp
             u32 n;
-            u8 *buffer = gos::fs::fileLoadInMemory(allocator, s2, &n);
+            u8 *buffer = gos::fs::file_load_in_memory(allocator, s2, &n);
             TEST_ASSERT(buffer);
             TEST_ASSERT(n == strlen(testoDelFile));
             TEST_ASSERT(memcmp(buffer, testoDelFile, n) == 0);
@@ -392,74 +392,74 @@ namespace test4
         //scanno la directory alla ricerca dei 4 file
         gos::FileFind ff;
         u32 nFound = 0;
-        TEST_ASSERT(gos::fs::findFirst (&ff, s1, "*.txt"));
+        TEST_ASSERT(gos::fs::find_first (&ff, s1, "*.txt"));
         do
         {
-            if (gos::fs::findIsDirectory(ff))
+            if (gos::fs::find_is_directory(ff))
                 continue;
 
             char utc[128];
             char localTime[128];
             gos::DateTime dt;
-            gos::string::utf8::spf (s2, sizeof(s2), "%s/%s", s1, gos::fs::findGetFileName(ff));
-            gos::fs::fileGetLastTimeModified_UTC (s2, &dt);        
+            gos::string::utf8::spf (s2, sizeof(s2), "%s/%s", s1, gos::fs::find_get_filename(ff));
+            gos::fs::file_get_last_time_modified_UTC (s2, &dt);        
             dt.formatAs_YYYYMMDDHHMMSS(utc, sizeof(utc));
-            gos::fs::fileGetLastTimeModified_LocalTime (s2, &dt);        
+            gos::fs::file_get_last_time_modified_LocalTime (s2, &dt);        
             dt.formatAs_YYYYMMDDHHMMSS(localTime, sizeof(localTime));
 
-            gos::logger::log ("file found: %s, last time modified: UTC: %s, localTime: %s \n", gos::fs::findGetFileName(ff), utc, localTime);
+            gos::logger::log ("file found: %s, last time modified: UTC: %s, localTime: %s \n", gos::fs::find_get_filename(ff), utc, localTime);
             nFound++;
-        } while (gos::fs::findNext(ff));
-        gos::fs::findClose(ff);
+        } while (gos::fs::find_next(ff));
+        gos::fs::find_close(ff);
         TEST_FAIL_IF(nFound!=4);
 
 
         //ripeto il testo ma con il filtro only_file
         nFound = 0;
-        TEST_ASSERT(gos::fs::findFirst (&ff, s1, "*.txt", eFileFindMode::only_file));
+        TEST_ASSERT(gos::fs::find_first (&ff, s1, "*.txt", eFileFindMode::only_file));
         do
         {
             nFound++;
-        } while (gos::fs::findNext(ff));
-        gos::fs::findClose(ff);
+        } while (gos::fs::find_next(ff));
+        gos::fs::find_close(ff);
         TEST_FAIL_IF(nFound!=4);
 
-        //dato che non ci sono sottocartelle, findFirst deve ritornare false
-        TEST_ASSERT(false == gos::fs::findFirst (&ff, s1, "*.txt", eFileFindMode::only_folder));
+        //dato che non ci sono sottocartelle, find_first deve ritornare false
+        TEST_ASSERT(false == gos::fs::find_first (&ff, s1, "*.txt", eFileFindMode::only_folder));
 
         //idem per file con estensione .pippo (che non esistono)
-        TEST_ASSERT(false == gos::fs::findFirst (&ff, s1, "*.pippo", eFileFindMode::only_file));
+        TEST_ASSERT(false == gos::fs::find_first (&ff, s1, "*.pippo", eFileFindMode::only_file));
 
 
         //verifico che la risoluzione dei path speciali funzioni
         //Il carattere speciale "@" l'ho gia' testato prima, ora invece verifico che path che non iniziano con "/"
         //vengano automaticamente prefissi con il path dell'app
-        TEST_ASSERT(gos::fs::findFirst (&ff, gos::getAppPathNoSlash(), "*", eFileFindMode::only_file));
+        TEST_ASSERT(gos::fs::find_first (&ff, gos::get_app_path(), "*", eFileFindMode::only_file));
         do
         {
-            TEST_ASSERT (false == gos::fs::findIsDirectory(ff));
+            TEST_ASSERT (false == gos::fs::find_is_directory(ff));
 
             //ho trovato un file nella cartella dell'app.
             //Verifico di trovarlo anche unsando un path relativo
-            gos::string::utf8::spf (s2, sizeof(s2), "%s", gos::fs::findGetFileName(ff));
-            TEST_ASSERT (gos::fs::fileExists(s2));
+            gos::string::utf8::spf (s2, sizeof(s2), "%s", gos::fs::find_get_filename(ff));
+            TEST_ASSERT (gos::fs::file_exists(s2));
 
-        } while (gos::fs::findNext(ff));
-        gos::fs::findClose(ff);        
+        } while (gos::fs::find_next(ff));
+        gos::fs::find_close(ff);        
         
 
         //verifico il fn degli alias
-        TEST_ASSERT (gos::fs::fileExists ("@w/testFS/dir1/file_di_esempio00.txt"));
+        TEST_ASSERT (gos::fs::file_exists ("@w/testFS/dir1/file_di_esempio00.txt"));
 
-        TEST_ASSERT (gos::fs::addAlias ("@fs1", "testFS", eAliasPathMode::relativeToWritableFolder));
-        TEST_ASSERT (gos::fs::fileExists ("@fs1/dir1/file_di_esempio00.txt"));
+        TEST_ASSERT (gos::fs::add_alias ("@fs1", "testFS", eAliasPathMode::relativeToWritableFolder));
+        TEST_ASSERT (gos::fs::file_exists ("@fs1/dir1/file_di_esempio00.txt"));
 
-        TEST_ASSERT (gos::fs::addAlias ("@fs2", "testFS/dir1", eAliasPathMode::relativeToWritableFolder));
-        TEST_ASSERT (gos::fs::fileExists ("@fs2/file_di_esempio00.txt"));
+        TEST_ASSERT (gos::fs::add_alias ("@fs2", "testFS/dir1", eAliasPathMode::relativeToWritableFolder));
+        TEST_ASSERT (gos::fs::file_exists ("@fs2/file_di_esempio00.txt"));
 
-        gos::string::utf8::spf (s1, sizeof(s1), "%s/testFS/dir1", gos::getPhysicalPathToWritableFolder());
-        TEST_ASSERT (gos::fs::addAlias ("@fs3", s1, eAliasPathMode::absolutePath));
-        TEST_ASSERT (gos::fs::fileExists ("@fs3/file_di_esempio00.txt"));
+        gos::string::utf8::spf (s1, sizeof(s1), "%s/testFS/dir1", gos::get_physical_path_to_writable_folder());
+        TEST_ASSERT (gos::fs::add_alias ("@fs3", s1, eAliasPathMode::absolutePath));
+        TEST_ASSERT (gos::fs::file_exists ("@fs3/file_di_esempio00.txt"));
 
     return 0;
     }
@@ -470,7 +470,7 @@ namespace test5
 {
     int testStringList()
     {
-        gos::Allocator *allocator = gos::getSysHeapAllocator();
+        gos::Allocator *allocator = gos::get_sys_heap_allocator();
         gos::StringList sl;
 
         sl.setup (allocator, 16);
@@ -531,7 +531,7 @@ namespace test6
 
             gos::Bitfield bf;
 
-            bf.setup (gos::getSysHeapAllocator(), NUM_BIT);
+            bf.setup (gos::get_sys_heap_allocator(), NUM_BIT);
             bf.zero();
 
             const u8 *dst = reinterpret_cast<const u8*>(bf.getBuffer());
@@ -584,7 +584,7 @@ namespace test6
             u32 index;
             TEST_ASSERT(false == bf.findAndSetFirstFreeBit(&index));
 
-            bf.unsetup (gos::getSysHeapAllocator());
+            bf.unsetup (gos::get_sys_heap_allocator());
         }
 
         //ripeto quanto fatto sopra ma per il caso u32
@@ -774,8 +774,8 @@ namespace test7
 
             mac1.set (89,28,45,27,29,1);
             TEST_ASSERT(mac1!=mac2);
-            mac1.serializeToBuffer (buffer, sizeof(buffer));
-            mac2.deserializeFromBuffer (buffer, sizeof(buffer));
+            mac1.serialize_to_buffer (buffer, sizeof(buffer));
+            mac2.deserialize_from_buffer (buffer, sizeof(buffer));
             TEST_ASSERT(mac1==mac2);
         }
 
@@ -792,35 +792,35 @@ namespace test7
 
             ip1.set (99, 73, 109, 16);
             TEST_ASSERT(ip1!=ip2);
-            ip1.serializeToBuffer (buffer, sizeof(buffer));
-            ip2.deserializeFromBuffer (buffer, sizeof(buffer));
+            ip1.serialize_to_buffer (buffer, sizeof(buffer));
+            ip2.deserialize_from_buffer (buffer, sizeof(buffer));
             TEST_ASSERT(ip1==ip2);
         }
 
         {
             char s[32];
-            TEST_ASSERT(gos::netaddr::findMACAddress (&mac1, &ip1));
-            gos::netaddr::getMACAddressAsString (mac1, s, sizeof(s), ':');
+            TEST_ASSERT(gos::netaddr::find_MAC_address (&mac1, &ip1));
+            gos::netaddr::get_MAC_address_as_string (mac1, s, sizeof(s), ':');
             printf ("macaddress: %s\n", s);
             printf ("ip: %d.%d.%d.%d\n", ip1.ips[0], ip1.ips[1], ip1.ips[2], ip1.ips[3]);
 
-            gos::netaddr::setFromMACString (mac2, s, true);
+            gos::netaddr::set_from_MAC_string (mac2, s, true);
             TEST_ASSERT(mac1==mac2);
         }
 
         gos::NetAddr naddr1;
         {
-            gos::netaddr::ipstrToIPv4  ("192.168.10.12", &ip1);
+            gos::netaddr::ipstr_to_IPv4  ("192.168.10.12", &ip1);
             ip2.set (192, 168, 10, 12);
             TEST_ASSERT(ip1 == ip2);
 
-		    gos::netaddr::setIPv4 (naddr1, "192.168.10.12");
-            gos::netaddr::getIPv4(naddr1, &ip2);
+		    gos::netaddr::set_IPv4 (naddr1, "192.168.10.12");
+            gos::netaddr::get_IPv4(naddr1, &ip2);
             TEST_ASSERT(ip1 == ip2);
 
             ip1.set (8, 123, 87, 11);
-		    gos::netaddr::setIPv4 (naddr1, ip1);
-            gos::netaddr::getIPv4(naddr1, &ip2);
+		    gos::netaddr::set_IPv4 (naddr1, ip1);
+            gos::netaddr::get_IPv4(naddr1, &ip2);
 		    TEST_ASSERT(ip1 == ip2);
         }
 
@@ -1105,7 +1105,7 @@ namespace test12_hash_map
 
     int run()
     {
-        gos::Allocator *allocator = gos::getSysHeapAllocator();
+        gos::Allocator *allocator = gos::get_sys_heap_allocator();
 
         gos::FastHashMap<u32, u32>  map;
         map.setup (allocator, 16);
@@ -1121,21 +1121,21 @@ namespace test12_hash_map
             numeri[i] = r;
         }
 
-        u64 timer_started_usec = gos::getTimeSinceStart_usec();
+        u64 timer_started_usec = gos::get_time_since_start_usec();
         for (u32 i = 0; i < numeri.get_num(); i++)
         {
             const u32 r = numeri(i);
             map.insert_if_not_exists(r, r);
         }
-        printf ("time elapsed (map): %" PRIu64 "us\n", gos::getTimeSinceStart_usec() - timer_started_usec);
+        printf ("time elapsed (map): %" PRIu64 "us\n", gos::get_time_since_start_usec() - timer_started_usec);
 
-        timer_started_usec = gos::getTimeSinceStart_usec();
+        timer_started_usec = gos::get_time_since_start_usec();
         for (u32 i = 0; i < numeri.get_num(); i++)
         {
             const u32 r = numeri(i);
             sortedList.insert_if_not_exists(r);
         }
-        printf ("time elapsed (list): %" PRIu64 "us\n", gos::getTimeSinceStart_usec() - timer_started_usec);
+        printf ("time elapsed (list): %" PRIu64 "us\n", gos::get_time_since_start_usec() - timer_started_usec);
 
         TEST_ASSERT (true == isMapSorted(map));
         TEST_ASSERT (true == isSorted<u32>(*sortedList._queryList()));
@@ -1183,7 +1183,7 @@ namespace test_objectPool
     {
 		static constexpr u32 NUM_PER_PAGE = 4;
         gos::ObjectPool<OBJ> pool;
-		pool.setup (gos::getSysHeapAllocator(), NUM_PER_PAGE);
+		pool.setup (gos::get_sys_heap_allocator(), NUM_PER_PAGE);
 
 		//page 1
 		OBJ *objs_p1[NUM_PER_PAGE];

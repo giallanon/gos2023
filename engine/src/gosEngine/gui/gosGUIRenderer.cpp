@@ -56,7 +56,7 @@ bool Renderer::on__attach (const gos::engine::RenderPipe::Context &ctx, u8 rende
         }
 
         shape.reset();
-        if (!shape::shapeAlloc (gos::getScrapAllocator(), vtxLayout, 4, 6, &shape))
+        if (!shape::shapeAlloc (gos::get_scrap_allocator(), vtxLayout, 4, 6, &shape))
             return false;
 
         gos::shape::VtxArrayWriter writer;
@@ -74,7 +74,7 @@ bool Renderer::on__attach (const gos::engine::RenderPipe::Context &ctx, u8 rende
         writer.addTris (2, 3, 0);
 
 		eng->GPUShape_create (&shape, &handle_shape_quad);
-		shape::shapeFree (gos::getScrapAllocator(), &shape);
+		shape::shapeFree (gos::get_scrap_allocator(), &shape);
     }
 
 
@@ -85,7 +85,7 @@ bool Renderer::on__attach (const gos::engine::RenderPipe::Context &ctx, u8 rende
         .addPool_uniformBuffer(1)
         .addPool_storageBuffer(1)
         .end();
-    if (handle_descrPool.isInvalid())
+    if (handle_descrPool.is_invalid())
     {
         gos::logger::err ("gui::Renderer::on__attach() => can't create descriptor pool\n");
         return false;

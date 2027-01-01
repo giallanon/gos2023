@@ -11,8 +11,7 @@ Div::Div (GUIHandle hOwner, const Pos2D &posX, const Pos2D &posY, const Dim2D &d
 	Object (hOwner, posX, posY, dimX, dimY, nomeIN)
 {
 	font = gui::font_get_default();
-	textRectLastX = -1;
-	textRectLastY = -1;
+	text_lastX = text_lastY = -1;
 	text.set_allocator (gui::get_allocator());
 	rcList.setup (gui::get_allocator(), 64);
 
@@ -25,6 +24,32 @@ void Div::set_text (const char *textIN)
 {
 	text.set_from (textIN);
 	rcList.reset();
+
+	//se la mia dimensione e' "auto", vuol dire che dipende dal testo.
+	//Avendo settato un testo, devo ricalcolare la mia dimensione
+	if (dim[0].is_auto() || dim[1].is_auto())
+	{
+		Container *owner = prot_get_owner();
+		if (NULL != owner)
+		{
+			BBox2 bbox;
+			priv_update_text_cache(&bbox);
+			if (dim[0].is_auto())
+				dim[0].set_from_number(bbox.calcDimX());
+			if (dim[1].is_auto())
+				dim[1].set_from_number(bbox.calcDimY());
+
+			owner->child_resized(handle);
+		}
+	}
+}
+
+//*******************************************
+void Div::priv_update_text_cache(BBox2 *out_bbox)
+{
+	rcList.reset();
+	gui::text_render__single_line (font->get_regular(), font->font_size, text.getBuffer(), &rcList, out_bbox);
+
 }
 
 //*******************************************
@@ -40,28 +65,26 @@ void Div::virt_onRender (u64 timenow_msec, i16 screenX, i16 screenY, gui::Render
 	Object::prot_render_quad(rSC, style, renderer, glob, owner_alfa255);
 
 
-	//text preparing
+	//text 
 	if (text.lengthInByte())
 	{
-		if (rcList.get_num() == 0 || textRectLastX!=rSC.x || textRectLastY!=rSC.y)
+		//se necessario, rebuildo la lista dei char da renderizzare
+		if (0 == rcList.get_num() || text_lastX!=rSC.x || text_lastY!=rSC.y)
 		{
-			textRectLastX = rSC.x;
-			textRectLastY = rSC.y;
+			text_lastX = rSC.x;
+			text_lastY = rSC.y;
 			// const bool bACapoAutomatico = true;
 			// const bool bClip = true;
 
-			gos::BBox2 bbox;
-			rcList.reset();
-			glob->text_render__single_line (font->get_regular(), font->font_size, text.getBuffer(), &rcList, &bbox);
-
-			
+			BBox2 bbox;
+			priv_update_text_cache(&bbox);
+						
 			const u32 N = rcList.get_num();
 			for (u32 i=0; i<N; i++)
 			{
-				rcList[i].x += rSC.x;
-				rcList[i].y += rSC.y;
+				rcList[i].x += text_lastX;
+				rcList[i].y += text_lastY;
 			}
-
 		}
 
 		//text rendering

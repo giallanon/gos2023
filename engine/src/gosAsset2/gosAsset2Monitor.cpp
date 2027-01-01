@@ -8,7 +8,7 @@ using namespace gos::asset2;
 //************************************************
 Monitor::Monitor(gos::GPU *gpuIN)
 {
-	localAllocator = gos::getSysHeapAllocator();
+	localAllocator = gos::get_sys_heap_allocator();
 	
 	gpu = gpuIN;
 	server = NULL;
@@ -72,7 +72,7 @@ bool Monitor::priv_scan_DB_and_add_path (const char *path_to_DB, FSWatcher *fsw)
 			while (rst.fetchRow())
 			{
 				const char *asset_full_filename = rst.getVal(0);
-				fs::extractFilePathWithOutSlash (asset_full_filename, s, sizeof(s));
+				fs::extract_filepath_without_slash (asset_full_filename, s, sizeof(s));
 				fsw->add_folder(s);
 			}
 		}
@@ -117,7 +117,7 @@ bool Monitor::run (const char *path_to_DB)
 		u32 max_time_wait_msec = u32MAX;
 		if (0 != time_to_rebuild_msec)
 		{
-			const u64 timenow_msec = gos::getTimeSinceStart_msec();
+			const u64 timenow_msec = gos::get_time_since_start_msec();
 			if (timenow_msec >= time_to_rebuild_msec)
 			{
 				server->fsWatcher__remove_from_wait_list (&fsWatcher);
@@ -145,7 +145,7 @@ bool Monitor::run (const char *path_to_DB)
 			case ServerTCP::eEventType::fsw_has_data_avail:
 				if (priv_handle_fswEvents (path_to_DB, &fsWatcher))
 				{
-					time_to_rebuild_msec = gos::getTimeSinceStart_msec() + WAIT_BEFORE_BUILD_msec;
+					time_to_rebuild_msec = gos::get_time_since_start_msec() + WAIT_BEFORE_BUILD_msec;
 				}
 				break;
 

@@ -16,8 +16,8 @@ namespace gos
 		u32     	calcAlignAdjustment (const void *mem, u32 alignmentPowerOfTwo);
 		u32     	calcAlignAdjustmentWithHeader (const void *mem, u32 alignmentPowerOfTwo, u32 headerSize);
 
-		Allocator*	getSysHeapAllocator();
-		Allocator*	getScrapAllocator();
+		Allocator*	get_sys_heap_allocator();
+		Allocator*	get_scrap_allocator();
 
 	} //namespace mem    
 } //namespace gos
@@ -46,8 +46,8 @@ void	GOSDELETE_AND_NULL(gos::Allocator *allocator, T* &p)		{ if ((p)) { (p)->~T(
 		#define GOSFREE_AND_NULL(allocator, p)						{ if((p)) { (allocator)->dealloc ((p), false); (p)=NULL; } }
 
 
-		#define GOSALLOC_SCRAPT(retType, sizeInByte)				static_cast<retType>(gos::mem::getScrapAllocator()->alloc (sizeInByte, GOS_DEFAULT_ALIGNMENT, __FILE__, __LINE__, false))
-		#define GOSFREE_SCRAP(p)									{ if((p)) { gos::mem::getScrapAllocator()->dealloc ((p), false); } }
+		#define GOSALLOC_SCRAPT(retType, sizeInByte)				static_cast<retType>(gos::mem::get_scrap_allocator()->alloc (sizeInByte, GOS_DEFAULT_ALIGNMENT, __FILE__, __LINE__, false))
+		#define GOSFREE_SCRAP(p)									{ if((p)) { gos::mem::get_scrap_allocator()->dealloc ((p), false); } }
 
 #else
 		#define GOSNEW(allocator, T)								new ( (allocator)->alloc (sizeof(T), GOS_DEFAULT_ALIGNMENT)) T
@@ -64,8 +64,8 @@ void	GOSDELETE_AND_NULL(gos::Allocator *allocator, T* &p)			        { if ((p)) {
 		#define GOSFREE(allocator, p)								{ if((p)) { (allocator)->dealloc ((p)); } }
 		#define GOSFREE_AND_NULL(allocator, p)						{ if((p)) { (allocator)->dealloc ((p)); (p)=NULL; } }
 
-		#define GOSALLOC_SCRAPT(retType, sizeInByte)				static_cast<retType>(gos::mem::getScrapAllocator()->alloc (sizeInByte, GOS_DEFAULT_ALIGNMENT))
-		#define GOSFREE_SCRAP(p)									{ if((p)) { gos::mem::getScrapAllocator()->dealloc ((p)); } }
+		#define GOSALLOC_SCRAPT(retType, sizeInByte)				static_cast<retType>(gos::mem::get_scrap_allocator()->alloc (sizeInByte, GOS_DEFAULT_ALIGNMENT))
+		#define GOSFREE_SCRAP(p)									{ if((p)) { gos::mem::get_scrap_allocator()->dealloc ((p)); } }
 #endif
 
 

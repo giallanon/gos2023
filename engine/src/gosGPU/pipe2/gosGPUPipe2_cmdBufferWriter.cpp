@@ -49,7 +49,7 @@ CmdBufferWriter2& CmdBufferWriter2::begin (GPU *gpuIN, const GPUCmdBufferHandle 
 //***********************************************
 CmdBufferWriter2& CmdBufferWriter2::setViewport (const GPUViewportHandle handle)
 {
-    if (!anyError())
+    if (!any_error())
     {
         const gos::gpu::Viewport *viewport = gpu->get_info(handle);
 
@@ -88,7 +88,7 @@ CmdBufferWriter2& CmdBufferWriter2::imageTransition (const VkImage &image, const
 
     while (1)
     {
-        if (anyError())
+        if (any_error())
             break;
 
         VkImageMemoryBarrier2 imageBarrier {};
@@ -130,7 +130,7 @@ CmdBufferWriter2& CmdBufferWriter2::copyImageToImage (const VkImage &source, con
 {
     while (1)
     {
-        if (anyError())
+        if (any_error())
             break;
 
         VkImageBlit2 blitRegion{ };
@@ -253,7 +253,7 @@ bool CmdBufferWriter2::end()
 {
     while (1)
     {
-        if (anyError())
+        if (any_error())
             break;
 
         const VkResult result = vkEndCommandBuffer (vkCommandBuffer);
@@ -266,7 +266,7 @@ bool CmdBufferWriter2::end()
     }
 
     vkCommandBuffer = NULL;
-    return !anyError();
+    return !any_error();
 }
 
 //***********************************************

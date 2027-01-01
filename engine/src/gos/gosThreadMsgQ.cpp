@@ -52,7 +52,7 @@ static sGlob   gosThreadGlob;
 bool thread::internal_init()
 {
     //Creo un allocatore dedicato
-    gosThreadGlob.allocator = GOSNEW(gos::getSysHeapAllocator(), GOSThreadMemAllocatorTS)("Thread");
+    gosThreadGlob.allocator = GOSNEW(gos::get_sys_heap_allocator(), GOSThreadMemAllocatorTS)("Thread");
     gosThreadGlob.allocator->setup (1024 * 1024 * 1); //1MB
 
     gosThreadGlob.msgHandleList.setup (gosThreadGlob.allocator);
@@ -70,7 +70,7 @@ void thread::internal_deinit()
 	gosThreadGlob.threadHandleList.unsetup();
     gos::thread::mutex_destroy (gosThreadGlob.cs);
 
-    GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), gosThreadGlob.allocator);
+    GOSDELETE_AND_NULL(gos::get_sys_heap_allocator(), gosThreadGlob.allocator);
     gosThreadGlob.allocator = NULL;
 }
 
@@ -118,7 +118,7 @@ eThreadError gos::thread::create (GOSThreadHandle *out_hThread, GOS_ThreadMainFu
     if (eThreadError::none != err)
 	{
 		gosThreadGlob.threadHandleList.release (*out_hThread);
-		out_hThread->setInvalid();
+		out_hThread->set_invalid();
 	}
 
 	return err;
@@ -150,8 +150,8 @@ bool thread::createMsgQ (HThreadMsgR *out_handleR, HThreadMsgW *out_handleW)
 {
     assert (NULL != out_handleR);
     assert (NULL != out_handleW);
-    out_handleR->hRead.setInvalid();
-    out_handleW->hWrite.setInvalid();
+    out_handleR->hRead.set_invalid();
+    out_handleW->hWrite.set_invalid();
 
     MUTEX_LOCK(gosThreadGlob.cs)
         sThreadMsgQ *s = NULL;

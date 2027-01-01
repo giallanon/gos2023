@@ -121,7 +121,7 @@ namespace gos
 							}
 						}
 
-		void			copyFrom (const UniqueSortedList<T> &source)                    { list.copyFrom(source.list); }
+		void			copy_from (const UniqueSortedList<T> &source)                    { list.copy_from(source.list); }
 
 	private:
 		struct sSearchRange

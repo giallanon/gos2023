@@ -28,7 +28,7 @@ u32 StringList::serialize_toMemory (u8 *mem, u32 sizeof_mem) const
 
     if (cursor)
     {
-        memcpy (&mem[ct], buffer._getPointer(0), cursor);
+        memcpy (&mem[ct], buffer._get_pointer(0), cursor);
         ct += cursor;
     }
 
@@ -63,7 +63,7 @@ u32 StringList::deserialize_fromMemory (gos::Allocator *allocatorIN, const u8 *m
     count = read_count;
     if (cursor)
     {
-        memcpy (buffer._getPointer(0), &mem[ct], cursor);
+        memcpy (buffer._get_pointer(0), &mem[ct], cursor);
         ct += cursor;
     }
 
@@ -79,7 +79,7 @@ void StringList::clone_from (gos::Allocator *allocatorIN, const StringList &src)
     setup (allocatorIN, src.getUsedMemSize());
     cursor = src.cursor;
     count = src.count;
-    buffer.copyFrom (src.buffer, 0, src.getUsedMemSize(), 0);
+    buffer.copy_from (src.buffer, 0, src.getUsedMemSize(), 0);
 }
 
 //***************************************
@@ -94,8 +94,8 @@ u32 StringList::priv_doAdd (const void *m, u32 sizeInByte)
 {
     if (sizeInByte == 1)
         return u32MAX;
-    if (cursor + sizeInByte >= buffer.getTotalSizeAllocated())
-        buffer.growIncremental (512);
+    if (cursor + sizeInByte >= buffer.get_total_size_allocated())
+        buffer.grow_incremental (512);
 
     const u32 ret = cursor;
     buffer.write (m, cursor, sizeInByte, false);
@@ -110,7 +110,7 @@ const char* StringList::getStringAtOffset (u32 offset) const
 {
     if (offset >= cursor)
         return NULL;
-    return reinterpret_cast<const char*>(buffer._getPointer(offset));
+    return reinterpret_cast<const char*>(buffer._get_pointer(offset));
 }
 
 //***************************************
@@ -121,7 +121,7 @@ const char* StringList::next (u32 *iter) const
     if (stringNum >= count)
         return NULL;
     
-    const char *ret = reinterpret_cast<const char*>(buffer._getPointer(offset));
+    const char *ret = reinterpret_cast<const char*>(buffer._get_pointer(offset));
 
     stringNum++;
     const u32 n = static_cast<u32>(strlen(ret));

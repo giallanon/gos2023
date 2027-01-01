@@ -33,7 +33,7 @@ bool platform::internal_init ()
 
 	//get_current_dir_name() usa la malloc per allocare il path
     linuxPlatformData.appPathNoSlash = get_current_dir_name();
-	gos::fs::pathSanitizeInPlace (linuxPlatformData.appPathNoSlash);
+	gos::fs::path_sanitize_in_place (linuxPlatformData.appPathNoSlash);
 
     //recupero il path della user folder
     const char *homedir = getenv("HOME");
@@ -46,7 +46,7 @@ bool platform::internal_init ()
         sprintf_s (temp, n+1, "%s", homedir);
         linuxPlatformData.userFolderPathNoSlash = temp;
     }
-	gos::fs::pathSanitizeInPlace (linuxPlatformData.userFolderPathNoSlash);
+	gos::fs::path_sanitize_in_place (linuxPlatformData.userFolderPathNoSlash);
 
     //console stuff
 	if (!console_internal_init())
@@ -66,7 +66,7 @@ void platform::internal_deinit()
 }
 
 //**********************************************
-const char *platform::getAppPathNoSlash()                                           { return linuxPlatformData.appPathNoSlash; }
+const char *platform::get_app_path()                                           { return linuxPlatformData.appPathNoSlash; }
 const char *platform::getPhysicalPathToUserFolder()				                    { return linuxPlatformData.userFolderPathNoSlash; }
 void* platform::memory_alignedAlloc (size_t sizeInByte, size_t alignmentPowerOfTwo)
 { 
@@ -246,7 +246,7 @@ bool linuxPlatorm_NET__getMACandIP_fromInterface (const char *nomeInterfaccia, g
             char ip[32];
             inet_ntop(AF_INET, &sin->sin_addr, ip, INET_ADDRSTRLEN);
 
-            gos::netaddr::ipstrToIPv4  (ip, outIP);
+            gos::netaddr::ipstr_to_IPv4  (ip, outIP);
             return true;
         }
     }

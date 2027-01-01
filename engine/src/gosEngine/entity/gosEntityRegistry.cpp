@@ -21,7 +21,7 @@ Registry::Registry()
 void Registry::setup()
 {
     assert (NULL == allocator);
-    Ent_Registry_AllocatorTS *aa = GOSNEW(gos::getSysHeapAllocator(), Ent_Registry_AllocatorTS)("Entity");;
+    Ent_Registry_AllocatorTS *aa = GOSNEW(gos::get_sys_heap_allocator(), Ent_Registry_AllocatorTS)("Entity");;
     aa->setup (1024 * 1024 * 32);
     this->allocator = aa;
 }
@@ -46,7 +46,7 @@ void Registry::priv_free()
         }
     }
 
-    GOSDELETE_AND_NULL(gos::getSysHeapAllocator(), allocator);
+    GOSDELETE_AND_NULL(gos::get_sys_heap_allocator(), allocator);
     allocator = NULL;
 }
 

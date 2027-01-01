@@ -9,10 +9,8 @@
 namespace gos
 {
     /*********************************************************************
-    * AllocatorHeap
-    *
-    * Usa la DLMalloc (Doug Lea malloc)
-    */
+    * @brief 	AllocatorHeap
+    * 			Usa la DLMalloc (Doug Lea malloc) */
     template <class TrackingPolicy, class ThreadPolicy>
     class AllocatorHeap : public Allocator
     {

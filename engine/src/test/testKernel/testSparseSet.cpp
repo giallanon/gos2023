@@ -33,7 +33,7 @@ namespace test1
         static constexpr u32 NUM = 100000;
 
         gos::SparseSet<Comp1, PAGE_SIZE, DENSELIST_INITIAL_NUM_ELEM> ss1;
-        ss1.setup (gos::getSysHeapAllocator());
+        ss1.setup (gos::get_sys_heap_allocator());
 
         
         for (u32 i=0; i<NUM; i++)

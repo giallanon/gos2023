@@ -154,7 +154,7 @@ bool shape::buildCylinder (const vec3f &center, f32 radius, f32 heightIN, u32 nu
 	assert(out_shape->numVtx == nv);
 	assert(!writer.hasIdxBuffer()  || (writer.hasIdxBuffer() && out_shape->numIdx == writer.getNumCurIndex()));
 
-	if (norm.isValid())
+	if (norm.is_valid())
 	{
 		writer.getPos3 (&vtx);
 		for (u32 i = 0; i < numPointPerCirconferenza; i++)

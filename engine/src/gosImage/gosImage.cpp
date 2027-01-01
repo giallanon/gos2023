@@ -20,7 +20,7 @@ u32 image::calcSurfaceSize (u16 width, u16 height, eImageFormat fmt, u8 mipMapNu
 bool image::load (gos::Allocator *allocator, const char *filePathAndName, Image *out)
 {
 	u32 size = 0;
-	u8 *buffer = fs::fileLoadInMemory (allocator, filePathAndName, &size);
+	u8 *buffer = fs::file_load_in_memory (allocator, filePathAndName, &size);
 	if (NULL == buffer)
 	{
 		gos::logger::err ("image::load() => file not found [%s]\n", filePathAndName);
@@ -42,15 +42,15 @@ bool image::load (gos::Allocator *allocator, const char *filePathAndName, Image 
 bool image::save (const Image &img, const char* filePathAndName)
 {
 	gos::File f;
-	if (!fs::fileOpenForW (&f, filePathAndName))
+	if (!fs::file_open_forW (&f, filePathAndName))
 	{
 		gos::logger::err ("image::save() => unable to open for write [%s]\n", filePathAndName);
 		return false;
 	}
 
 	const image::sImageHeader *header = image::get_info(img);
-	fs::fileWrite (f, img.p, header->totalSizeOfImage);
-	fs::fileClose(f);
+	fs::file_write (f, img.p, header->totalSizeOfImage);
+	fs::file_close(f);
 	return true;
 }
 

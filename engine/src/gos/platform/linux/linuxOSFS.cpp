@@ -80,11 +80,11 @@ bool platform::FS_fileRename(const char *utf8_pathNoSlash, const char *utf8_oldF
 {
     char temp1[512];
     gos::string::utf8::spf (temp1, sizeof(temp1), "%s/%s", utf8_pathNoSlash, utf8_oldFilename);
-    gos::fs::pathSanitizeInPlace(temp1);
+    gos::fs::path_sanitize_in_place(temp1);
 
     char temp2[512];
     gos::string::utf8::spf (temp2, sizeof(temp2), "%s/%s", utf8_pathNoSlash, utf8_newFilename);
-    gos::fs::pathSanitizeInPlace(temp2);
+    gos::fs::path_sanitize_in_place(temp2);
 
     return (rename(temp1, temp2) == 0);
 }
@@ -326,7 +326,7 @@ bool platform::FS_findNext (OSFileFind &ff)
             if (!bSkipThisFolder)
                 return true;
         }
-        else if (gos::fs::doesFileNameMatchJolly (ff.dp->d_name, ff.strJolly))
+        else if (gos::fs::does_filename_match_jolly (ff.dp->d_name, ff.strJolly))
         {
             //E' un file
             if (0 != (ff.findMode & OSFileFind::ALLOW_FILE))

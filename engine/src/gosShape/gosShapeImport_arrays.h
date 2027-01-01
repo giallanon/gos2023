@@ -186,12 +186,12 @@ namespace gos
 			class DataArrayInterface
 			{
 			public:
-									DataArrayInterface()						{ setInvalid(); }
+									DataArrayInterface()						{ set_invalid(); }
 				virtual 			~DataArrayInterface()						{ }
 				
-				void 				setInvalid()								{ offsetInTupla = offsetInVtx =0xFF; }
+				void 				set_invalid()								{ offsetInTupla = offsetInVtx =0xFF; }
 
-				bool 				isValid() const 							{ return (offsetInTupla!=0xFF); }
+				bool 				is_valid() const 							{ return (offsetInTupla!=0xFF); }
 				u8 					getOffsetInVtx() const						{ return offsetInVtx; }
 				u8 					getOffsetInTupla() const 					{ return offsetInTupla; }
 				eVtxLayoutSemantic	getSemantic() const 						{ return semantic; }
@@ -233,7 +233,7 @@ namespace gos
 			public:
 						ImportData()
 						{
-							channels.setup (gos::getScrapAllocator(), 16);
+							channels.setup (gos::get_scrap_allocator(), 16);
 						}
 
 						~ImportData()
@@ -247,7 +247,7 @@ namespace gos
 							const u32 n = channels.get_num();
 							for (u32 i=0; i<n; i++)
 							{
-								GOSDELETE_AND_NULL(gos::getScrapAllocator(), channels[i]);
+								GOSDELETE_AND_NULL(gos::get_scrap_allocator(), channels[i]);
 							}
 							channels.reset();
 						}
@@ -255,7 +255,7 @@ namespace gos
 						template<class T>
 				void	addChannel (eVtxLayoutSemantic semanticIN, u8 semanticIndexIN, eDataFormat fmtIN, const T *listIN, u8 offsetInTuplaIN, u8 offsetInVtxIN)
 						{
-							DataArray<T> *data = GOSNEW(gos::getScrapAllocator(), DataArray<T>)();
+							DataArray<T> *data = GOSNEW(gos::get_scrap_allocator(), DataArray<T>)();
 							data->setup (semanticIN, semanticIndexIN, fmtIN, listIN, offsetInTuplaIN, offsetInVtxIN);
 							channels.append (data);	
 						}
@@ -277,7 +277,7 @@ namespace gos
 					template<class T>
 			void 	priv_finalizeShapeVtxBuffer (VtxArrayWriter &writer, const DataArrayInterface *dataArrayIN)
 					{
-						if (!dataArrayIN->isValid())
+						if (!dataArrayIN->is_valid())
 							return;
 
 						const DataArray<T> *dataArray = reinterpret_cast<const DataArray<T>*>(dataArrayIN);

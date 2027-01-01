@@ -36,7 +36,7 @@ void App::on__unsetup()
 //***************************************
 void App::on__setup ()
 {
-	mi_handle_list.setup (gos::getSysHeapAllocator(), 1000);
+	mi_handle_list.setup (gos::get_sys_heap_allocator(), 1000);
 
 	//test1();
 	//test2();

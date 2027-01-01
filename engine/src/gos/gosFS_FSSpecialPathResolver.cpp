@@ -30,7 +30,7 @@ void fs::SpecialPathResolver::unsetup()
 }
 
 //*********************************************
-void fs::SpecialPathResolver::removeAlias (const char *alias)
+void fs::SpecialPathResolver::remove_alias (const char *alias)
 {
     const u32 index = priv_findAliasIndex(&alias[1]);
     if (u32MAX == index)
@@ -43,23 +43,23 @@ void fs::SpecialPathResolver::removeAlias (const char *alias)
 
 
 //*********************************************
-bool fs::SpecialPathResolver::addAlias (const char *alias, const char *realPathNoSlash) 
+bool fs::SpecialPathResolver::add_alias (const char *alias, const char *realPathNoSlash) 
 {
     assert (alias[0] == '@');
 
     const sAlias *s = priv_findAlias(&alias[1]);
     if (NULL != s)
     {
-        gos::logger::err ("fs::addAlias(%s,%s) => alias already exists and point to %s\n", alias, realPathNoSlash, s->realPathNoSlash);
+        gos::logger::err ("fs::add_alias(%s,%s) => alias already exists and point to %s\n", alias, realPathNoSlash, s->realPathNoSlash);
         return false;
     }
 
 
     const u32 n = listString.get_num();
-    listString[n].alias = string::utf8::allocStr (gos::getSysHeapAllocator(), &alias[1]);
-    listString[n].realPathNoSlash = string::utf8::allocStr (gos::getSysHeapAllocator(), realPathNoSlash);
+    listString[n].alias = string::utf8::allocStr (gos::get_sys_heap_allocator(), &alias[1]);
+    listString[n].realPathNoSlash = string::utf8::allocStr (gos::get_sys_heap_allocator(), realPathNoSlash);
 
-    fs::pathSanitizeInPlace (listString[n].realPathNoSlash);
+    fs::path_sanitize_in_place (listString[n].realPathNoSlash);
     return true;
 }
 
@@ -96,10 +96,10 @@ void fs::SpecialPathResolver::resolve (const char *path, char *out, u32 sizeof_o
         return;
     }
 
-    if (fs::isPathAbsolute(path))
+    if (fs::path_is_absolute(path))
         gos::string::utf8::spf (out, sizeof_out, "%s", path);
     else
-        gos::string::utf8::spf (out, sizeof_out, "%s/%s", gos::getAppPathNoSlash(), path);
+        gos::string::utf8::spf (out, sizeof_out, "%s/%s", gos::get_app_path(), path);
 }
 
 //*********************************************

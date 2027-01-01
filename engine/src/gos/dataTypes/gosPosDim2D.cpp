@@ -25,8 +25,12 @@ static i16	PosDim2D_priv_numFromStr (const char *s, char *out_lastChar)
 	return (i16)atoi(tmp);
 }
 
-//***********************************************
-void Pos2D::setFromString (const char *s)
+/**********************************************************************************************
+ * 
+ *  P O S 2 D
+ * 
+ ***********************************************************************************************/
+void Pos2D::set_from_string (const char *s)
 {
 	assert(s && s[0]!=0);
 	
@@ -90,8 +94,12 @@ i16	Pos2D::resolve (i16 w) const
 
 
 
-//***********************************************
-void Dim2D::setFromString (const char *s)
+/**********************************************************************************************
+ * 
+ *  D I M 2 D
+ * 
+ ***********************************************************************************************/
+void Dim2D::set_from_string (const char *s)
 {
 	assert(s && s[0]!=0);
 		
@@ -103,10 +111,24 @@ void Dim2D::setFromString (const char *s)
 		{
 		default:
 			DBGBREAK; //simbolo non consentito
-			mode = eMode::upToSomePixelAfterCenter;
+			mode = MODE__UP_TO_SOME_PIXEL_AFTER_CENTER;
 			break;
-		case '-':	mode = eMode::somePixelBeforeCenter; break;
-		case 0x00:	mode = eMode::upToSomePixelAfterCenter; break;
+		case '-':	mode = MODE__SOME_PIXEL_BEFORE_CENTER; break;
+		case 0x00:	mode = MODE__UP_TO_SOME_PIXEL_AFTER_CENTER; break;
+		}
+	}
+	else if (s[0] == 'a')
+	{
+		if (s[1] == 'u' && s[2] == 't' && s[3] == 'o')
+		{
+			value = 0;
+			mode = MODE__AUTO;
+		}
+		else
+		{
+			DBGBREAK;
+			value = 0;
+			mode = MODE__ABSOLUTE;
 		}
 	}
 	else
@@ -117,21 +139,21 @@ void Dim2D::setFromString (const char *s)
 		{
 		default:
 			DBGBREAK; //simbolo non consentito
-			mode = eMode::absolute;
+			mode = MODE__ABSOLUTE;
 			break;
 
 		case '-':
-			mode = eMode::upToSomePixelFromRight;
+			mode = MODE__UP_TO_SOME_PIXEL_FROM_RIGHT;
 			break;
 
 		case 0x00:
 			assert (s[0] >= '0' && s[0] <= '9');
-			mode = eMode::absolute;
+			mode = MODE__ABSOLUTE;
 			break;
 
 		case '%':
 			assert (value > 0);
-			mode = eMode::perc;
+			mode = MODE__PERC;
 			break;
 		}
 	}
@@ -144,10 +166,11 @@ i16	Dim2D::resolve (i16 x1, i16 w) const
 	switch (mode)
 	{
 	default:									DBGBREAK; return 0;
-	case eMode::absolute:						return value;
-	case eMode::upToSomePixelFromRight:			x2 = w - value;			if (x2 > x1) return (x2-x1); return 0;
-	case eMode::upToSomePixelAfterCenter:		x2 = (w/2) + value;		if (x2 > x1) return (x2-x1); return 0;
-	case eMode::somePixelBeforeCenter:			x2 = (w/2) - value;		if (x2 > x1) return (x2-x1); return 0;
-	case eMode::perc:							return (w*value) / 100;
+	case MODE__ABSOLUTE:						return value;
+	case MODE__UP_TO_SOME_PIXEL_FROM_RIGHT:		x2 = w - value;			if (x2 > x1) return (x2-x1); return 0;
+	case MODE__UP_TO_SOME_PIXEL_AFTER_CENTER:	x2 = (w/2) + value;		if (x2 > x1) return (x2-x1); return 0;
+	case MODE__SOME_PIXEL_BEFORE_CENTER:		x2 = (w/2) - value;		if (x2 > x1) return (x2-x1); return 0;
+	case MODE__PERC:							return (w*value) / 100;
+	case MODE__AUTO:							return value;
 	}
 }

@@ -236,7 +236,7 @@ void BufferA::blt (BufferA &dst, i16 xDST, i16 yDST, const BufferA &src, u16 x1,
 bool BufferA::save_as_TGA (const char *filename) const
 {
 	gos::File f;
-	if (!fs::fileOpenForW (&f, filename))
+	if (!fs::file_open_forW (&f, filename))
 		return false;
 
 	//preparo il tga
@@ -268,8 +268,8 @@ bool BufferA::save_as_TGA (const char *filename) const
 		tga[ctDST++] = a;
 	}
 	
-	fs::fileWrite (f, tga, 18 + imgSizeInByte);
-	fs::fileClose(f);
+	fs::file_write (f, tga, 18 + imgSizeInByte);
+	fs::file_close(f);
 
 	GOSFREE_SCRAP(tga);
 	return true;

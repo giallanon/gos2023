@@ -22,7 +22,7 @@ void testTCP()
     gos::Socket sok;
     {
         gos::socket::init (&sok);
-        eSocketError err =  gos::socket::openAsTCPClient (&sok, "127.0.0.1", 3765);
+        eSocketError err =  gos::socket::open_as_TCP_client (&sok, "127.0.0.1", 3765);
         if (eSocketError::none != err)
         {
             gos::logger::err ("%s\n", gos::utils::enumToString (err));
@@ -31,12 +31,12 @@ void testTCP()
     }
 
     //bindo la socket al channel
-    gos::ProtocolChSocketTCP channel(gos::getSysHeapAllocator(), 1024, 8192);
+    gos::ProtocolChSocketTCP channel(gos::get_sys_heap_allocator(), 1024, 8192);
     channel.bindSocket(sok);
 
     //handshake
     gos::logger::log ("handshake\n");
-    gos::ProtocolConsole protocol (gos::getSysHeapAllocator(), 1024);
+    gos::ProtocolConsole protocol (gos::get_sys_heap_allocator(), 1024);
     if (!protocol.handshake_clientSend (&channel, gos::logger::get_system_logger()))
     {
             gos::logger::err ("unable to handshake\n");

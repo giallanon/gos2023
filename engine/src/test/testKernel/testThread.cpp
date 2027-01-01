@@ -214,11 +214,11 @@ namespace test4_globalErr
     {
         sUserParam1 *param = reinterpret_cast<sUserParam1*>(userparam);
         
-        TEST_ASSERT(gos::err::anyError() == 0);
+        TEST_ASSERT(gos::err::any_error() == 0);
         printf ("th%d: error set\n", param->paramI16);
         gos::err::add ("errore dal main thread %d\n", param->paramI16);
         
-        TEST_ASSERT(gos::err::anyError() == 1);
+        TEST_ASSERT(gos::err::any_error() == 1);
         
         gos::sleep_msec (100);
         return 0;
@@ -243,25 +243,25 @@ namespace test4_globalErr
         TEST_ASSERT(err == eThreadError::none);
 
 
-        TEST_ASSERT(gos::err::anyError() == 0);
+        TEST_ASSERT(gos::err::any_error() == 0);
         gos::sleep_msec (200);
 
 
         //a questo punto sia th1 che th2 dovrebbero aver settato il loro errore, ma a me non deve risultare nessun errore
-        TEST_ASSERT(gos::err::anyError() == 0);
+        TEST_ASSERT(gos::err::any_error() == 0);
 
         gos::err::add ("errore dal main thread");
-        TEST_ASSERT(gos::err::anyError() == 1);
+        TEST_ASSERT(gos::err::any_error() == 1);
 
         gos::thread::wait_end (hThread1);
-        TEST_ASSERT(gos::err::anyError() == 1);
+        TEST_ASSERT(gos::err::any_error() == 1);
 
 
         gos::thread::wait_end (hThread2);
-        TEST_ASSERT(gos::err::anyError() == 1);
+        TEST_ASSERT(gos::err::any_error() == 1);
 
         gos::err::clear();
-        TEST_ASSERT(gos::err::anyError() == 0);
+        TEST_ASSERT(gos::err::any_error() == 0);
 
 
 

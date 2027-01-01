@@ -86,7 +86,7 @@ namespace gos
         void	prealloc (u32 n)														{ list.prealloc (n); }
 
         void    reset()                                                                 { list.reset(); }
-        void    copyFrom (const BaseHashMap<TKEY, TVALUE, STORAGE> &src)                { list.copyFrom (src.list); }
+        void    copy_from (const BaseHashMap<TKEY, TVALUE, STORAGE> &src)                { list.copy_from (src.list); }
 
         /**
          * @brief   inserisce la coppia (key, value) solo se (key) non e' gia' presente

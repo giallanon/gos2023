@@ -28,11 +28,11 @@ bool RenderCtx::internal__reset (GPU *gpuIN, VkCommandBuffer vkCommandBufferIN, 
     flag.zero();
 
     cache_curPipeline = NULL;
-    cache_vxtBuffer_handle[0].setInvalid();
-    cache_vxtBuffer_handle[1].setInvalid();
+    cache_vxtBuffer_handle[0].set_invalid();
+    cache_vxtBuffer_handle[1].set_invalid();
     cache_vxtBuffer_offset[0] = 0;
     cache_vxtBuffer_offset[1] = 0;
-    cache_idxBuffer_handle.setInvalid();
+    cache_idxBuffer_handle.set_invalid();
     cache_idxBuffer_offset = 0;
 
 
@@ -77,7 +77,7 @@ void RenderCtx::priv_setError()
 //***********************************************
 RenderCtx& RenderCtx::setDepthTestEnable (bool b)
 {
-    if (!anyError())
+    if (!any_error())
     {
         vkCmdSetDepthTestEnable (vkCommandBuffer, b == true ? 1 : 0);
     }
@@ -87,7 +87,7 @@ RenderCtx& RenderCtx::setDepthTestEnable (bool b)
 //***********************************************
 RenderCtx& RenderCtx::setDepthWriteEnable (bool b)
 {
-    if (!anyError())
+    if (!any_error())
     {
         vkCmdSetDepthWriteEnable (vkCommandBuffer, b == true ? 1 : 0);
     }
@@ -97,7 +97,7 @@ RenderCtx& RenderCtx::setDepthWriteEnable (bool b)
 //*********************************
 RenderCtx& RenderCtx::bindPipeline (const GPUPipelineHandle pipelineHandle)
 {
-    if (anyError())
+    if (any_error())
         return *this;
 
     const gpu::Pipeline2 *pipe = gpu->get_info (pipelineHandle);
@@ -115,7 +115,7 @@ RenderCtx& RenderCtx::bindPipeline (const GPUPipelineHandle pipelineHandle)
 //*********************************
 RenderCtx& RenderCtx::bindDescriptorSet (const GPUDescrSetInstanceHandle handle, u8 set, u32 dynamicOffset)
 {
-    if (anyError())
+    if (any_error())
         return *this;
 
     if (NULL == cache_curPipeline)
@@ -318,5 +318,5 @@ bool RenderCtx::end_render_ctx()
         flag.clear(FLAG__BEGIN_RENDER_HAS_BEEN_CALLED);
     }
 
-    return anyError();
+    return any_error();
 }

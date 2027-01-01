@@ -68,7 +68,7 @@ bool Builder_materialPBR::priv_extractParams (DBContext &ctx, const UniqueUIDLis
 //************************************
 bool Builder_materialPBR::build_begin (DBContext &ctx, const UniqueUIDList *listof_UID_of_known_ini_file, const char *absFilename, UID uid_of_iniFileIN, const gos::IniFileSection *secIN)
 {
-    assert (ctx.isValid());
+    assert (ctx.is_valid());
     assert (NULL != secIN);
 	uid_of_iniFile = uid_of_iniFileIN;
 	sec = secIN;

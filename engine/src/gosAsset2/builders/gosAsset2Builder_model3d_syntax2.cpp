@@ -14,7 +14,7 @@ using namespace gos::asset2;
 //************************************
 Builder_model3d::Syntax2::Syntax2 (): BuilderInterface (eAssetType::model3d)
 {
-	localAllocator = gos::getSysHeapAllocator();
+	localAllocator = gos::get_sys_heap_allocator();
 
 	listof_shape_assetUID_that_I_need.setup (localAllocator, 16);
 	listof_shape_signatureUID_that_I_need.setup (localAllocator, 16);
@@ -36,7 +36,7 @@ void Builder_model3d::Syntax2::priv_reset_parsed_params()
 {
 	listof_shape_assetUID_that_I_need.reset();
 	listof_shape_signatureUID_that_I_need.reset();
-	skeleton_signatureUID.setInvalid();
+	skeleton_signatureUID.set_invalid();
 
 	//shape info
 	for (u32 i=0; i<parsed_params.listof_shapeInfo.get_num(); i++)
@@ -313,7 +313,7 @@ bool Builder_model3d::Syntax2::priv_extractParams (DBContext &ctx, const UniqueU
 //************************************
 bool Builder_model3d::Syntax2::build_begin (DBContext &ctx, const UniqueUIDList *listof_UID_of_known_ini_file, const char *absFilename, UID uid_of_iniFileIN, const gos::IniFileSection *secIN)
 {
-    assert (ctx.isValid());
+    assert (ctx.is_valid());
 	assert (NULL != secIN);
 	uid_of_iniFile = uid_of_iniFileIN;
 	sec = secIN;
@@ -396,7 +396,7 @@ bool Builder_model3d::Syntax2::build_exe (DBContext &ctx, bool doCreateAnAssetFi
 		signature_manufacture_fullFilename (ctx, skeleton_signatureUID, s, sizeof(s));
 
 		u32 fsize = 0;
-		u8 *buffer = fs::fileLoadInMemory (localAllocator, s, &fsize);
+		u8 *buffer = fs::file_load_in_memory (localAllocator, s, &fsize);
 		if (NULL == buffer)
 		{
 			logger->log (eTextColor::red, "unable to load skeleton '%s'\n", s);
@@ -456,7 +456,7 @@ bool Builder_model3d::Syntax2::build_exe (DBContext &ctx, bool doCreateAnAssetFi
 		needed += listof_final_meshes.get_num() * ( 3 * sizeof(u32) ); //info sulle mesh
 
 
-		u8 *params = GOSALLOCT(u8*, gos::getScrapAllocator(), needed);
+		u8 *params = GOSALLOCT(u8*, gos::get_scrap_allocator(), needed);
 		{
 			u32 ct = 0;
 			for (u32 i=0;i<parsed_params.listof_shapeInfo.get_num(); i++)
@@ -482,7 +482,7 @@ bool Builder_model3d::Syntax2::build_exe (DBContext &ctx, bool doCreateAnAssetFi
 		}
 
 		bool ret = prot_setupAsset (ctx, &params, needed, uid_of_iniFile, sec, out_result);
-		GOSFREE(gos::getScrapAllocator(), params);
+		GOSFREE(gos::get_scrap_allocator(), params);
 		
 		skeleton::free (skeleton);
 		if (!ret)

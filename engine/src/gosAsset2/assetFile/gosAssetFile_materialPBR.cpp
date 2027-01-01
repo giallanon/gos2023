@@ -89,8 +89,8 @@ void MaterialPBR::reset()
 {
 	diffuse_col_RGBA_HDR[0] = diffuse_col_RGBA_HDR[1] = diffuse_col_RGBA_HDR[2] = diffuse_col_RGBA_HDR[3] = 1.0f;
 	metallic_factor = 0;
-	diffuse_texture_uid.setInvalid();
-	normal_texture_uid.setInvalid();
+	diffuse_texture_uid.set_invalid();
+	normal_texture_uid.set_invalid();
 }
 
 //***************************************
@@ -104,6 +104,6 @@ bool MaterialPBR::save (const char *filenameDST) const
 		DBGBREAK;
 		return false;
 	}
-	return fs::fileSaveBuffer (filenameDST, stackBuffer, n);
+	return fs::file_save_buffer (filenameDST, stackBuffer, n);
 }
 

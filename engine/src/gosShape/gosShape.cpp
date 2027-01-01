@@ -329,7 +329,7 @@ u32 shape::deserialize (const u8 *buffer, u32 sizeof_buffer, gos::Allocator *all
 bool shape::shapeLoad (const char *filename, gos::Allocator *allocator, Shape *out)
 {
 	u32 fsize;
-	u8 *buffer = gos::fs::fileLoadInMemory (gos::getScrapAllocator(), filename, &fsize);
+	u8 *buffer = gos::fs::file_load_in_memory (gos::get_scrap_allocator(), filename, &fsize);
 	if (NULL == buffer)
 	{
 		gos::logger::err ("shape::shapeLoad(%s) => file not found\n", filename);
@@ -337,7 +337,7 @@ bool shape::shapeLoad (const char *filename, gos::Allocator *allocator, Shape *o
 	}
 
 	const u32 ret = shape::deserialize (buffer, fsize, allocator, out);
-	GOSFREE(gos::getScrapAllocator(), buffer);
+	GOSFREE(gos::get_scrap_allocator(), buffer);
 	return (ret != 0);
 }
 
@@ -346,14 +346,14 @@ bool shape::shapeLoad (const char *filename, gos::Allocator *allocator, Shape *o
 bool shape::shapeSave (const char *filename, const Shape *shapeIN)
 {
 	gos::File hFile;
-	if (!gos::fs::fileOpenForW (&hFile, filename))
+	if (!gos::fs::file_open_forW (&hFile, filename))
 	{
 		gos::logger::err ("shape::shapeSave(%s) => unable to create file\n", filename);
 		return false;
 	}
 
 	const bool ret = shape::shapeSave (hFile, shapeIN);
-	gos::fs::fileClose (hFile);
+	gos::fs::file_close (hFile);
 	return ret;
 }
 
@@ -374,7 +374,7 @@ bool shape::shapeSave (gos::File &hFile, const Shape *shapeIN)
 	if (ret)
 	{
 		assert (ret == byteNeeded);
-		fs::fileWrite (hFile, buffer, byteNeeded);
+		fs::file_write (hFile, buffer, byteNeeded);
 	}
 
 	GOSFREE_SCRAP(buffer);

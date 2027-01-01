@@ -25,9 +25,9 @@ namespace gos
 							ColorU32 (u8 r, u8 g, u8 b)							{ set (r, g, b); }
 							ColorU32 (u8 a, u8 r, u8 g, u8 b)					{ set (a, r, g, b); }
 							ColorU32 (u32 argb)									{ set (argb); }
-							ColorU32 (const char *s)							{ setFromString(s); }
+							ColorU32 (const char *s)							{ set_from_string(s); }
 
-				ColorU32&	operator= (const char *s)							{ setFromString(s); return *this; }
+				ColorU32&	operator= (const char *s)							{ set_from_string(s); return *this; }
 				ColorU32&	operator= (const ColorU32 &b)						{ argb=b.argb; return *this; }
 				bool		operator== (const ColorU32 &b) const				{ return argb==b.argb; }
 				bool		operator!= (const ColorU32 &b) const				{ return argb!=b.argb; }
@@ -36,7 +36,7 @@ namespace gos
 				void		set (u8 a, u8 r, u8 g, u8 b)						{ argb = (u32)b | (((u32)a) << 24) | (((u32)r) << 16) | (((u32)g) << 8); }
 				void		set (u32 argbIN)									{ argb = argbIN; }
 				void		setA (u8 aa)										{ argb &= 0x00FFFFFF; argb |= (((u32)aa) << 24); }
-				void		setFromString (const char *s, u32 lenOfS=u32MAX);
+				void		set_from_string (const char *s, u32 lenOfS=u32MAX);
 
 				void 		multiplyAlpha(u8 alpha_0_255)						{ const u8 cur_a = a(); setA( ColorU32::multiplyAlpha(cur_a, alpha_0_255) ); }
 

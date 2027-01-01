@@ -10,7 +10,7 @@ gos::Allocator *SPVReflect::Node::localAllocator = NULL;
 //***************************************************
 SPVReflect::SPVReflect()
 {
-    localAllocator = gos::getSysHeapAllocator();
+    localAllocator = gos::get_sys_heap_allocator();
     SPVReflect::Node::localAllocator = localAllocator;
 
     pushConstant_VS = pushConstant_PS = pushConstant_merged = NULL;
@@ -141,7 +141,7 @@ bool SPVReflect::parseFromFile (const char *vtxShaderFilename, const char *fragS
     {
         if (0x00 != vtxShaderFilename[0])
         {
-            u8 *buffer = gos::fs::fileLoadInMemory (gos::getScrapAllocator(), vtxShaderFilename, &fsize);
+            u8 *buffer = gos::fs::file_load_in_memory (gos::get_scrap_allocator(), vtxShaderFilename, &fsize);
             if (NULL == buffer)
             {
                 gos::logger::err ("SPVReflect::loadAndParse() => can't load %s\n", vtxShaderFilename);
@@ -159,7 +159,7 @@ bool SPVReflect::parseFromFile (const char *vtxShaderFilename, const char *fragS
     {
         if (0x00 != fragShaderFilename[0])
         {
-            u8 *buffer = gos::fs::fileLoadInMemory (gos::getScrapAllocator(), fragShaderFilename, &fsize);
+            u8 *buffer = gos::fs::file_load_in_memory (gos::get_scrap_allocator(), fragShaderFilename, &fsize);
             if (NULL == buffer)
             {
                 gos::logger::err ("SPVReflect::loadAndParse() => can't load %s\n", fragShaderFilename);
@@ -261,7 +261,7 @@ bool SPVReflect::priv_parse_vtxShader (SpvReflectShaderModule *module)
         return false;
     
     pushConstant_VS = priv_pushConst_parseModule(module);
-    if (gos::err::anyError())
+    if (gos::err::any_error())
         return false;
 
     if (!priv_parse_descriptors(module))
@@ -331,7 +331,7 @@ bool SPVReflect::PS_parseFromMemory (const u8 *buffer, u32 bufferSize)
 bool SPVReflect::priv_parse_fragShader (SpvReflectShaderModule *module)
 {
     pushConstant_PS = priv_pushConst_parseModule (module);
-    if (gos::err::anyError())
+    if (gos::err::any_error())
         return false;
 
     if (!priv_parse_descriptors(module))
@@ -711,7 +711,7 @@ u8* SPVReflect::priv_nodeTree_createGosDataBlobDef (gos::Allocator *allocator, N
     builder.begin();
     priv_nodeTree_createGosDataBlobDef_ric (builder, node);
     builder.end();
-    if (builder.isValid())
+    if (builder.is_valid())
         return builder.allocDataBlobDef (allocator);
     return NULL;
 }

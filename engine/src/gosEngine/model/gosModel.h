@@ -10,7 +10,7 @@ namespace gos
 
     namespace model
     {
-        bool    isValid (const Model &sk);
+        bool    is_valid (const Model &sk);
 		bool 	alloc (gos::Allocator *allocator, u16 num_shape, u16 num_material, u16 num_meshes, Model *out);
 		void    free (Model &sk);
 
