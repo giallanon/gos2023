@@ -842,7 +842,7 @@ VkResult VulkanDevice::memory_map(const VulkanMemHandle &mem_handle, u32 offset,
 	if (aa > 0)
 		sizeInByte += minSize - aa;                                
 
-	assert(sizeInByte < mem_handle.mem_allocated);
+	assert(sizeInByte <= mem_handle.mem_allocated);
 	return vkMapMemory (vkDev, mem_handle.pMemory, offset, sizeInByte, 0, out_p);
 }
 

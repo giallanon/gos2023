@@ -63,8 +63,8 @@ void Window::mouse_set_mode (eMouseMode mode)
     }
     else
     {
-        //glfwSetInputMode (glfwHandle, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-		glfwSetInputMode (glfwHandle, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
+        glfwSetInputMode (glfwHandle, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+		//glfwSetInputMode (glfwHandle, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
         mouseMode = eMouseMode::relative;
     }
 }

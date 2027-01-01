@@ -40,6 +40,9 @@ namespace gos
 		void				set_from (const UTF8String_impl &b, u32 lenInByte=u32MAX)					{ clear(); append(b, lenInByte); }
 		void				set_from (const char *b, u32 lenInByte=u32MAX)								{ clear(); append(b, lenInByte); }
 
+		UTF8String_impl&	operator= (const UTF8String_impl &b)										{ if (this != &b) { clear(); append(b); } return *this; }
+		UTF8String_impl&	operator= (const char *b)													{ clear(); append(b); return *this; }
+
 							//================================================ append
 		void				append (const UTF8String_impl &b, u32 lenInByte = u32MAX);
 		void				append (const char *b, u32 lenInByte = u32MAX);
@@ -109,8 +112,12 @@ namespace gos
 		using ME = UTF8StringT<DEFAULT_BUFFER_SIZE>;
 	public:
 						UTF8StringT(Allocator *allocatorIN = NULL) : UTF8String_impl(stack_buffer, sizeof(stack_buffer), allocatorIN)	{ }
-						UTF8StringT(const char *str) : UTF8String_impl(stack_buffer, sizeof(stack_buffer), NULL)							{ set_from(str); }
-		
+						UTF8StringT(const char *str) : UTF8String_impl(stack_buffer, sizeof(stack_buffer), NULL)						{ set_from(str); }
+
+						// UTF8StringT(const ME &b) : UTF8String_impl(stack_buffer, sizeof(stack_buffer), b.buffer.get_allocator())				{ append(b); }
+						// UTF8StringT(const UTF8String_impl &b) : UTF8String_impl(stack_buffer, sizeof(stack_buffer), b.buffer.get_allocator())	{ append(b); }
+
+						
 						template<class UTF8StrB>
 		u32				explode (const UTF8Char &cTofind, Array<UTF8StrB> &out) const
 		{
@@ -145,9 +152,9 @@ namespace gos
 			return nFound;
 		}		
 
-						template<class UTF8StrB>
-		ME&				operator= (const UTF8StrB &b)											{ if (this != &b) { clear(); append(b); } return *this; }
-		ME&				operator= (const char *b)												{ clear(); append(b); return *this; }
+		// 				template<class UTF8StrB>
+		// ME&				operator= (const UTF8StrB &b)											{ if (this != &b) { clear(); append(b); } return *this; }
+		// ME&				operator= (const char *b)												{ clear(); append(b); return *this; }
 
 						template<class UTF8StrB>
 		friend	ME&		operator<<  (ME &me, const UTF8StrB &b)									{ me.append (b); return me; }	
